@@ -20,6 +20,21 @@ Một Flutter project ở root. Đây là điểm **cố tình lệch** khỏi r
 lệnh `/spec-*` — chính `CLAUDE.md` của nó gọi đó là một cái bẫy). App này có một
 surface duy nhất nên không có lý do gì để nhân bản mô hình đó.
 
+## Branch policy: làm trực tiếp trên `main`
+
+Xác nhận bởi chủ dự án 2026-08-22: **không dùng `develop`.** Commit thẳng lên
+`main`, remote là `origin`
+([github.com/phamdinhtho/so_ghi_no](https://github.com/phamdinhtho/so_ghi_no)).
+
+Đây cũng là điểm cố tình lệch khỏi `so_cham_cong` (policy của nó: làm trên
+`develop`, `main` = "đã phát hành production"). Repo này một người làm, một
+surface, chưa phát hành — thêm một nhánh dài hạn chỉ để merge qua lại là chi phí
+không có ai trả. Ghi ở đây để session sau không hỏi lại hoặc tự tạo `develop`.
+
+Điều đó **không** đổi quy tắc trong "Delivering work": chỉ commit/push khi được
+yêu cầu, và vì `main` là nhánh duy nhất nên không có nhánh nháp nào để sửa sai —
+`git push --force` lên `main` là thao tác phải hỏi trước, luôn luôn.
+
 ## Tech stack
 
 - Flutter 3.41.6 / Dart 3.11.4
