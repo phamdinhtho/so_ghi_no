@@ -81,10 +81,12 @@ Những thứ foundation còn thiếu và **sẽ chặn** một feature cụ th�
 3. **Chưa có l10n thật.** Chuỗi tiếng Việt hardcode trong widget. `pubspec.yaml`
    có `flutter_localizations` (cho date picker tiếng Việt) nhưng không có `.arb`.
    Chấp nhận được khi app chỉ có một ngôn ngữ; sẽ phải làm lại nếu thêm ngôn ngữ.
-4. **Chưa có icon / signing.** Tên app **đã sửa** (`android:label` +
-   `CFBundleDisplayName` = "Sổ Ghi Nợ"; trước đó cài lên máy hiện là
-   `so_ghi_no`). Icon vẫn là mặc định của `flutter create`, chưa có keystore.
-   Chặn việc phát hành, không chặn feature nào.
+4. **Chưa có signing.** Tên app và icon **đã xong**: label = "Sổ Ghi Nợ",
+   icon là cặp mũi tên hai chiều trên nền indigo, sinh bằng code ở
+   `tool/generate_app_icon.dart` → `flutter_launcher_icons` trải ra mọi mật độ.
+   **Không có PNG nào sửa bằng tay**, nên đổi thiết kế là sửa code rồi chạy lại.
+   Còn thiếu keystore để build `appbundle` — chặn việc phát hành, không chặn
+   feature nào.
 5. **Chưa có đường sao lưu** (`BF-EXP-01`) — xem cảnh báo ở
    [roadmap_version.md](roadmap_version.md) v1.2.
 

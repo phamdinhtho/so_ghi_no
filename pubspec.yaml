@@ -60,6 +60,7 @@ dev_dependencies:
   # 3.5.x no longer ships, so the whole test suite fails to compile. Do not pin
   # this below 2.4.0.
   sqflite_common_ffi: ^2.4.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -102,3 +103,21 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Sinh icon cho mọi mật độ từ MỘT nguồn duy nhất.
+# Nguồn đó do `tool/generate_app_icon.dart` vẽ ra — không có file PNG nào được
+# sửa bằng tay, nên đổi thiết kế là sửa code rồi chạy lại, không phải mở
+# Photoshop và hy vọng nhớ đúng 9 mật độ.
+#
+#   flutter test tool/generate_app_icon.dart   # vẽ lại PNG nguồn
+#   dart run flutter_launcher_icons            # trải ra mọi mật độ
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/branding/icon.png"
+  min_sdk_android: 21
+  # Nền adaptive là màu token, không phải ảnh: Android bo/che layer nền theo hình
+  # của launcher, và một màu phẳng thì không bao giờ bị cắt sai.
+  adaptive_icon_background: "#3B4CB8"
+  adaptive_icon_foreground: "assets/branding/icon_foreground.png"
