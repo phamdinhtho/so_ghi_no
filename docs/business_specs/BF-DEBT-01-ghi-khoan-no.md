@@ -130,6 +130,22 @@ phần dễ gây mất mặt nhất khi quên.
   - **When** bấm lưu
   - **Then** hệ thống cảnh báo nhưng vẫn cho lưu nếu người dùng xác nhận
 
+- **AC-DEBT-01-09**
+  - **Given** người dùng đang nhập số tiền
+  - **When** người dùng gõ từng chữ số
+  - **Then** số tiền hiển thị có phân cách nghìn ngay lúc gõ, không đợi tới lúc lưu
+
+- **AC-DEBT-01-10**
+  - **Given** người dùng đã điền dở form ghi nợ
+  - **When** người dùng thoát khỏi form
+  - **Then** hệ thống hỏi xác nhận trước khi bỏ dữ liệu đã điền
+
+- **AC-DEBT-01-11**
+  - **Given** đối tác đang chọn trong form bị xoá ở nơi khác
+  - **When** người dùng bấm lưu
+  - **Then** hệ thống báo đối tác không còn tồn tại và **giữ nguyên** dữ liệu đã
+    điền để người dùng chọn lại đối tác
+
 ## 9. Liên quan
 
 - `BF-CT-01` — **phụ thuộc**: luồng này cần đối tác, và nhúng luồng tạo đối tác

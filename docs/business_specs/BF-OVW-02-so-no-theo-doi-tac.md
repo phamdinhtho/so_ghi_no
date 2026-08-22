@@ -131,6 +131,13 @@ ngày nào, trả ngày nào, bao nhiêu.
   - **When** người dùng mở chi tiết khoản đó
   - **Then** cả 3 lần trả hiển thị kèm ngày và số tiền của từng lần
 
+- **AC-OVW-02-10**
+  - **Given** người dùng đang mở sổ của đối tác A
+  - **When** A bị xoá ở nơi khác
+  - **Then** hệ thống đưa người dùng ra khỏi màn hình, **không** hiển thị số dư
+    của một người không còn tồn tại, và **không** hiểu trạng thái đang tải thành
+    đã xoá
+
 ## 9. Liên quan
 
 - `BF-CT-01` — **mở rộng**: đây là màn hình chi tiết của một dòng trong danh sách

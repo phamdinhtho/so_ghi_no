@@ -123,6 +123,21 @@ thì không ai mở nữa.
   - **When** người dùng sửa gốc lên cao hơn tổng đã trả
   - **Then** khoản nợ quay về trạng thái `trả một phần` và tính lại vào tổng của sổ
 
+- **AC-DEBT-02-09**
+  - **Given** một khoản nợ đã quá hạn
+  - **When** người dùng **thêm** một hạn trả mới muộn hơn hôm nay và lưu
+  - **Then** khoản nợ không còn trong danh sách quá hạn
+
+- **AC-DEBT-02-10**
+  - **Given** một khoản nợ có ít nhất một lần trả đã ghi
+  - **When** người dùng sửa ngày phát sinh thành ngày **sau** ngày của lần trả đó
+  - **Then** hệ thống cảnh báo thứ tự thời gian vô lý nhưng vẫn cho lưu
+
+- **AC-DEBT-02-11**
+  - **Given** khoản nợ đang mở để sửa bị xoá ở nơi khác (hoặc mất theo đối tác)
+  - **When** người dùng bấm lưu
+  - **Then** hệ thống báo khoản nợ không còn tồn tại và **không** tạo lại nó
+
 ## 9. Liên quan
 
 - `BF-DEBT-01` — **bổ sung**: đây là đường chữa lỗi cho luồng ghi nợ, kể cả lỗi

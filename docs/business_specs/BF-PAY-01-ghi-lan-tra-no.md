@@ -131,6 +131,26 @@ hết nợ".
   - **When** form hiện ra
   - **Then** số tiền được điền sẵn 450.000 và người dùng sửa được
 
+- **AC-PAY-01-09**
+  - **Given** một khoản nợ **đã tất toán**
+  - **When** người dùng mở luồng ghi lần trả cho nó
+  - **Then** hệ thống nói rõ khoản này đã tất toán **trước khi** cho ghi tiếp
+
+- **AC-PAY-01-10**
+  - **Given** người dùng đang ghi một lần trả
+  - **When** ngày trả được chọn **trước** ngày phát sinh của khoản nợ
+  - **Then** hệ thống cảnh báo nhưng vẫn cho lưu nếu người dùng xác nhận
+
+- **AC-PAY-01-11**
+  - **Given** người dùng đang ghi một lần trả
+  - **When** ngày trả được chọn ở **tương lai**
+  - **Then** lần trả được lưu và **được tính ngay** vào số đã trả
+
+- **AC-PAY-01-12**
+  - **Given** khoản nợ đang mở form ghi lần trả bị xoá ở nơi khác
+  - **When** người dùng bấm lưu
+  - **Then** hệ thống báo khoản nợ không còn tồn tại và **không** tạo lần trả mồ côi
+
 ## 9. Liên quan
 
 - `BF-DEBT-01` — **phụ thuộc**: phải có khoản nợ trước khi có lần trả.

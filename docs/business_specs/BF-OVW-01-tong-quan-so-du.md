@@ -128,6 +128,13 @@ kết quả là người dùng không đọc con nào.
   - **Then** cả ba con số là 0, câu chữ khác với sổ trống, và vẫn có đường vào
     lịch sử
 
+- **AC-OVW-01-10**
+  - **Given** sổ có khoản nợ ở cả hai chiều
+  - **When** người dùng chạm vào một tổng thành phần trên tổng quan
+  - **Then** hệ thống đưa người dùng tới danh sách chỉ gồm các khoản thuộc chiều đó
+  - *(⚠️ Cần cách lọc, tức `BF-OVW-03` ở v1.1. Đặt mã ở đây để Main Flow bước 5
+    có chỗ trace về; **chưa** thuộc phạm vi v1.0.)*
+
 ## 9. Liên quan
 
 - `BF-DEBT-01`, `BF-DEBT-02`, `BF-PAY-01` — **phụ thuộc**: mọi con số ở đây là

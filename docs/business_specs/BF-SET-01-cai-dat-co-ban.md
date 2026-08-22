@@ -90,6 +90,17 @@ mất sổ** trước khi họ ghi 200 khoản nợ vào đây, không phải sa
   - **When** xem lại tổng quan số dư
   - **Then** mọi con số nghiệp vụ không đổi
 
+- **AC-SET-01-07**
+  - **Given** bảng cài đặt chứa một mã đơn vị tiền mà bản app hiện tại không nhận ra
+  - **When** người dùng mở app
+  - **Then** app vẫn mở bình thường và mọi số tiền hiển thị bằng ký hiệu mặc
+    định — **không** có số tiền nào biến mất
+
+- **AC-SET-01-08**
+  - **Given** cỡ chữ hệ thống được đặt rất lớn
+  - **When** người dùng mở cài đặt
+  - **Then** mọi hàng cài đặt vẫn đọc được và nhãn không bị cắt mất chữ
+
 ## 9. Liên quan
 
 - `BF-OVW-01`, `BF-OVW-02` — **bị ảnh hưởng**: ký hiệu đơn vị tiền dùng ở mọi chỗ

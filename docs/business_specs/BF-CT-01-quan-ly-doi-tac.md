@@ -126,6 +126,24 @@ người vừa có thể nợ người dùng vừa được người dùng nợ.
   - **Then** đối tác có số dư lớn nhất **theo giá trị tuyệt đối** nằm trên cùng,
     bất kể chiều
 
+- **AC-CT-01-09**
+  - **Given** người dùng đang điền form thêm hoặc sửa đối tác
+  - **When** người dùng huỷ
+  - **Then** sổ không đổi và không có bản nháp nào được lưu
+
+- **AC-CT-01-10**
+  - **Given** một thao tác ghi (thêm/sửa/xoá) thất bại
+  - **When** hệ thống báo lỗi
+  - **Then** lỗi được hiển thị và form đang mở **không** bị đóng — dữ liệu người
+    dùng vừa nhập còn nguyên
+
+- **AC-CT-01-11**
+  - **Given** đối tác A đang nợ người dùng 1.000.000 **và** người dùng đang nợ A
+    1.000.000 — số dư ròng bằng 0, cả hai khoản còn sống
+  - **When** người dùng xem A trong danh sách đối tác
+  - **Then** hệ thống **không** hiển thị A là "sạch nợ"; nó nêu rõ đây là bù trừ
+    và cho thấy quy mô thật đằng sau số 0
+
 ## 9. Liên quan
 
 - `BF-DEBT-01` — **được dùng bởi**: luồng ghi nợ nhúng luồng tạo nhanh (AF-01)
