@@ -64,7 +64,7 @@ Trạng thái: `📄 có spec` = file trong folder này đã viết · `⬜ chư
 | [BF-CT-01](BF-CT-01-quan-ly-doi-tac.md) | Quản lý đối tác | ✅ đã ship |
 | [BF-DEBT-01](BF-DEBT-01-ghi-khoan-no.md) | Ghi khoản nợ (hai chiều) | ✅ đã ship |
 | [BF-DEBT-02](BF-DEBT-02-sua-xoa-khoan-no.md) | Sửa / xoá khoản nợ | ✅ đã ship |
-| [BF-PAY-01](BF-PAY-01-ghi-lan-tra-no.md) | Ghi lần trả nợ | 📄 có spec |
+| [BF-PAY-01](BF-PAY-01-ghi-lan-tra-no.md) | Ghi lần trả nợ | ✅ đã ship |
 | [BF-OVW-01](BF-OVW-01-tong-quan-so-du.md) | Tổng quan số dư | 📄 có spec |
 | [BF-OVW-02](BF-OVW-02-so-no-theo-doi-tac.md) | Sổ nợ theo đối tác | ✅ đã ship |
 | [BF-SET-01](BF-SET-01-cai-dat-co-ban.md) | Cài đặt cơ bản (giao diện, đơn vị tiền) | ✅ đã ship |

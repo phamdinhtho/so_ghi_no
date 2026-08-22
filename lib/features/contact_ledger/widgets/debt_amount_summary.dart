@@ -72,19 +72,33 @@ class DebtAmountSummary extends ConsumerWidget {
               ),
             ),
             const Divider(height: AppSpacing.xl),
-            _AmountLine(
-              label: 'Còn lại',
-              // One `MoneyText` for all three cases. Negative stays negative
-              // (`BR-15`): clamping an overpaid remaining to 0 is losing the
-              // user's money silently. `muted` once nothing is outstanding, and
-              // the direction still decides the sign — an overpaid receivable
-              // renders `−200.000 đ` because you now owe them.
-              amount: MoneyText(
-                amount: figures.remaining,
-                direction: debt.direction,
-                size: MoneySize.display,
-                muted: figures.remaining <= 0,
+            // Stacked, not beside its label like the two rows above — and that
+            // difference is the fix for a real defect.
+            //
+            // At `MoneySize.display` (32px) this figure does not fit next to a
+            // label at phone width: the first version squeezed it into half the
+            // row and ellipsised the headline number of the screen
+            // (`+1.000.00…`), and simply giving the number layout priority
+            // instead overflowed the row by 67px. Neither is acceptable, because
+            // the font size is the thing that does not fit — so the number gets
+            // its own line, exactly as the net balance does on Tổng quan.
+            Text(
+              'Còn lại',
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceMuted,
               ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            // One `MoneyText` for all three cases. Negative stays negative
+            // (`BR-15`): clamping an overpaid remaining to 0 is losing the
+            // user's money silently. `muted` once nothing is outstanding, and
+            // the direction still decides the sign — an overpaid receivable
+            // renders `−200.000 đ` because you now owe them.
+            MoneyText(
+              amount: figures.remaining,
+              direction: debt.direction,
+              size: MoneySize.display,
+              muted: figures.remaining <= 0,
             ),
             if (isOverpaid) ...[
               const SizedBox(height: AppSpacing.lg),
@@ -105,19 +119,30 @@ class _AmountLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Which child is flexed matters twice over, and both ways of getting it
+    // wrong shipped here before this comment did:
+    //
+    // - `Expanded(label)` + `Flexible(amount)`: both carry flex 1, so the short
+    //   word "Gốc" claimed half the row and the figure ellipsised at amounts
+    //   that are not even large.
+    // - label flexed, amount **unflexed**: a non-flex child in a `Row` is laid
+    //   out with `maxWidth: infinity`, so `MoneyText`'s `maxLines: 1` +
+    //   `ellipsis` never engages and a long amount overflows the row instead.
+    //
+    // The label is short and known, so it takes its intrinsic width; the amount
+    // is `Expanded` so it gets all the rest **as a finite constraint** — which
+    // is what lets it ellipsise as a last resort rather than overflow.
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: context.text.bodyMedium?.copyWith(
-              color: context.colors.onSurfaceMuted,
-            ),
+        Text(
+          label,
+          style: context.text.bodyMedium?.copyWith(
+            color: context.colors.onSurfaceMuted,
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Flexible(child: amount),
+        Expanded(child: amount),
       ],
     );
   }

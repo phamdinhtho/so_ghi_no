@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../providers/app_providers.dart';
 import '../../../utils/number_format.dart';
 import '../debt_entry_validation.dart';
 
@@ -13,7 +15,12 @@ import '../debt_entry_validation.dart';
 ///
 /// The controller and the error string are owned by the screen — the error has
 /// to survive a failed save attempt, and the raw text is what `_submit` parses.
-class AmountField extends StatelessWidget {
+/// A `ConsumerWidget` only to read the currency symbol, for the same reason
+/// `MoneyText` is one. An earlier version hardcoded `suffixText: 'đ'`, so
+/// switching the currency relabelled every *rendered* amount while the three
+/// amount **inputs** kept saying `đ` — a `BR-04` violation hiding in the one
+/// place the user is actually typing a number.
+class AmountField extends ConsumerWidget {
   const AmountField({
     super.key,
     required this.controller,
@@ -33,7 +40,7 @@ class AmountField extends StatelessWidget {
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return TextField(
       controller: controller,
       focusNode: focusNode,
@@ -53,7 +60,7 @@ class AmountField extends StatelessWidget {
         labelText: 'Số tiền *',
         // Spelled out rather than left to the user to infer: this app has one
         // currency (`BR-04`) and saying so costs nothing.
-        suffixText: 'đ',
+        suffixText: ref.watch(currencySymbolProvider),
         errorText: errorText,
         border: const OutlineInputBorder(),
       ),

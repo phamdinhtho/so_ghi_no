@@ -12,9 +12,10 @@ trong repo. Trước khi tin bất kỳ dòng nào ở đây, đối chiếu
 
 ## Tình trạng chung
 
-7 folder `specs/<feature>/` đã tồn tại. **3 feature đã ship** (`BF-CT-01`,
-`BF-DEBT-01`, và `BF-OVW-01` ở mức `🟡` — xem bên dưới); 4 feature còn lại đã
-có spec đủ 3 file, chưa implement.
+**v1.0 xong về mặt tính năng**: 101/101 task, 7/7 mã `BF-*` — 6 cái `✅` và
+`BF-OVW-01` ở `🟡` (xem bên dưới; phần thiếu cần `BF-OVW-03` ở v1.1).
+
+**Chưa phát hành được**, và đó là chuyện khác: xem "Known gaps" 3–5.
 
 Đừng tin bảng dưới đây một mình — chạy `node scripts/spec-status.js` để lấy số
 task thật.
@@ -24,7 +25,7 @@ task thật.
 | `BF-CT-01` | Quản lý đối tác | ✅ đã ship | `features/contacts/` — `contacts_screen.dart`, `widgets/contact_form_sheet.dart`, `widgets/delete_contact_dialog.dart` |
 | `BF-DEBT-01` | Ghi khoản nợ | ✅ đã ship | `features/debt_entry/` — `debt_entry_screen.dart`, `debt_entry_validation.dart`, `widgets/{direction_picker,amount_field,date_field,contact_picker_sheet}.dart` |
 | `BF-DEBT-02` | Sửa / xoá khoản nợ | ✅ đã ship | `features/debt_edit/` — `debt_edit_screen.dart`, `widgets/{direction_lock_notice,delete_debt_dialog,save_warnings_dialog}.dart` |
-| `BF-PAY-01` | Ghi lần trả nợ | 📄 có spec | `specs/payment_entry/` — 0/17 task, **feature cuối của v1.0** |
+| `BF-PAY-01` | Ghi lần trả nợ | ✅ đã ship | `features/payment_entry/` — `payment_form_sheet.dart`, `widgets/{debt_balance_header,payment_warning_dialog,payment_history_list,delete_payment_dialog}.dart` |
 | `BF-OVW-01` | Tổng quan số dư | 🟡 gần xong (14/14 task) | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
 | `BF-OVW-02` | Sổ nợ theo đối tác | 🟡 gần xong (18/18 task) | `features/contact_ledger/` — `contact_ledger_screen.dart`, `debt_detail_screen.dart`, `widgets/*` |
 | `BF-SET-01` | Cài đặt cơ bản | ✅ đã ship | `features/settings/` — `settings_screen.dart`, `widgets/{currency_section,currency_change_dialog}.dart` |
@@ -62,7 +63,7 @@ Không map vào mã `BF-*` nào; đây là hạ tầng mọi feature dùng.
 | Định dạng | `utils/number_format.dart`, `date_format.dart` | `formatMoney` dùng NBSP + U+2212 |
 | Provider | `providers/app_providers.dart` | Plain Riverpod, không codegen |
 | Shell | `app.dart`, `main.dart` | 3 tab, `IndexedStack`, locale `vi` |
-| Test | `test/` | 380 test: `debt_calc` (biên tiền), `number_format`, `MoneyText`, `ContactRepository` (sqflite ffi), 2 widget test của `contacts` |
+| Test | `test/` | 429 test: `debt_calc` (biên tiền), `number_format`, `MoneyText`, `ContactRepository` (sqflite ffi), 2 widget test của `contacts` |
 
 ## Known gaps — hạ tầng, không phải feature
 
@@ -80,8 +81,10 @@ Những thứ foundation còn thiếu và **sẽ chặn** một feature cụ th�
 3. **Chưa có l10n thật.** Chuỗi tiếng Việt hardcode trong widget. `pubspec.yaml`
    có `flutter_localizations` (cho date picker tiếng Việt) nhưng không có `.arb`.
    Chấp nhận được khi app chỉ có một ngôn ngữ; sẽ phải làm lại nếu thêm ngôn ngữ.
-4. **Chưa có icon / tên app / signing.** `flutter create` mặc định. Chặn việc
-   phát hành, không chặn feature nào.
+4. **Chưa có icon / signing.** Tên app **đã sửa** (`android:label` +
+   `CFBundleDisplayName` = "Sổ Ghi Nợ"; trước đó cài lên máy hiện là
+   `so_ghi_no`). Icon vẫn là mặc định của `flutter create`, chưa có keystore.
+   Chặn việc phát hành, không chặn feature nào.
 5. **Chưa có đường sao lưu** (`BF-EXP-01`) — xem cảnh báo ở
    [roadmap_version.md](roadmap_version.md) v1.2.
 

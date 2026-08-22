@@ -7,6 +7,7 @@ import '../../core/widgets/app_empty_state.dart';
 import '../../core/widgets/debt_status_badge.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/date_format.dart';
+import '../payment_entry/payment_form_sheet.dart';
 import 'widgets/debt_amount_summary.dart';
 import 'widgets/payment_row.dart';
 
@@ -54,7 +55,23 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Chi tiết khoản nợ')),
+      appBar: AppBar(
+        title: const Text('Chi tiết khoản nợ'),
+        // The way into `BF-PAY-01`. In the app bar rather than in the list, so
+        // it costs the body no vertical space — and it stays reachable on a
+        // settled debt, because recording a forgotten instalment is legal
+        // (`AF-02`); the sheet itself says the debt is already settled before
+        // letting one through.
+        actions: detail.valueOrNull == null
+            ? null
+            : [
+                TextButton.icon(
+                  onPressed: () => openPaymentFormSheet(context, widget.debtId),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Ghi lần trả'),
+                ),
+              ],
+      ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => AppEmptyState(
@@ -149,10 +166,15 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
               if (payments.isEmpty)
                 // The third empty state, and its own wording. "Chưa có khoản nợ
                 // nào" pasted in here would say the debt itself had vanished.
-                const AppEmptyState(
+                AppEmptyState(
                   icon: Icons.payments_outlined,
                   title: 'Chưa có lần trả nào',
                   message: 'Khoản này chưa được trả đồng nào.',
+                  // "đầu tiên", not the same label as the app bar action: both
+                  // are on screen at once here, and two identically-labelled
+                  // buttons read as a rendering mistake.
+                  actionLabel: 'Ghi lần trả đầu tiên',
+                  onAction: () => openPaymentFormSheet(context, widget.debtId),
                 )
               else ...[
                 Padding(
