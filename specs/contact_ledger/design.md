@@ -339,20 +339,26 @@ context → amount → chevron.
 | Nhóm | Render | Vì sao |
 |---|---|---|
 | Còn nợ (`remaining > 0`) | `MoneyText(amount: figures.remaining, direction: debt.direction, size: MoneySize.medium)` | Dấu suy từ chiều + màu + icon + nhãn badge = bốn cách mã hoá (REQ-3.1, REQ-3.2) |
-| Đã tất toán (`remaining <= 0`) | `MoneyText(amount: figures.remaining, muted: true, size: MoneySize.medium)` — **không** truyền `direction` | Xem cảnh báo dưới |
+| Đã tất toán (`remaining <= 0`) | `MoneyText(amount: figures.remaining, direction: debt.direction, muted: true, size: MoneySize.medium)` | Vẫn truyền `direction` — xem ghi chú dưới |
 
-⚠️ **`MoneyText` không render đúng số tiền âm khi có `direction`.** Nó làm
-`amount.abs()` rồi lấy dấu từ `direction`, nên `MoneyText(amount: -200000,
-direction: lend)` ra `+200.000 đ` — trái `AC-OVW-02-07`. Lát cắt này **tránh** thay
-vì sửa widget dùng chung: nhóm "đã tất toán" bỏ `direction`, dùng `muted: true`
-→ `formatMoney(-200000)` = `−200.000 đ` (U+2212) với màu `settled` trung tính.
-Chiều nợ của dòng vẫn còn nguyên ở **icon leading**, nên REQ-3.2 không bị mất.
-Việc có sửa thẳng `money_text.dart` hay không: Open Questions #4.
-
-Kèm theo: `MoneyText` suy `semanticsLabel` (`'phải thu'`/`'phải trả'`) từ **dấu**
-khi `direction == null`, nên một khoản phải thu đã trả dư sẽ bị đọc là "phải trả".
-Bọc `Semantics(label: ..., excludeSemantics: true)` quanh `MoneyText` ở nhánh
-trung tính để screen reader nghe đúng.
+> ✅ **Sửa 2026-08-22 — đoạn này từng nói ngược.** Bản đầu của design cảnh báo
+> rằng `MoneyText` làm `amount.abs()` rồi lấy dấu từ `direction`, nên
+> `MoneyText(amount: -200000, direction: lend)` ra `+200.000 đ`, trái
+> `AC-OVW-02-07` — và nó chọn cách **tránh**: bỏ `direction` ở nhánh đã tất
+> toán, cộng một lớp `Semantics` bọc ngoài để chữa `semanticsLabel` bị suy sai.
+>
+> Bug đó **đã được sửa tại gốc** trong `money_text.dart`: widget giờ tính
+> `_signedValue = chiều × số tiền` và suy **cả** dấu, màu lẫn `semanticsLabel`
+> từ đó. Nên cách tránh không còn cần thiết, và lớp `Semantics` bọc ngoài cũng
+> vậy — nó chỉ tồn tại để chữa một bug không còn.
+>
+> Ghi lại nguyên văn lý do thay vì xoá trắng, vì đây là loại lệch tài liệu
+> nguy hiểm nhất: một spec dạy lát cắt sau "tránh" một thứ đã lành sẽ được tuân
+> theo, và chỗ tránh đó không có gì báo là vô nghĩa.
+>
+> **Vẫn đúng**: `PaymentRow` và dòng *Đã trả* thì **có** bọc `Semantics`, nhưng
+> vì lý do khác — một lần trả **không có chiều riêng**, nên nó cố tình truyền
+> `direction: null`, và khi đó `MoneyText` suy nhãn từ dấu, đọc thành "phải thu".
 
 ### `DebtDetailScreen({required int debtId})`
 

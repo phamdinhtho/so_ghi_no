@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/context_ext.dart';
+import '../../core/widgets/app_empty_state.dart';
+import '../../core/widgets/debt_status_badge.dart';
+import '../../providers/app_providers.dart';
+import '../../utils/date_format.dart';
+import 'widgets/debt_amount_summary.dart';
+import 'widgets/payment_row.dart';
+
+/// One debt in full: principal, repaid, remaining, its dates, its note, its
+/// status, and every payment made against it.
+///
+/// Takes a **`debtId`** for the same reason the ledger takes a `contactId` —
+/// holding the object would freeze the figures at the moment it was opened,
+/// which is exactly what `AC-OVW-02-08` forbids.
+class DebtDetailScreen extends ConsumerStatefulWidget {
+  const DebtDetailScreen({super.key, required this.debtId});
+
+  final int debtId;
+
+  @override
+  ConsumerState<DebtDetailScreen> createState() => _DebtDetailScreenState();
+}
+
+class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
+  bool _leaving = false;
+
+  /// Leaves the screen when the debt — or its contact — no longer exists.
+  ///
+  /// As on the ledger screen, only `AsyncData(null)` means deleted.
+  /// `AsyncLoading` and `AsyncError` must never be read as a deletion.
+  void _leaveIfGone(AsyncValue<DebtDetailView?> value) {
+    if (_leaving) return;
+    if (value is! AsyncData<DebtDetailView?> || value.value != null) return;
+
+    _leaving = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) navigator.pop();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = ref.watch(debtDetailProvider(widget.debtId));
+
+    ref.listen<AsyncValue<DebtDetailView?>>(
+      debtDetailProvider(widget.debtId),
+      (previous, next) => _leaveIfGone(next),
+    );
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Chi tiết khoản nợ')),
+      body: detail.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => AppEmptyState(
+          icon: Icons.error_outline,
+          title: 'Không đọc được khoản nợ này',
+          message: '$error',
+        ),
+        data: (view) {
+          if (view == null) {
+            _leaveIfGone(detail);
+            return const AppEmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: 'Khoản nợ không còn trong sổ',
+            );
+          }
+
+          final debt = view.debt;
+          final dueDate = debt.dueDate;
+          final note = debt.note;
+          final payments = view.payments;
+
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.screenH),
+            children: [
+              DebtAmountSummary(
+                debt: debt,
+                figures: view.figures,
+                contactName: view.contact.name,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Overdue wins here exactly as it does on the list row:
+                      // same figures, same badge, no second ranking.
+                      _InfoRow(
+                        label: 'Trạng thái',
+                        value: DebtStatusBadge(
+                          status: view.figures.status,
+                          isOverdue: view.figures.isOverdue,
+                          daysOverdue: view.figures.daysOverdue,
+                        ),
+                      ),
+                      _InfoRow(
+                        label: 'Đối tác',
+                        value: Text(
+                          view.contact.name,
+                          style: context.text.bodyMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.right,
+                        ),
+                      ),
+                      _InfoRow(
+                        label: 'Ngày phát sinh',
+                        value: Text(
+                          formatDisplayDate(debt.date),
+                          style: context.text.bodyMedium,
+                          textAlign: TextAlign.right,
+                        ),
+                      ),
+                      // Having no deadline is a valid, common state (`BR-11`),
+                      // so it is said out loud. A blank here would read as data
+                      // that failed to load.
+                      _InfoRow(
+                        label: 'Hạn trả',
+                        value: Text(
+                          dueDate == null
+                              ? 'Không có hạn'
+                              : formatDisplayDate(dueDate),
+                          style: context.text.bodyMedium,
+                          textAlign: TextAlign.right,
+                        ),
+                      ),
+                      if (note != null && note.trim().isNotEmpty)
+                        _InfoRow(
+                          label: 'Ghi chú',
+                          value: Text(
+                            note,
+                            style: context.text.bodyMedium,
+                            textAlign: TextAlign.right,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              if (payments.isEmpty)
+                // The third empty state, and its own wording. "Chưa có khoản nợ
+                // nào" pasted in here would say the debt itself had vanished.
+                const AppEmptyState(
+                  icon: Icons.payments_outlined,
+                  title: 'Chưa có lần trả nào',
+                  message: 'Khoản này chưa được trả đồng nào.',
+                )
+              else ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(
+                    'Các lần trả · ${payments.length} lần',
+                    style: context.text.titleMedium,
+                  ),
+                ),
+                // Already ordered `date DESC` by the provider — the newest
+                // payment is the one the user is checking on.
+                for (final payment in payments)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: PaymentRow(payment: payment),
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
+
+  final String label;
+  final Widget value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceMuted,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Align(alignment: Alignment.centerRight, child: value),
+          ),
+        ],
+      ),
+    );
+  }
+}

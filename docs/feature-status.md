@@ -26,7 +26,7 @@ task thật.
 | `BF-DEBT-02` | Sửa / xoá khoản nợ | 📄 có spec | `specs/debt_edit/` — 0/14 task |
 | `BF-PAY-01` | Ghi lần trả nợ | 📄 có spec | `specs/payment_entry/` — 0/17 task |
 | `BF-OVW-01` | Tổng quan số dư | 🟡 gần xong (14/14 task) | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
-| `BF-OVW-02` | Sổ nợ theo đối tác | 📄 có spec | `specs/contact_ledger/` — màn hình chi tiết chưa có |
+| `BF-OVW-02` | Sổ nợ theo đối tác | 🟡 gần xong (18/18 task) | `features/contact_ledger/` — `contact_ledger_screen.dart`, `debt_detail_screen.dart`, `widgets/*` |
 | `BF-SET-01` | Cài đặt cơ bản | ✅ đã ship | `features/settings/` — `settings_screen.dart`, `widgets/{currency_section,currency_change_dialog}.dart` |
 | v1.1+ | (xem roadmap) | ⬜ chưa làm | — |
 
@@ -41,10 +41,11 @@ Hai màn hình đó **tồn tại và chạy**, nhưng chúng là phần của f
   (chạm vào một tổng → danh sách đã lọc tương ứng) cần cách lọc, tức là
   `BF-OVW-03` ở v1.1. Không có `AC-*` nào phủ bước đó — xem Open Question #1
   trong `specs/overview/requirements.md`, đề xuất thêm `AC-OVW-01-10`.
-- **`BF-SET-01`** — có chọn giao diện (3 lựa chọn, lưu và áp dụng ngay) và ghi
-  chú offline (`AC-01`, `-02`, `-03`, `-05` đã đạt). Còn thiếu: đổi đơn vị tiền
-  (`AC-04`) — `AppSettings.currencyCode` đã lưu nhưng `formatMoney` vẫn hardcode
-  `đ` và không có UI.
+- **`BF-OVW-02`** — 18/18 task xong. **Vẫn `🟡`** vì hai đường vào còn thiếu, và
+  cả hai phụ thuộc lát cắt khác chứ không phải lỗi của lát cắt này: `AF-03` (ghi
+  nợ / ghi lần trả **từ chính** màn hình sổ đối tác) và nửa "ghi lần trả" của
+  `AC-OVW-02-08` — cái sau cần `BF-PAY-01`. `AppEmptyState` ở đó **cố tình chưa
+  có nút**; chỗ gắn đã để sẵn.
 
 ## Foundation — có gì
 

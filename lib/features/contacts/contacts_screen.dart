@@ -10,6 +10,7 @@ import '../../core/widgets/money_text.dart';
 import '../../data/models/contact.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/debt_calc.dart';
+import '../contact_ledger/contact_ledger_screen.dart';
 import '../overview/overview_state.dart';
 import 'widgets/contact_form_sheet.dart';
 import 'widgets/delete_contact_dialog.dart';
@@ -174,6 +175,16 @@ class ContactsScreen extends ConsumerWidget {
               // back one slice later.
               onLongPress: () =>
                   _showRowActions(context, ref, rows[index].contact),
+              // The slot above was left for BF-OVW-02; this is it. The id is
+              // passed, not the Contact — the ledger reads current data rather
+              // than a snapshot taken at tap time.
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      ContactLedgerScreen(contactId: rows[index].contact.id),
+                ),
+              ),
             ),
           );
         },
@@ -190,6 +201,7 @@ class _ContactRow extends StatelessWidget {
     required this.totals,
     required this.debtCount,
     this.onLongPress,
+    this.onTap,
   });
 
   final Contact contact;
@@ -199,6 +211,9 @@ class _ContactRow extends StatelessWidget {
   final int debtCount;
 
   final VoidCallback? onLongPress;
+
+  /// Opens this person's ledger (`BF-OVW-02`).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +231,7 @@ class _ContactRow extends StatelessWidget {
     return Card(
       child: InkWell(
         onLongPress: onLongPress,
+        onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -236,8 +252,7 @@ class _ContactRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               switch (state) {
                 // No debts ever, or every one settled: genuinely clear.
-                OverviewState.emptyBook ||
-                OverviewState.allSettled => Text(
+                OverviewState.emptyBook || OverviewState.allSettled => Text(
                   'sạch nợ',
                   style: context.text.labelMedium?.copyWith(
                     color: context.colors.settled,
