@@ -1,0 +1,122 @@
+# Business specs — danh mục tính năng & hệ mã
+
+Tầng **nghiệp vụ / BA**: mỗi tính năng là **1 file**, có **1 mã**, mô tả *làm cái
+gì và vì sao*, không nhắc tên class/file/bảng nào. Đây là kiến thức lâu dài — nó
+không đổi theo từng session làm việc.
+
+Đừng nhầm với `specs/` ở root:
+
+| | `docs/business_specs/` | `specs/<feature>/` |
+|---|---|---|
+| Cấp | Nghiệp vụ / BA | Implementation |
+| Vòng đời | Lâu dài, ổn định | Theo session: requirements → design → tasks → implement |
+| Đơn vị | 1 file = 1 tính năng nghiệp vụ (`BF-*`) | 1 folder = 1 lát cắt code (thường trùng `lib/features/<x>/`) |
+| Nhắc code? | **Không** | Có — đường dẫn file, tên class, provider |
+| Ai đọc trước | Khi hỏi "tính năng này để làm gì" | Khi hỏi "code nó ở đâu" |
+
+Một `BF-*` có thể sinh ra **nhiều** `specs/<feature>/` (chia nhỏ để implement), và
+một `specs/<feature>/` phải link về đúng một `BF-*`. `specs/*/requirements.md`
+**không được chép lại** nội dung `BF-*` — link sang, rồi chỉ viết phần riêng của
+lát cắt implementation đó.
+
+## Hệ mã
+
+```
+BF-<NHÓM>-<NN>              một tính năng nghiệp vụ (= một file trong folder này)
+   AF-<nn>                  luồng phụ hợp lệ, phạm vi trong file
+   EC-<nn>                  tình huống biên / lỗi, phạm vi trong file
+   AC-<NHÓM>-<NN>-<nn>      tiêu chí nghiệm thu, duy nhất toàn dự án
+BR-<nn>                     luật nghiệp vụ, DÙNG CHUNG toàn dự án
+```
+
+`BR-<nn>` **không** thuộc file nào cả — nó nằm ở
+[BR-registry.md](BR-registry.md). Lý do: luật nghiệp vụ ở app này xuyên tính năng
+(vd. "tiền là số nguyên đồng" đúng ở mọi màn hình). Chép nó vào từng file là tạo
+ra n bản có thể lệch nhau. Trong mục "Business Rules" của một `BF-*`, phát biểu
+lại **một dòng** rồi dẫn mã — không copy nguyên văn.
+
+`NHÓM`:
+
+| NHÓM | Phạm vi |
+|---|---|
+| `CT` | Đối tác (contact) |
+| `DEBT` | Khoản nợ |
+| `PAY` | Trả nợ |
+| `OVW` | Tổng quan, sổ nợ, tìm kiếm, báo cáo |
+| `RMD` | Nhắc hạn |
+| `EXP` | Xuất / nhập / sao lưu dữ liệu |
+| `SET` | Cài đặt, bảo mật |
+
+Mã **không bao giờ được dùng lại**. Một tính năng bị bỏ thì mã của nó chết theo,
+đánh dấu `❌ đã bỏ` trong bảng dưới kèm một dòng lý do — đừng xoá dòng, vì mã đó
+có thể đã bị dẫn chiếu ở chỗ khác.
+
+## Danh mục
+
+Trạng thái: `📄 có spec` = file trong folder này đã viết · `⬜ chưa có file` = đã
+đặt mã và scope, **chưa** viết file · `✅ đã ship` = đã implement xong (đối chiếu
+[../feature-status.md](../feature-status.md)).
+
+### v1.0 — sổ nợ dùng được
+
+| Mã | Tính năng | Trạng thái |
+|---|---|---|
+| [BF-CT-01](BF-CT-01-quan-ly-doi-tac.md) | Quản lý đối tác | 📄 có spec |
+| [BF-DEBT-01](BF-DEBT-01-ghi-khoan-no.md) | Ghi khoản nợ (hai chiều) | 📄 có spec |
+| [BF-DEBT-02](BF-DEBT-02-sua-xoa-khoan-no.md) | Sửa / xoá khoản nợ | 📄 có spec |
+| [BF-PAY-01](BF-PAY-01-ghi-lan-tra-no.md) | Ghi lần trả nợ | 📄 có spec |
+| [BF-OVW-01](BF-OVW-01-tong-quan-so-du.md) | Tổng quan số dư | 📄 có spec |
+| [BF-OVW-02](BF-OVW-02-so-no-theo-doi-tac.md) | Sổ nợ theo đối tác | 📄 có spec |
+| [BF-SET-01](BF-SET-01-cai-dat-co-ban.md) | Cài đặt cơ bản (giao diện, đơn vị tiền) | 📄 có spec |
+
+### v1.1
+
+| Mã | Tính năng | Trạng thái |
+|---|---|---|
+| `BF-DEBT-03` | Hạn trả & cảnh báo quá hạn | ⬜ chưa có file |
+| `BF-RMD-01` | Nhắc hạn trả nợ (thông báo) | ⬜ chưa có file |
+| `BF-OVW-03` | Tìm kiếm & lọc sổ nợ | ⬜ chưa có file |
+
+### v1.2 — sao lưu (bắt buộc, không phải tính năng phụ)
+
+| Mã | Tính năng | Trạng thái |
+|---|---|---|
+| `BF-EXP-01` | Xuất dữ liệu ra file | ⬜ chưa có file |
+| `BF-EXP-02` | Nhập lại từ file sao lưu | ⬜ chưa có file |
+
+⚠️ App offline không có đường sao lưu là app hứa sẽ làm mất dữ liệu — mất máy là
+mất sổ, không có bản trên server nào để lấy lại. Xem
+[../adr/0003-offline-only.md](../adr/0003-offline-only.md). Đây là lý do 2 mã này
+là **bắt buộc** của v1.x, không phải "làm nếu còn thời gian".
+
+### v1.3
+
+| Mã | Tính năng | Trạng thái |
+|---|---|---|
+| `BF-SET-02` | Khoá ứng dụng (PIN / sinh trắc học) | ⬜ chưa có file |
+| `BF-CT-02` | Nhắc nợ qua gọi điện / SMS | ⬜ chưa có file |
+
+### v2.0+ — cần bàn lại mô hình trước khi làm
+
+| Mã | Tính năng | Trạng thái |
+|---|---|---|
+| `BF-DEBT-04` | Lãi suất | ⬜ chưa có file |
+| `BF-EXP-03` | Ảnh chứng từ kèm khoản nợ | ⬜ chưa có file |
+| `BF-OVW-04` | Nhiều sổ độc lập | ⬜ chưa có file |
+
+Cả 3 đang **cố tình nằm ngoài** mô hình dữ liệu hiện tại — xem "Cố tình KHÔNG có
+trong mô hình" ở [../domain_model.md](../domain_model.md). Chúng không phải "thêm
+một cột": mỗi cái cần bàn lại mô hình, nên khi tới lượt thì viết ADR trước, file
+`BF-*` sau.
+
+## Quy trình
+
+1. Tính năng mới → thêm dòng vào bảng trên, đặt mã, trạng thái `⬜`.
+2. Khi thực sự tới lượt làm → copy [_template.md](_template.md) thành
+   `BF-<NHÓM>-<NN>-<ten-ngan>.md`, viết đủ 10 mục, đổi trạng thái `📄`.
+3. Rồi mới `/spec-new <feature>` để sang tầng implementation.
+
+**Đừng viết trước file `BF-*` cho tính năng chưa tới lượt.** Một file nghiệp vụ
+viết 6 tháng trước khi code sẽ lệch với quyết định lúc code, và cái lệch đó âm
+thầm — không có compiler nào báo. Đặt mã + một dòng scope trong bảng là đủ để
+giữ chỗ.

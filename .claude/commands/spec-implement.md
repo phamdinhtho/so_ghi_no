@@ -11,8 +11,11 @@ sang task sau nếu task trước còn `[ ]`, trừ khi user chỉ định `task
 ## Bước 2 — Đọc bối cảnh trước khi code
 
 Đọc `specs/<feature_name>/requirements.md`, `design.md`, `tasks.md`, và mục
-"Rules" trong [CLAUDE.md](../../CLAUDE.md). Implement **ĐÚNG 1 TASK** — không
-tiện tay làm luôn task kế tiếp dù đơn giản.
+"Rules" trong [CLAUDE.md](../../CLAUDE.md). Nếu task này chạm tới tiền hoặc
+trạng thái nợ, đọc thêm các mã `BR-*` mà `design.md` dẫn, ở
+[docs/business_specs/BR-registry.md](../../docs/business_specs/BR-registry.md).
+
+Implement **ĐÚNG 1 TASK** — không tiện tay làm luôn task kế tiếp dù đơn giản.
 
 ## Bước 3 — Definition of Done
 
@@ -25,10 +28,16 @@ tiện tay làm luôn task kế tiếp dù đơn giản.
 4. Tick `[x]` task đó trong `tasks.md`, kèm 1 ghi chú ngắn NẾU có quyết định lệch
    khỏi `design.md` (vd. đặt helper ở chỗ khác vì lý do X).
 5. **Nếu đây là task CUỐI CÙNG của feature** (sau khi tick, không còn task `[ ]`
-   nào): cập nhật `docs/feature-status.md` — đổi trạng thái mã Dx/Cx/Rx/Xx/Sx
-   tương ứng và điền con trỏ code thật. Đây là bước duy nhất chặn file đó lệch
-   với code; bỏ qua là nó lệch ngay. Nếu feature không map vào mã nào (vd.
-   refactor thuần), ghi 1 dòng và bỏ qua bước này.
+   nào): cập nhật **hai** chỗ, không phải một —
+   - `docs/feature-status.md`: đổi trạng thái mã `BF-*` tương ứng và điền con trỏ
+     code thật.
+   - `docs/business_specs/README.md`: đổi trạng thái dòng đó sang `✅ đã ship`
+     **chỉ khi** lát cắt này phủ hết `AC-*` của mã đó. Nếu còn `AC-*` chưa làm,
+     giữ `📄` và ghi rõ còn thiếu tiêu chí nào.
+
+   Đây là bước duy nhất chặn hai file đó lệch với code; bỏ qua là chúng lệch
+   ngay. Nếu feature không map vào mã `BF-*` nào (vd. refactor thuần), ghi 1
+   dòng và bỏ qua bước này.
 
 ## Bước 4 — Nếu buộc phải lệch design.md
 

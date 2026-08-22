@@ -8,7 +8,9 @@ khi tiếp tục.
 
 ## Bước 1 — Đọc bối cảnh
 
-Đọc `specs/<feature_name>/requirements.md`, cộng:
+Đọc `specs/<feature_name>/requirements.md` **và file `BF-*` mà nó link tới**
+(spec nghiệp vụ là nguồn sự thật về *làm cái gì*; design chỉ quyết *làm thế nào*),
+cộng:
 [docs/conventions.md](../../docs/conventions.md),
 [docs/state.md](../../docs/state.md),
 [docs/architecture.md](../../docs/architecture.md), và
@@ -29,7 +31,9 @@ Copy `specs/_templates/design.md` vào `specs/<feature_name>/design.md`, điền
 - API Contract: **luôn** là "N/A — offline-only". Nếu design thấy cần gọi mạng →
   DỪNG, xem `docs/adr/0003-offline-only.md` trước khi đề xuất bất cứ điều gì.
 - Error Handling: `try/catch` + `AppToast` (không phải `Either`/`Failure`).
-- Requirements Traceability: bảng REQ-x → file/thành phần cụ thể.
+- Requirements Traceability: bảng REQ-x → file/thành phần cụ thể. Giữ luôn cột
+  `AC-*` từ `requirements.md` để chuỗi `AC-* → REQ-x → file` liền mạch — đó là
+  thứ trả lời được câu "tiêu chí nghiệm thu này nằm ở dòng code nào".
 
 **Không được** thêm `domain/` entity, usecase, hay abstract repository interface.
 Nếu thấy requirements thực sự cần 1 trong các thứ đó (vd. logic quá phức tạp để
@@ -40,8 +44,10 @@ thay đổi kiến trúc, không phải quyết định của 1 spec đơn lẻ.
 
 Ghi rõ trong design.md:
 
-- Mọi giá trị tiền là `int` **đồng** — không `double`, không `num`. Xem
-  [docs/adr/0002-money-as-int.md](../../docs/adr/0002-money-as-int.md).
+- Mọi giá trị tiền là `int` **đồng** — không `double`, không `num`. Xem `BR-01`
+  trong
+  [docs/business_specs/BR-registry.md](../../docs/business_specs/BR-registry.md)
+  và [docs/adr/0002-money-as-int.md](../../docs/adr/0002-money-as-int.md).
 - Nếu feature hiển thị hay tính số dư: nêu rõ công thức dùng, và nó lấy từ
   `utils/debt_calc.dart` chứ không tự tính lại trong widget/notifier. Hai chỗ
   tính cùng một số dư theo hai cách là kiểu bug tốn nhất của app này.

@@ -8,16 +8,18 @@ file:line, don't just approve.
 ## Money correctness (this project's highest-risk area)
 
 - No `double`/`num` holding an amount, anywhere — model field, method parameter,
-  local variable, or `Map` value read from sqflite. See
+  local variable, or `Map` value read from sqflite. `BR-01`, and
   [docs/adr/0002-money-as-int.md](../../docs/adr/0002-money-as-int.md).
 - No money arithmetic inside a widget `build()`. Balances/remaining/status come
   from `utils/debt_calc.dart`.
 - No second implementation of a calculation `debt_calc.dart` already does — if
   the diff computes `principal - paid` inline, that's a finding even when the
   result happens to be right.
-- Every new/changed money path handles: **partial payment**, **payment exactly
-  equal to remaining**, **overpayment**, and **both directions**
-  (`lend`/`borrow`). Missing coverage of any of these is a finding.
+- Every new/changed money path handles: **partial payment** (`BR-14`), **payment
+  exactly equal to remaining** (`BR-18`), **overpayment** (`BR-15` — and it must
+  not clamp remaining to zero), and **both directions** (`BR-03`). Missing
+  coverage of any of these is a finding. Rule text:
+  [docs/business_specs/BR-registry.md](../../docs/business_specs/BR-registry.md).
 - `int` division (`~/`, `/`) on amounts: flag it. Splitting money loses đồng;
   if it's intentional, it needs a comment saying where the remainder goes.
 
@@ -117,7 +119,8 @@ file:line, don't just approve.
 ## Spec Compliance
 
 If the diff touches `lib/features/<name>/` and `specs/<name>/requirements.md`
-exists:
+exists — and read the `BF-*` file it links to, since that is where the business
+intent actually lives:
 
 - Go through each `REQ-x` in `requirements.md` — is it satisfied by this diff?
   Flag any `REQ-x` the diff claims to close (per `tasks.md`) but doesn't

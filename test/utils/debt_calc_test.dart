@@ -1,0 +1,222 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:so_ghi_no/data/models/debt.dart';
+import 'package:so_ghi_no/data/models/debt_direction.dart';
+import 'package:so_ghi_no/data/models/payment.dart';
+import 'package:so_ghi_no/utils/debt_calc.dart';
+
+/// The rules under test are in `docs/business_specs/BR-registry.md`. Each group
+/// below names the `BR-*` it pins down, so a failing test points straight at the
+/// business rule it broke rather than at an anonymous arithmetic bug.
+void main() {
+  Debt debt({
+    int id = 1,
+    DebtDirection direction = DebtDirection.lend,
+    int principal = 1000000,
+    String date = '2026-08-01',
+    String? dueDate,
+  }) => Debt(
+    id: id,
+    contactId: 1,
+    direction: direction,
+    principal: principal,
+    date: date,
+    dueDate: dueDate,
+    createdAt: 0,
+  );
+
+  Payment payment({int id = 1, int debtId = 1, int amount = 0}) =>
+      Payment(id: id, debtId: debtId, amount: amount, date: '2026-08-10', createdAt: 0);
+
+  group('paid — chỉ cộng payment của đúng khoản nợ đó', () {
+    test('bỏ qua payment của khoản nợ khác', () {
+      final d = debt(id: 1);
+      final payments = [
+        payment(id: 1, debtId: 1, amount: 300000),
+        payment(id: 2, debtId: 2, amount: 999999), // khoản khác
+      ];
+      expect(DebtCalc.paid(d, payments), 300000);
+    });
+
+    test('không có payment nào thì bằng 0', () {
+      expect(DebtCalc.paid(debt(), const []), 0);
+    });
+  });
+
+  group('remaining & status — BR-18', () {
+    test('chưa trả gì -> open, còn nguyên gốc', () {
+      final d = debt(principal: 1000000);
+      expect(DebtCalc.remaining(d, const []), 1000000);
+      expect(DebtCalc.status(d, const []), DebtStatus.open);
+    });
+
+    test('trả một phần -> partial (BR-14)', () {
+      final d = debt(principal: 1000000);
+      final payments = [payment(amount: 300000)];
+      expect(DebtCalc.remaining(d, payments), 700000);
+      expect(DebtCalc.status(d, payments), DebtStatus.partial);
+    });
+
+    test('trả ĐÚNG BẰNG số còn lại -> settled, remaining đúng 0', () {
+      // Ranh giới hay sai nhất: điều kiện phải là "đã trả >= gốc", không phải
+      // "> gốc". Sai một dấu ở đây thì khoản đã trả xong vẫn hiện là còn nợ.
+      final d = debt(principal: 1000000);
+      final payments = [payment(id: 1, amount: 700000), payment(id: 2, amount: 300000)];
+      expect(DebtCalc.remaining(d, payments), 0);
+      expect(DebtCalc.status(d, payments), DebtStatus.settled);
+    });
+
+    test('nhiều lần trả nhỏ cộng lại không lệch đồng nào (BR-01)', () {
+      // Lý do tiền là int: 10 lần 100k phải ra đúng 0, không ra 1e-10.
+      final d = debt(principal: 1000000);
+      final payments = [
+        for (var i = 0; i < 10; i++) payment(id: i, amount: 100000),
+      ];
+      expect(DebtCalc.remaining(d, payments), 0);
+      expect(DebtCalc.status(d, payments), DebtStatus.settled);
+    });
+
+    test('TRẢ DƯ -> settled và remaining ÂM, không bị kẹp về 0 (BR-15)', () {
+      // Kẹp về 0 là làm mất tiền của người dùng một cách im lặng.
+      final d = debt(principal: 1000000);
+      final payments = [payment(amount: 1200000)];
+      expect(DebtCalc.remaining(d, payments), -200000);
+      expect(DebtCalc.status(d, payments), DebtStatus.settled);
+    });
+
+    test('status không phụ thuộc chiều nợ (BR-03)', () {
+      final payments = [payment(amount: 300000)];
+      for (final direction in DebtDirection.values) {
+        final d = debt(direction: direction, principal: 1000000);
+        expect(DebtCalc.remaining(d, payments), 700000, reason: '$direction');
+        expect(DebtCalc.status(d, payments), DebtStatus.partial, reason: '$direction');
+      }
+    });
+  });
+
+  group('isOverdue — BR-11, BR-16, BR-20', () {
+    final today = DateTime(2026, 8, 22);
+
+    test('không có hạn trả thì không bao giờ quá hạn (BR-11)', () {
+      expect(DebtCalc.isOverdue(debt(dueDate: null), const [], today), isFalse);
+    });
+
+    test('đến hạn ĐÚNG HÔM NAY thì CHƯA quá hạn (BR-20)', () {
+      final d = debt(dueDate: '2026-08-22');
+      expect(DebtCalc.isOverdue(d, const [], today), isFalse);
+      expect(DebtCalc.daysOverdue(d, const [], today), 0);
+    });
+
+    test('hạn hôm qua thì quá hạn 1 ngày', () {
+      final d = debt(dueDate: '2026-08-21');
+      expect(DebtCalc.isOverdue(d, const [], today), isTrue);
+      expect(DebtCalc.daysOverdue(d, const [], today), 1);
+    });
+
+    test('giờ trong ngày không ảnh hưởng kết quả (BR-20)', () {
+      // So sánh phải theo NGÀY. Nếu dùng DateTime.now() nguyên vẹn, cùng một
+      // khoản nợ sẽ cho hai kết quả khác nhau tuỳ người dùng mở app lúc mấy giờ.
+      final d = debt(dueDate: '2026-08-22');
+      expect(DebtCalc.isOverdue(d, const [], DateTime(2026, 8, 22, 0, 1)), isFalse);
+      expect(DebtCalc.isOverdue(d, const [], DateTime(2026, 8, 22, 23, 59)), isFalse);
+    });
+
+    test('đã tất toán thì thoát cảnh báo hạn, kể cả khi trả muộn (BR-16)', () {
+      final d = debt(principal: 1000000, dueDate: '2026-08-01');
+      final payments = [payment(amount: 1000000)];
+      expect(DebtCalc.isOverdue(d, payments, today), isFalse);
+    });
+
+    test('trả dư cũng thoát cảnh báo hạn', () {
+      final d = debt(principal: 1000000, dueDate: '2026-08-01');
+      expect(DebtCalc.isOverdue(d, [payment(amount: 1500000)], today), isFalse);
+    });
+
+    test('trả một phần mà quá hạn thì VẪN quá hạn (BR-19)', () {
+      final d = debt(principal: 1000000, dueDate: '2026-08-01');
+      expect(DebtCalc.isOverdue(d, [payment(amount: 400000)], today), isTrue);
+    });
+  });
+
+  group('tổng phải thu / phải trả — BR-22', () {
+    test('tách đúng hai chiều', () {
+      final debts = [
+        debt(id: 1, direction: DebtDirection.lend, principal: 3000000),
+        debt(id: 2, direction: DebtDirection.borrow, principal: 1000000),
+      ];
+      expect(DebtCalc.totalReceivable(debts, const []), 3000000);
+      expect(DebtCalc.totalPayable(debts, const []), 1000000);
+      expect(DebtCalc.netBalance(debts, const []), 2000000);
+    });
+
+    test('khoản đã tất toán không đóng góp vào tổng (BR-22)', () {
+      final debts = [
+        debt(id: 1, direction: DebtDirection.lend, principal: 1000000),
+        debt(id: 2, direction: DebtDirection.lend, principal: 500000),
+      ];
+      final payments = [payment(id: 1, debtId: 1, amount: 1000000)];
+      expect(DebtCalc.totalReceivable(debts, payments), 500000);
+    });
+
+    test('khoản TRẢ DƯ không kéo tổng của khoản khác xuống (BR-22)', () {
+      // Đây là ranh giới hay bị làm sai nhất ở màn hình tổng quan: remaining âm
+      // của một khoản là chuyện riêng của nó, không phải khoản giảm nợ chung.
+      final debts = [
+        debt(id: 1, direction: DebtDirection.lend, principal: 1000000),
+        debt(id: 2, direction: DebtDirection.lend, principal: 500000),
+      ];
+      final payments = [payment(id: 1, debtId: 1, amount: 1200000)];
+      expect(DebtCalc.totalReceivable(debts, payments), 500000);
+    });
+
+    test('net âm khi người dùng nợ nhiều hơn', () {
+      final debts = [
+        debt(id: 1, direction: DebtDirection.lend, principal: 1000000),
+        debt(id: 2, direction: DebtDirection.borrow, principal: 3000000),
+      ];
+      expect(DebtCalc.netBalance(debts, const []), -2000000);
+    });
+
+    test('sổ trống -> tất cả bằng 0', () {
+      expect(DebtCalc.totalReceivable(const [], const []), 0);
+      expect(DebtCalc.totalPayable(const [], const []), 0);
+      expect(DebtCalc.netBalance(const [], const []), 0);
+    });
+  });
+
+  group('contactBalance — BR-21', () {
+    test('bù trừ hai chiều CỦA CÙNG một người', () {
+      final debts = [
+        debt(id: 1, direction: DebtDirection.lend, principal: 1000000),
+        debt(id: 2, direction: DebtDirection.borrow, principal: 400000),
+      ];
+      expect(DebtCalc.contactBalance(1, debts, const []), 600000);
+    });
+
+    test('bù trừ vừa khít ra 0 nhưng hai khoản VẪN còn sống (BR-21)', () {
+      // Số dư 0 ở đây khác hẳn "không nợ gì": hai khoản 5 triệu vẫn tồn tại,
+      // và đó là lý do màn hình phải nói rõ đây là bù trừ.
+      final debts = [
+        debt(id: 1, direction: DebtDirection.lend, principal: 5000000),
+        debt(id: 2, direction: DebtDirection.borrow, principal: 5000000),
+      ];
+      expect(DebtCalc.contactBalance(1, debts, const []), 0);
+      expect(DebtCalc.status(debts[0], const []), DebtStatus.open);
+      expect(DebtCalc.status(debts[1], const []), DebtStatus.open);
+    });
+
+    test('không tính khoản nợ của người khác', () {
+      final debts = [
+        debt(id: 1, direction: DebtDirection.lend, principal: 1000000),
+        Debt(
+          id: 2,
+          contactId: 99,
+          direction: DebtDirection.lend,
+          principal: 7000000,
+          date: '2026-08-01',
+          createdAt: 0,
+        ),
+      ];
+      expect(DebtCalc.contactBalance(1, debts, const []), 1000000);
+    });
+  });
+}

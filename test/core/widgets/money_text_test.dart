@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:so_ghi_no/core/theme/app_theme.dart';
+import 'package:so_ghi_no/core/widgets/money_text.dart';
+import 'package:so_ghi_no/data/models/debt_direction.dart';
+
+import '../../support/money_chars.dart';
+
+/// Chuỗi mong đợi dựng qua các helper ở `test/support/money_chars.dart` thay vì
+/// viết ký tự thật. Non-breaking space và dấu trừ toán học trông y hệt khoảng
+/// trắng và hyphen trong editor, nên viết thẳng chúng vào đây tạo ra một test
+/// fail mà diff trông như đang so hai chuỗi giống nhau — đã xảy ra một lần khi
+/// viết file này.
+void main() {
+  Future<void> pump(WidgetTester tester, Widget child, {bool dark = false}) {
+    return tester.pumpWidget(
+      MaterialApp(
+        theme: dark ? AppTheme.dark : AppTheme.light,
+        home: Scaffold(body: Center(child: child)),
+      ),
+    );
+  }
+
+  group('chiều nợ không bao giờ chỉ dựa vào màu', () {
+    testWidgets('lend hiện dấu +', (tester) async {
+      await pump(
+        tester,
+        const MoneyText(amount: 1250000, direction: DebtDirection.lend),
+      );
+      expect(find.text(plusMoney('1.250.000')), findsOneWidget);
+    });
+
+    testWidgets('borrow hiện dấu trừ dù số tiền lưu là số dương', (tester) async {
+      // Chiều nằm ở `direction`, không ở dấu của số tiền (BR-03) — widget phải
+      // tự suy ra dấu hiển thị từ chiều.
+      await pump(
+        tester,
+        const MoneyText(amount: 1250000, direction: DebtDirection.borrow),
+      );
+      expect(find.text(minusMoney('1.250.000')), findsOneWidget);
+    });
+
+    testWidgets('showLabel thêm nhãn chữ — mã hoá thứ ba', (tester) async {
+      await pump(
+        tester,
+        const MoneyText(
+          amount: 500000,
+          direction: DebtDirection.borrow,
+          showLabel: true,
+        ),
+      );
+      expect(find.text('phải trả'), findsOneWidget);
+    });
+
+    testWidgets('màu lend và borrow khác nhau', (tester) async {
+      await pump(
+        tester,
+        const Column(
+          children: [
+            MoneyText(amount: 1000, direction: DebtDirection.lend),
+            MoneyText(amount: 1000, direction: DebtDirection.borrow),
+          ],
+        ),
+      );
+      final colors = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => t.style?.color)
+          .toList();
+      expect(colors[0], isNot(colors[1]));
+    });
+  });
+
+  group('signed — số dư đã bù trừ', () {
+    testWidgets('số dư dương là phải thu', (tester) async {
+      await pump(tester, const MoneyText(amount: 600000, signed: true));
+      expect(find.text(plusMoney('600.000')), findsOneWidget);
+    });
+
+    testWidgets('số dư âm là phải trả', (tester) async {
+      await pump(tester, const MoneyText(amount: -600000, signed: true));
+      expect(find.text(minusMoney('600.000')), findsOneWidget);
+    });
+
+    testWidgets('số dư 0 không có dấu', (tester) async {
+      await pump(tester, const MoneyText(amount: 0, signed: true));
+      expect(find.text(money('0')), findsOneWidget);
+    });
+  });
+
+  testWidgets('dùng cả direction và signed là lỗi lập trình', (tester) async {
+    // Hai cách mã hoá chiều cùng lúc sẽ mâu thuẫn khi số dư âm, nên assert chặn
+    // ngay ở constructor thay vì để nó hiển thị sai.
+    expect(
+      () => MoneyText(
+        amount: 1000,
+        direction: DebtDirection.lend,
+        signed: true,
+      ),
+      throwsAssertionError,
+    );
+  });
+
+  testWidgets('số tiền dài không tràn dòng', (tester) async {
+    await pump(
+      tester,
+      const SizedBox(
+        width: 80,
+        child: MoneyText(amount: 123456789012, direction: DebtDirection.lend),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final text = tester.widget<Text>(find.byType(Text));
+    expect(text.overflow, TextOverflow.ellipsis);
+    expect(text.maxLines, 1);
+  });
+
+  testWidgets('semantics nêu cả số tiền và chiều', (tester) async {
+    await pump(
+      tester,
+      const MoneyText(amount: 1000, direction: DebtDirection.borrow),
+    );
+    final text = tester.widget<Text>(find.byType(Text));
+    expect(text.semanticsLabel, contains('phải trả'));
+  });
+
+  testWidgets('render được ở cả giao diện tối', (tester) async {
+    await pump(
+      tester,
+      const MoneyText(amount: 1000, direction: DebtDirection.lend),
+      dark: true,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text(plusMoney('1.000')), findsOneWidget);
+  });
+}
