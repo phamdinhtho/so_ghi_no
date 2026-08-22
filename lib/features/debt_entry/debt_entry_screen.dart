@@ -30,8 +30,26 @@ import 'widgets/direction_picker.dart';
 /// The draft lives in this `State`, not in a provider: nothing else reads it,
 /// and a notifier would outlive the screen — so the next time the form opened it
 /// would still hold the abandoned draft, which is exactly what `EC-06` forbids.
+/// Everything a re-entry can carry over — **except the direction**.
+///
+/// The omission is the point. `BF-DEBT-02` `AF-02` sends the user here after
+/// deleting a debt whose direction was wrong, and that is the only way to fix
+/// one (`BR-10`). Carrying the direction over would hand back exactly the value
+/// they came here to change, and pre-selecting it would also defeat `AC-01-03`.
+typedef DebtDraft = ({
+  int? contactId,
+  int? principal,
+  String? date,
+  String? dueDate,
+  String? note,
+});
+
 class DebtEntryScreen extends ConsumerStatefulWidget {
-  const DebtEntryScreen({super.key});
+  const DebtEntryScreen({super.key, this.initial});
+
+  /// Pre-fills the form. Used by `AF-02` so re-entering a debt after fixing its
+  /// direction isn't a full retype.
+  final DebtDraft? initial;
 
   @override
   ConsumerState<DebtEntryScreen> createState() => _DebtEntryScreenState();
@@ -77,7 +95,27 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
   @override
   void initState() {
     super.initState();
-    _date = toStorageDate(todayDateOnly());
+    final draft = widget.initial;
+    _date = draft?.date ?? toStorageDate(todayDateOnly());
+    _dueDate = draft?.dueDate;
+    if (draft?.principal != null) {
+      _amount.text = formatAmountInput('${draft!.principal}');
+    }
+    if (draft?.note != null) _note.text = draft!.note!;
+    // `_direction` stays null on purpose — see [DebtDraft].
+  }
+
+  /// Resolves the drafted contact id once the contact list is available.
+  ///
+  /// Done in `build` rather than `initState` because `contactsProvider` may not
+  /// have resolved yet when the screen mounts, and reading it early would find
+  /// `AsyncLoading` and silently leave the field empty — the same trap that
+  /// shipped once in `contact_form_sheet.dart`.
+  void _adoptDraftContact(List<Contact> contacts) {
+    final wantedId = widget.initial?.contactId;
+    if (wantedId == null || _contact != null) return;
+    final match = contacts.where((c) => c.id == wantedId).firstOrNull;
+    if (match != null) _contact = match;
   }
 
   @override
@@ -269,6 +307,10 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Watched, not read: the drafted contact can only be resolved once the list
+    // has actually arrived.
+    _adoptDraftContact(ref.watch(contactsProvider).valueOrNull ?? const []);
+
     return PopScope(
       // An untouched form closes with no questions asked. Confirming a discard
       // of nothing teaches the user to dismiss the dialog without reading it,

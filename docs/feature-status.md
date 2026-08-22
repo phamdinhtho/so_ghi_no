@@ -23,8 +23,8 @@ task thật.
 |---|---|---|---|
 | `BF-CT-01` | Quản lý đối tác | ✅ đã ship | `features/contacts/` — `contacts_screen.dart`, `widgets/contact_form_sheet.dart`, `widgets/delete_contact_dialog.dart` |
 | `BF-DEBT-01` | Ghi khoản nợ | ✅ đã ship | `features/debt_entry/` — `debt_entry_screen.dart`, `debt_entry_validation.dart`, `widgets/{direction_picker,amount_field,date_field,contact_picker_sheet}.dart` |
-| `BF-DEBT-02` | Sửa / xoá khoản nợ | 📄 có spec | `specs/debt_edit/` — 0/14 task |
-| `BF-PAY-01` | Ghi lần trả nợ | 📄 có spec | `specs/payment_entry/` — 0/17 task |
+| `BF-DEBT-02` | Sửa / xoá khoản nợ | ✅ đã ship | `features/debt_edit/` — `debt_edit_screen.dart`, `widgets/{direction_lock_notice,delete_debt_dialog,save_warnings_dialog}.dart` |
+| `BF-PAY-01` | Ghi lần trả nợ | 📄 có spec | `specs/payment_entry/` — 0/17 task, **feature cuối của v1.0** |
 | `BF-OVW-01` | Tổng quan số dư | 🟡 gần xong (14/14 task) | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
 | `BF-OVW-02` | Sổ nợ theo đối tác | 🟡 gần xong (18/18 task) | `features/contact_ledger/` — `contact_ledger_screen.dart`, `debt_detail_screen.dart`, `widgets/*` |
 | `BF-SET-01` | Cài đặt cơ bản | ✅ đã ship | `features/settings/` — `settings_screen.dart`, `widgets/{currency_section,currency_change_dialog}.dart` |
