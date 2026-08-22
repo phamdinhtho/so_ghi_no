@@ -1,8 +1,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      The three backup attributes below are load-bearing, not boilerplate.
+
+      Android Auto Backup is ON by default (`allowBackup` defaults to true), so
+      omitting them meant the platform was uploading the whole sqflite ledger to
+      the user's Google Drive — while the Cài đặt screen told them "không gửi đi
+      đâu". See `BR-23` and `docs/adr/0003-offline-only.md`.
+
+      `allowBackup="false"` covers cloud backup on API 23-30;
+      `dataExtractionRules` is what API 31+ reads, and it treats cloud backup and
+      device-to-device transfer as separate channels — see that file.
+    -->
     <application
         android:label="Sổ Ghi Nợ"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"

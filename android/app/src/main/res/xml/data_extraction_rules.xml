@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Opts this app out of BOTH ways Android can copy its data off the device
+  (Android 12+ / API 31+):
+
+    cloud-backup     — Auto Backup to the user's Google account
+    device-transfer  — direct transfer when setting up a new phone
+
+  `android:allowBackup="false"` in the manifest covers cloud backup on API
+  23-30; from API 31 this file is what the platform reads, and it treats the two
+  channels separately — so opting out of one is not opting out of the other.
+
+  Why opt out at all, when Auto Backup is free and would partly solve the backup
+  problem this app has: because it would make the app a liar. `BR-23` and
+  `docs/adr/0003-offline-only.md` say the ledger never leaves the device, and the
+  Cài đặt screen says it to the user's face — "không gửi đi đâu". Auto Backup is
+  on by default, so until this file existed the app was quietly uploading the
+  whole sqflite database to Google Drive while telling the user it did not.
+
+  A debt ledger is socially sensitive data — who owes whom, and how much. The
+  user is entitled to have the promise be true.
+
+  This is NOT a substitute for `BF-EXP-01` and does not remove the need for it.
+  See that discussion in `docs/adr/0003-offline-only.md`.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

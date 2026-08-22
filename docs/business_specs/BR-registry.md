@@ -100,6 +100,11 @@ khoản đó, không phải khoản giảm nợ của người khác.
 **BR-23** — Dữ liệu **không rời khỏi máy**. Không gửi đi đâu, không tài khoản,
 không đồng bộ. Xem [../adr/0003-offline-only.md](../adr/0003-offline-only.md).
 
+⚠️ Luật này tính cả **kênh của hệ điều hành**, không chỉ code của app. Android
+Auto Backup bật mặc định và đẩy dữ liệu app lên Google Drive mà **không cần app
+xin quyền nào** — app từng vi phạm chính BR-23 theo đúng đường đó cho tới
+2026-08-22. Một danh sách quyền sạch không chứng minh được luật này.
+
 **BR-24** — Vì BR-23, **mất máy là mất sổ**. Do đó người dùng phải luôn có đường
 tự xuất dữ liệu ra file và tự giữ — đây là nghĩa vụ của sản phẩm, không phải
 tính năng phụ.

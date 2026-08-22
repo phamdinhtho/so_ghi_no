@@ -54,6 +54,21 @@ Mục duy nhất được phép xuất hiện ở phần quyền là
 `...DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` — self-permission AndroidX tự thêm
 cho broadcast receiver nội bộ, không phải quyền người dùng.
 
+### Và kiểm luôn cờ backup — danh sách quyền KHÔNG đủ
+
+```bash
+$AAPT dump xmltree app-arm64-v8a-release.apk --file AndroidManifest.xml | grep -i backup
+adb shell dumpsys package com.giaothoatech.so_ghi_no | grep -i "flags=["
+```
+
+Phải thấy `allowBackup=false`, và trong flags của hệ thống **không** có
+`ALLOW_BACKUP`.
+
+Vì sao phải kiểm riêng: Android Auto Backup **bật mặc định** và đẩy dữ liệu app
+lên Google Drive **mà không cần app xin quyền nào**. App này từng làm đúng điều
+đó cho tới 2026-08-22 trong khi màn Cài đặt nói "không gửi đi đâu". Một danh
+sách quyền sạch không chứng minh được lời hứa về quyền riêng tư.
+
 Đây là cách **chứng minh** [adr/0003-offline-only.md](adr/0003-offline-only.md)
 bằng artifact chứ không bằng lời: app không chỉ *chọn* không gọi mạng, nó **không
 thể** gọi. Nếu một ngày `INTERNET` xuất hiện ở đây thì có thứ gì đã kéo một
