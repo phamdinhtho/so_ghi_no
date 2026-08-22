@@ -1,0 +1,118 @@
+# Build APK để cài trực tiếp lên máy (sideload)
+
+Cho việc dùng riêng, **không** qua Google Play. Nếu sau này phát hành lên Play
+thì đọc mục "Khi nào cần keystore thật" ở cuối — nhưng ở trạng thái hiện tại
+(2026-08-22) app **không** cần nó.
+
+## Lệnh
+
+```bash
+flutter build apk --release --split-per-abi
+```
+
+Ra 3 file ở `build/app/outputs/flutter-apk/`. Chọn **một**:
+
+| File | Kích thước | Dùng cho |
+|---|---|---|
+| `app-arm64-v8a-release.apk` | ~19 MB | **hầu hết điện thoại hiện nay** — chọn cái này |
+| `app-armeabi-v7a-release.apk` | ~17 MB | máy cũ, CPU 32-bit |
+| `app-x86_64-release.apk` | ~20 MB | emulator, gần như không có điện thoại nào |
+
+Không dùng `flutter build apk` (không `--split-per-abi`): nó gộp cả 3 kiến trúc
+vào một file 55 MB, tức máy nào cũng phải tải phần code của hai kiến trúc nó
+không bao giờ chạy.
+
+Cài: copy sang máy rồi bật *"Cài ứng dụng không rõ nguồn"*, hoặc
+`adb install <đường dẫn>`.
+
+## Chạy thử bản release trước khi đưa cho ai
+
+```bash
+flutter build apk --release --split-per-abi
+adb install -r build/app/outputs/flutter-apk/app-x86_64-release.apk   # emulator
+adb logcat -c && adb shell am start -n com.giaothoatech.so_ghi_no/.MainActivity
+adb logcat -d | grep -iE "FATAL|AndroidRuntime|Exception"
+```
+
+Đừng bỏ bước này. Release dùng AOT và **tắt hết `assert`**, nên có những thứ chỉ
+vỡ ở release: icon bị tree-shake mất, một `assert` đang âm thầm giữ invariant,
+một code path chỉ chạy khi không có debugger.
+
+## Kiểm APK đã build (không chỉ đọc source)
+
+```bash
+AAPT="$ANDROID_HOME/build-tools/<version>/aapt2"
+$AAPT dump badging app-arm64-v8a-release.apk | grep -E "label|uses-permission"
+```
+
+Với app này kết quả đúng phải là:
+
+- `application-label:'Sổ Ghi Nợ'`
+- **không có** `android.permission.INTERNET`
+
+Mục duy nhất được phép xuất hiện ở phần quyền là
+`...DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` — self-permission AndroidX tự thêm
+cho broadcast receiver nội bộ, không phải quyền người dùng.
+
+Đây là cách **chứng minh** [adr/0003-offline-only.md](adr/0003-offline-only.md)
+bằng artifact chứ không bằng lời: app không chỉ *chọn* không gọi mạng, nó **không
+thể** gọi. Nếu một ngày `INTERNET` xuất hiện ở đây thì có thứ gì đã kéo một
+dependency mạng vào — kiểm trước khi phát hành.
+
+## Chữ ký: hiện đang dùng debug key, và với sideload thì **không sao**
+
+`android/app/build.gradle.kts` vẫn giữ `TODO` mặc định của Flutter:
+
+```kotlin
+release {
+    signingConfig = signingConfigs.getByName("debug")
+}
+```
+
+Nghe như một chỗ chưa làm xong, nhưng với sideload thì nó ổn:
+
+- Debug cert trên máy này hạn đến **2056**, nên không có chuyện hết hạn.
+- Chữ ký **ổn định** giữa các lần build, nên nâng cấp vá tại chỗ và **dữ liệu
+  không mất**. Đã kiểm thật: cài bản release lên trên bản debug, sổ nợ còn nguyên.
+
+## ⚠️ Một rủi ro thật, và cách chặn tốn 2.6 KB
+
+Debug keystore là **file cục bộ của máy này**:
+
+```
+C:\Users\Admin\.android\debug.keystore
+```
+
+Nếu file đó bị xoá, hoặc bạn build trên **máy khác**, Android SDK sinh một key
+mới → chữ ký khác → hệ thống **từ chối nâng cấp** → phải gỡ app để cài lại → và
+vì `BF-EXP-01` (xuất dữ liệu) chưa có, **gỡ là mất toàn bộ sổ nợ**.
+
+**Cách chặn: sao lưu đúng một file đó.** 2.6 KB. Mật khẩu là `android` (mặc định
+công khai của debug keystore, không phải bí mật). Giữ nó cùng chỗ bạn giữ các bản
+sao lưu khác, và mọi lần build sau — trên máy nào — vẫn ra cùng một chữ ký.
+
+## Rủi ro lớn hơn, và nó không liên quan tới chữ ký
+
+Ngay cả khi chữ ký ổn định: **mất máy là mất sổ.** Không có bản nào trên server,
+và `BF-EXP-01` chưa tồn tại nên chưa có đường tự xuất dữ liệu ra file.
+
+App **đã nói câu này với người dùng** ở màn Cài đặt từ v1.0. Cho tới khi
+`BF-EXP-01` xong, đó là một lời cảnh báo **không kèm giải pháp** — xem
+[roadmap_version.md](roadmap_version.md) v1.2. Nếu bạn định ghi nợ thật vào app
+ngay, đây là việc nên làm trước tính năng nào khác.
+
+## Khi nào cần keystore thật
+
+Chỉ khi phát hành lên Google Play. Lúc đó:
+
+1. `keytool -genkey -v -keystore <đường-dẫn>.jks -keyalg RSA -keysize 2048 -validity 10000 -alias <alias>`
+2. `android/key.properties` trỏ tới nó, và **gitignore file đó** — nó chứa mật khẩu.
+3. Sửa `buildTypes.release.signingConfig` trỏ sang config mới.
+4. Build `appbundle` (`.aab`) thay vì `apk` — Play yêu cầu vậy.
+
+⚠️ Chuyển sang keystore thật **đổi chữ ký**, nên máy nào đang cài bản debug-key
+sẽ không nâng cấp được. Làm việc này **trước khi** có người dùng thật, hoặc sau
+khi `BF-EXP-01` đã cho họ đường sao lưu.
+
+Mất mật khẩu keystore thật = vĩnh viễn không cập nhật được app đó trên Play.
+Không có đường khôi phục.

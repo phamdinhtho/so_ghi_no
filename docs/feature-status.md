@@ -81,12 +81,20 @@ Những thứ foundation còn thiếu và **sẽ chặn** một feature cụ th�
 3. **Chưa có l10n thật.** Chuỗi tiếng Việt hardcode trong widget. `pubspec.yaml`
    có `flutter_localizations` (cho date picker tiếng Việt) nhưng không có `.arb`.
    Chấp nhận được khi app chỉ có một ngôn ngữ; sẽ phải làm lại nếu thêm ngôn ngữ.
-4. **Chưa có signing.** Tên app và icon **đã xong**: label = "Sổ Ghi Nợ",
-   icon là cặp mũi tên hai chiều trên nền indigo, sinh bằng code ở
-   `tool/generate_app_icon.dart` → `flutter_launcher_icons` trải ra mọi mật độ.
-   **Không có PNG nào sửa bằng tay**, nên đổi thiết kế là sửa code rồi chạy lại.
-   Còn thiếu keystore để build `appbundle` — chặn việc phát hành, không chặn
-   feature nào.
+4. ~~Chưa có icon / tên app / signing.~~ **Không còn là khoảng trống cho việc
+   dùng riêng.** Tên app = "Sổ Ghi Nợ"; icon là cặp mũi tên hai chiều trên nền
+   indigo, sinh bằng code ở `tool/generate_app_icon.dart` →
+   `flutter_launcher_icons` trải ra mọi mật độ (không PNG nào sửa bằng tay).
+
+   Về chữ ký: bản release đang ký bằng **debug key**, và với **sideload thì đúng
+   là đủ** — cert hạn đến 2056, chữ ký ổn định giữa các lần build nên nâng cấp vá
+   tại chỗ và dữ liệu không mất (đã kiểm thật). Chỉ khi phát hành lên Play mới cần
+   keystore riêng. Xem [build-sideload.md](build-sideload.md).
+
+   ⚠️ Rủi ro còn lại **không** phải chữ ký mà là **file** `~/.android/debug.keystore`
+   (2.6 KB, cục bộ máy này): mất nó hoặc build trên máy khác → chữ ký đổi → không
+   nâng cấp được → phải gỡ app → mất sổ, vì `BF-EXP-01` chưa có. Cách chặn là
+   sao lưu đúng một file đó.
 5. **Chưa có đường sao lưu** (`BF-EXP-01`) — xem cảnh báo ở
    [roadmap_version.md](roadmap_version.md) v1.2.
 
