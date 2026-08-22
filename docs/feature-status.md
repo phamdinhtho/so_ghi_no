@@ -62,7 +62,7 @@ Không map vào mã `BF-*` nào; đây là hạ tầng mọi feature dùng.
 | Định dạng | `utils/number_format.dart`, `date_format.dart` | `formatMoney` dùng NBSP + U+2212 |
 | Provider | `providers/app_providers.dart` | Plain Riverpod, không codegen |
 | Shell | `app.dart`, `main.dart` | 3 tab, `IndexedStack`, locale `vi` |
-| Test | `test/` | 235 test: `debt_calc` (biên tiền), `number_format`, `MoneyText`, `ContactRepository` (sqflite ffi), 2 widget test của `contacts` |
+| Test | `test/` | 380 test: `debt_calc` (biên tiền), `number_format`, `MoneyText`, `ContactRepository` (sqflite ffi), 2 widget test của `contacts` |
 
 ## Known gaps — hạ tầng, không phải feature
 

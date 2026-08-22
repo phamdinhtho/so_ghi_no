@@ -4,9 +4,15 @@ Nguồn sự thật cho việc **scope**: một tính năng thuộc version nào
 và mô tả nghiệp vụ ở [business_specs/README.md](business_specs/README.md); file
 này chỉ trả lời "khi nào".
 
-Trạng thái hiện tại: **chưa có version nào phát hành.** Foundation vừa dựng
-(theme, DB, model, repository, `debt_calc`, provider, shell 3 tab). Chưa có
-tính năng nào chạy qua `/spec-new`.
+Trạng thái hiện tại (2026-08-22): **chưa phát hành**, nhưng v1.0 gần đủ —
+6/7 tính năng đã ship, còn `BF-PAY-01` (ghi lần trả nợ). Chạy
+`node scripts/spec-status.js` để có số thật thay vì tin dòng này.
+
+Nhắc lại một điều đã đúng và vẫn đúng: **v1.0 không phải phiên bản phát hành
+được.** Nó là phiên bản *dùng được*. Trước khi phát hành còn cần icon, tên app,
+signing — và quan trọng hơn cả, `BF-EXP-01` (xuất dữ liệu ra file) ở v1.2, vì
+đến giờ `BF-SET-01` đã hiển thị dòng "mất máy là mất sổ" cho người dùng mà
+**chưa có giải pháp nào đi kèm**.
 
 ## v1.0 — sổ nợ dùng được
 
@@ -22,14 +28,27 @@ Mục tiêu: một người ghi và tra được nợ hai chiều mà không c�
 | `BF-OVW-02` | Sổ nợ theo đối tác |
 | `BF-SET-01` | Cài đặt cơ bản |
 
-**Thứ tự làm** — không phải thứ tự bảng trên, mà theo phụ thuộc dữ liệu:
-`BF-CT-01` → `BF-DEBT-01` → `BF-PAY-01` → `BF-OVW-02` → `BF-OVW-01` →
-`BF-DEBT-02` → `BF-SET-01`.
+**Thứ tự làm** — không phải thứ tự bảng trên, mà theo phụ thuộc dữ liệu.
 
-Lý do `BF-OVW-01` (tổng quan) làm **sau** `BF-OVW-02` (sổ theo đối tác) dù nó là
-tab đầu tiên: tổng quan là tổng hợp của mọi thứ, nên làm nó trước nghĩa là viết
-màn hình đó hai lần. Còn `BF-DEBT-02` (sửa/xoá) sau `BF-PAY-01` vì cách sửa số
-gốc ảnh hưởng tới trạng thái chỉ có nghĩa khi đã có lần trả để tính lại.
+Thứ tự **thực tế đã làm**, và nó khác dự kiến ban đầu ở một chỗ:
+
+`BF-CT-01` → `BF-OVW-01` → `BF-DEBT-01` → `BF-OVW-02` → `BF-SET-01` →
+`BF-DEBT-02` → `BF-PAY-01`
+
+Dự kiến ban đầu đặt `BF-PAY-01` **trước** `BF-OVW-02`, và **đó là sai** — phát
+hiện lúc chia việc: đường vào của "ghi lần trả" là **màn hình chi tiết khoản
+nợ**, mà màn hình đó do `BF-OVW-02` dựng. Làm `BF-PAY-01` trước thì nó không có
+chỗ để gắn vào, hoặc phải dựng tạm một màn hình rồi bỏ.
+
+Bài học cho các version sau: thứ tự theo phụ thuộc **dữ liệu** là chưa đủ — còn
+phải theo phụ thuộc **đường vào**. Một tính năng ghi dữ liệu luôn cần một màn
+hình để bấm vào, và màn hình đó thường thuộc tính năng *đọc*.
+
+Hai lý do khác vẫn đúng như dự kiến: `BF-OVW-01` (tổng quan) là tổng hợp của mọi
+thứ nên làm sớm thì phải viết lại — thực tế đã làm sớm và đúng là phải sửa ba
+bug trong nó khi các lát cắt sau land. Và `BF-DEBT-02` (sửa/xoá) cần đứng sau
+một lát cắt có lần trả, vì cách sửa số gốc ảnh hưởng tới trạng thái chỉ có nghĩa
+khi đã có lần trả để tính lại.
 
 Không có trong v1.0, và là quyết định chứ không phải bỏ sót: hạn trả **được lưu**
 (`BF-DEBT-01` AC-05) nhưng cảnh báo quá hạn chỉ hiện dưới dạng một con số đếm ở

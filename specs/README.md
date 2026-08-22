@@ -21,8 +21,24 @@ hiện được.
 
 ## Hiện có
 
-*(chưa có spec nào — foundation vừa dựng xong, chưa có feature nào chạy qua
-`/spec-new`. Tính năng đầu tiên nên là `BF-CT-01` hoặc `BF-DEBT-01`.)*
+7 folder, tương ứng 7 mã `BF-*` của v1.0. **Đừng đọc bảng tiến độ ở đây** — không
+có bảng nào, và đó là chủ đích: một bảng chép tay lệch ngay lần đầu ai đó tick
+một checkbox mà quên sửa bảng. Chạy `node scripts/spec-status.js`.
+
+| Folder | Mã nghiệp vụ |
+|---|---|
+| `contacts` | `BF-CT-01` |
+| `debt_entry` | `BF-DEBT-01` |
+| `debt_edit` | `BF-DEBT-02` |
+| `payment_entry` | `BF-PAY-01` |
+| `overview` | `BF-OVW-01` |
+| `contact_ledger` | `BF-OVW-02` |
+| `settings` | `BF-SET-01` |
+
+Lưu ý một chỗ tên không trùng: `specs/contact_ledger/` ↔ `BF-OVW-02` và
+`specs/debt_entry/` ↔ `BF-DEBT-01`. Tên folder theo `lib/features/<x>/`, mã theo
+NHÓM nghiệp vụ — hai hệ đặt tên khác nhau một cách có ý, nên đừng suy tên folder
+từ mã hay ngược lại; dùng bảng này.
 
 ## Quy trình
 
