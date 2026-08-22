@@ -63,11 +63,26 @@ class MoneyText extends StatelessWidget {
   /// historical rather than outstanding.
   final bool muted;
 
-  bool get _isReceivable => switch (direction) {
-    DebtDirection.lend => true,
-    DebtDirection.borrow => false,
-    null => amount >= 0,
+  /// [amount] resolved into a signed value where positive always means "owed to
+  /// the user".
+  ///
+  /// A debt's stored amounts (`principal`, `Payment.amount`) are always
+  /// positive, so for those the direction alone decides the sign. But a
+  /// **derived** amount can legitimately be negative — `remaining` goes below
+  /// zero on an overpaid debt — and then the direction is no longer the whole
+  /// story: overpaying a debt someone owed you means you now owe *them*.
+  ///
+  /// An earlier version did `amount.abs()` and took the sign purely from the
+  /// direction, so `MoneyText(amount: -200000, direction: lend)` rendered
+  /// `+200.000 đ, phải thu` — the exact opposite of the truth, in the
+  /// receivable colour. Multiplying instead keeps every case coherent.
+  int get _signedValue => switch (direction) {
+    DebtDirection.lend => amount,
+    DebtDirection.borrow => -amount,
+    null => amount,
   };
+
+  bool get _isReceivable => _signedValue >= 0;
 
   @override
   Widget build(BuildContext context) {
@@ -82,13 +97,13 @@ class MoneyText extends StatelessWidget {
       MoneySize.medium => AppTypography.moneyMedium,
     };
 
-    // A debt's own amount is stored positive, so its sign has to be derived from
-    // the direction. A netted balance already carries its sign.
+    // A netted balance already carries its sign; a directional amount gets one
+    // from [_signedValue]; a bare amount is rendered as-is.
     final text = signed
         ? formatSignedMoney(amount)
         : direction == null
         ? formatMoney(amount)
-        : formatSignedMoney(_isReceivable ? amount.abs() : -amount.abs());
+        : formatSignedMoney(_signedValue);
 
     final amountText = Text(
       text,

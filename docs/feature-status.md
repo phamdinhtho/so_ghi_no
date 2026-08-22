@@ -24,7 +24,7 @@ task thật.
 | `BF-DEBT-01` | Ghi khoản nợ | 📄 có spec | `specs/debt_entry/` — 0/16 task |
 | `BF-DEBT-02` | Sửa / xoá khoản nợ | 📄 có spec | `specs/debt_edit/` — 0/14 task |
 | `BF-PAY-01` | Ghi lần trả nợ | 📄 có spec | `specs/payment_entry/` — 0/17 task |
-| `BF-OVW-01` | Tổng quan số dư | 🟡 một phần | `features/overview/overview_screen.dart` · `specs/overview/` — 0/14 task |
+| `BF-OVW-01` | Tổng quan số dư | 🟡 gần xong (14/14 task) | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
 | `BF-OVW-02` | Sổ nợ theo đối tác | 📄 có spec | `specs/contact_ledger/` — màn hình chi tiết chưa có |
 | `BF-SET-01` | Cài đặt cơ bản | 🟡 một phần | `features/settings/settings_screen.dart` · `specs/settings/` — 0/15 task |
 | v1.1+ | (xem roadmap) | ⬜ chưa làm | — |
@@ -35,10 +35,11 @@ Hai màn hình đó **tồn tại và chạy**, nhưng chúng là phần của f
 để app có shell chạy được và để các doc trỏ tới file thật. Chúng **chưa** đi qua
 `/spec-implement`, nên chưa được đối chiếu với `AC-*` nào.
 
-- **`BF-OVW-01`** — có số dư ròng, hai tổng thành phần, đếm quá hạn, trạng thái
-  rỗng lần đầu. Còn thiếu: xem `specs/overview/requirements.md` — nó đã audit
-  từng `AC-*` so với code thật, chính xác hơn mô tả tay ở đây. **Ba bug thật đã
-  phát hiện**, xem "Known gaps" mục 6–8.
+- **`BF-OVW-01`** — 14/14 task xong, `AC-01`..`-09` đạt, ba bug foundation đã
+  sửa kèm test hồi quy. **Vẫn `🟡`** vì đúng một thứ còn thiếu: Main Flow bước 5
+  (chạm vào một tổng → danh sách đã lọc tương ứng) cần cách lọc, tức là
+  `BF-OVW-03` ở v1.1. Không có `AC-*` nào phủ bước đó — xem Open Question #1
+  trong `specs/overview/requirements.md`, đề xuất thêm `AC-OVW-01-10`.
 - **`BF-SET-01`** — có chọn giao diện (3 lựa chọn, lưu và áp dụng ngay) và ghi
   chú offline (`AC-01`, `-02`, `-03`, `-05` đã đạt). Còn thiếu: đổi đơn vị tiền
   (`AC-04`) — `AppSettings.currencyCode` đã lưu nhưng `formatMoney` vẫn hardcode
@@ -59,7 +60,7 @@ Không map vào mã `BF-*` nào; đây là hạ tầng mọi feature dùng.
 | Định dạng | `utils/number_format.dart`, `date_format.dart` | `formatMoney` dùng NBSP + U+2212 |
 | Provider | `providers/app_providers.dart` | Plain Riverpod, không codegen |
 | Shell | `app.dart`, `main.dart` | 3 tab, `IndexedStack`, locale `vi` |
-| Test | `test/` | 77 test: `debt_calc` (biên tiền), `number_format`, `MoneyText`, `ContactRepository` (sqflite ffi), 2 widget test của `contacts` |
+| Test | `test/` | 124+ test: `debt_calc` (biên tiền), `number_format`, `MoneyText`, `ContactRepository` (sqflite ffi), 2 widget test của `contacts` |
 
 ## Known gaps — hạ tầng, không phải feature
 
@@ -79,20 +80,18 @@ Những thứ foundation còn thiếu và **sẽ chặn** một feature cụ th�
 5. **Chưa có đường sao lưu** (`BF-EXP-01`) — xem cảnh báo ở
    [roadmap_version.md](roadmap_version.md) v1.2.
 
-Ba bug thật trong foundation, phát hiện lúc viết `specs/overview/` (chưa sửa —
-chúng thuộc phạm vi `BF-OVW-01`):
+~~Ba bug foundation phát hiện lúc viết `specs/overview/`~~ — **đã sửa hết** ở
+`BF-OVW-01`, mỗi cái kèm test hồi quy: màu thẻ "Phải trả" (truyền
+`direction: null` nên màu suy từ dấu của số luôn dương), số quá hạn đóng băng
+qua nửa đêm (`todayDateOnly()` gọi trong thân `Provider`), và "đang tải" bị đọc
+thành "rỗng" (`?? true`). Chi tiết ở Session Log của
+`specs/overview/tasks.md`.
 
-6. **`_SubtotalCard` render tổng "phải trả" bằng màu phải-thu.** Nó truyền
-   `MoneyText(direction: null)`, nên màu suy ra từ *dấu* của một con số luôn
-   dương → luôn xanh. Nhãn chữ vẫn đúng (nên Rule 4 không bị phá), nhưng màu
-   đang nói ngược lại nhãn.
-7. **Số khoản quá hạn đóng băng qua nửa đêm.** `ledgerSummaryProvider` gọi
-   `todayDateOnly()` trong thân `Provider`, mà `Provider` chỉ chạy lại khi debts
-   hoặc payments đổi. App mở qua 0h mà không ghi gì thì con số giữ nguyên theo
-   ngày cũ (`EC-08` của `BF-OVW-01`).
-8. **`overview_screen.dart` đọc "đang tải" thành "rỗng".**
-   `contacts.valueOrNull?.isEmpty ?? true` cho `true` khi provider còn loading,
-   nên frame đầu tiên có thể hiện trạng thái sổ trống cho một sổ có dữ liệu.
+6. **`MoneyText` từng đảo dấu của số tiền âm** — `MoneyText(amount: -200000,
+   direction: lend)` render `+200.000 đ, phải thu`, ngược hoàn toàn (trả dư một
+   khoản cho vay nghĩa là giờ *mình* nợ lại họ). Phát hiện lúc viết
+   `specs/contact_ledger/`. **Đã sửa** + 5 test hồi quy — ghi lại ở đây vì nó là
+   widget dùng chung, mọi màn hình đều bị ảnh hưởng.
 
 ## Cách cập nhật file này
 

@@ -5,7 +5,9 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_ext.dart';
 import '../../core/widgets/app_empty_state.dart';
 import '../../core/widgets/money_text.dart';
+import '../../data/models/debt_direction.dart';
 import '../../providers/app_providers.dart';
+import 'overview_state.dart';
 
 /// Tổng quan — the screen that answers "am I owed, or do I owe, and how much?"
 ///
@@ -15,29 +17,50 @@ import '../../providers/app_providers.dart';
 class OverviewScreen extends ConsumerWidget {
   const OverviewScreen({super.key});
 
+  /// Sends the user to the Sổ nợ tab. Screens can't reach their shell's State,
+  /// which is why the tab index is a provider.
+  void _goToLedger(WidgetRef ref) =>
+      ref.read(selectedTabProvider.notifier).state = 1;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(ledgerSummaryProvider);
-    final contacts = ref.watch(contactsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Tổng quan')),
       body: summary.when(
+        // Loading is its own state. An earlier version treated a still-loading
+        // contact list as "empty", so a book with data could flash the first-run
+        // screen — and `?? true` made that read as intentional.
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => _LoadFailed(error: error),
+        error: (error, _) => AppEmptyState(
+          icon: Icons.error_outline,
+          title: 'Không đọc được sổ',
+          message: '$error',
+        ),
         data: (data) {
-          // An empty book and a book that nets to zero are different facts and
-          // must not share copy — see the design skill's "Empty states".
-          final isFirstRun =
-              (contacts.valueOrNull?.isEmpty ?? true) &&
-              data.receivable == 0 &&
-              data.payable == 0;
-          if (isFirstRun) return const _FirstRunEmpty();
+          final state = classifyOverview(
+            debtCount: data.debtCount,
+            receivable: data.receivable,
+            payable: data.payable,
+          );
+
+          if (state == OverviewState.emptyBook) {
+            return AppEmptyState(
+              icon: Icons.account_balance_wallet_outlined,
+              title: 'Sổ của bạn đang trống',
+              message:
+                  'Ghi lại tiền bạn cho người khác nợ và tiền bạn đang nợ — '
+                  'tất cả lưu trên máy này, không gửi đi đâu.',
+              actionLabel: 'Ghi khoản nợ đầu tiên',
+              onAction: () => _goToLedger(ref),
+            );
+          }
 
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
-              _NetBalanceCard(net: data.net),
+              _NetBalanceCard(net: data.net, state: state),
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
@@ -45,7 +68,7 @@ class OverviewScreen extends ConsumerWidget {
                     child: _SubtotalCard(
                       label: 'Phải thu',
                       amount: data.receivable,
-                      isReceivable: true,
+                      direction: DebtDirection.lend,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -53,13 +76,19 @@ class OverviewScreen extends ConsumerWidget {
                     child: _SubtotalCard(
                       label: 'Phải trả',
                       amount: data.payable,
-                      isReceivable: false,
+                      direction: DebtDirection.borrow,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              _OverdueCard(count: data.overdueCount),
+              if (state == OverviewState.allSettled)
+                _SettledCard(
+                  debtCount: data.debtCount,
+                  onViewHistory: () => _goToLedger(ref),
+                )
+              else
+                _OverdueCard(count: data.overdueCount),
             ],
           );
         },
@@ -69,18 +98,23 @@ class OverviewScreen extends ConsumerWidget {
 }
 
 class _NetBalanceCard extends StatelessWidget {
-  const _NetBalanceCard({required this.net});
+  const _NetBalanceCard({required this.net, required this.state});
 
   final int net;
+  final OverviewState state;
 
   @override
   Widget build(BuildContext context) {
-    // Netting to zero is not "nothing owed": it can be two live 5-million debts
-    // cancelling out. Say which one it is (BR-21).
-    final caption = switch (net) {
-      0 => 'Hai chiều đang bù trừ vừa khít',
-      > 0 => 'Bạn đang được nợ',
-      _ => 'Bạn đang nợ',
+    // Three of these situations can show 0 đ, so each gets its own sentence.
+    // Netting to zero is not "nothing owed" — it can be two live 5-million
+    // debts cancelling out (`BR-21`).
+    final caption = switch (state) {
+      OverviewState.allSettled => 'Mọi khoản nợ đã tất toán',
+      OverviewState.nettedToZero => 'Hai chiều đang bù trừ vừa khít',
+      OverviewState.emptyBook => '',
+      OverviewState.outstanding => net > 0
+          ? 'Bạn đang được nợ'
+          : 'Bạn đang nợ',
     };
 
     return Card(
@@ -96,7 +130,12 @@ class _NetBalanceCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            MoneyText(amount: net, signed: true, size: MoneySize.display),
+            MoneyText(
+              amount: net,
+              signed: true,
+              size: MoneySize.display,
+              muted: state == OverviewState.allSettled,
+            ),
           ],
         ),
       ),
@@ -108,12 +147,12 @@ class _SubtotalCard extends StatelessWidget {
   const _SubtotalCard({
     required this.label,
     required this.amount,
-    required this.isReceivable,
+    required this.direction,
   });
 
   final String label;
   final int amount;
-  final bool isReceivable;
+  final DebtDirection direction;
 
   @override
   Widget build(BuildContext context) {
@@ -130,15 +169,67 @@ class _SubtotalCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            // Unsigned: the label above already carries the direction, and a
-            // "+" on a subtotal that is only ever one direction reads as noise.
+            // Passing the direction, not null. An earlier version passed null,
+            // so the colour was derived from the sign of an always-positive
+            // total and the "Phải trả" card rendered in receivable green —
+            // the colour contradicting the label right above it.
             Align(
               alignment: Alignment.centerLeft,
               child: MoneyText(
                 amount: amount,
-                direction: null,
+                direction: direction,
                 muted: amount == 0,
                 size: MoneySize.large,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown instead of the overdue card when nothing is outstanding.
+///
+/// A settled book still has history, and reaching it is the whole point of
+/// keeping the records — so this offers the way in rather than looking like an
+/// empty screen.
+class _SettledCard extends StatelessWidget {
+  const _SettledCard({required this.debtCount, required this.onViewHistory});
+
+  final int debtCount;
+  final VoidCallback onViewHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.check_circle_outline,
+                  color: context.colors.settled,
+                  semanticLabel: null,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    '$debtCount khoản nợ đã tất toán, lịch sử vẫn còn',
+                    style: context.text.bodyLarge,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: onViewHistory,
+                child: const Text('Xem lịch sử sổ nợ'),
               ),
             ),
           ],
@@ -181,36 +272,6 @@ class _OverdueCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _FirstRunEmpty extends StatelessWidget {
-  const _FirstRunEmpty();
-
-  @override
-  Widget build(BuildContext context) {
-    return const AppEmptyState(
-      icon: Icons.account_balance_wallet_outlined,
-      title: 'Sổ của bạn đang trống',
-      message:
-          'Ghi lại tiền bạn cho người khác nợ và tiền bạn đang nợ — '
-          'tất cả lưu trên máy này, không gửi đi đâu.',
-    );
-  }
-}
-
-class _LoadFailed extends StatelessWidget {
-  const _LoadFailed({required this.error});
-
-  final Object error;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppEmptyState(
-      icon: Icons.error_outline,
-      title: 'Không đọc được sổ',
-      message: '$error',
     );
   }
 }

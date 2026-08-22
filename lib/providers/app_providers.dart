@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
@@ -10,7 +12,6 @@ import '../data/repositories/contact_repository.dart';
 import '../data/repositories/debt_repository.dart';
 import '../data/repositories/payment_repository.dart';
 import '../data/repositories/settings_repository.dart';
-import '../utils/date_format.dart';
 import '../utils/debt_calc.dart';
 
 /// Every provider in the app lives in this one file.
@@ -206,6 +207,57 @@ final settingsProvider = AsyncNotifierProvider<SettingsNotifier, AppSettings>(
 );
 
 // ---------------------------------------------------------------------------
+// Today
+// ---------------------------------------------------------------------------
+
+/// Today's date, with the time stripped, as a value that **changes on its own at
+/// midnight**.
+///
+/// This exists because reading `todayDateOnly()` directly inside a `Provider`
+/// body looks correct and isn't: a `Provider` only recomputes when something it
+/// watches changes, so an app left open across midnight kept reporting the
+/// previous day's overdue count until the next write. Nothing was wrong with the
+/// arithmetic — the date it was given had simply gone stale.
+///
+/// Anything comparing against "today" (overdue checks, due-soon lists) must
+/// watch this instead of calling the clock.
+class CurrentDateNotifier extends Notifier<DateTime> {
+  Timer? _timer;
+
+  @override
+  DateTime build() {
+    ref.onDispose(() => _timer?.cancel());
+    _scheduleMidnightRollover();
+    return dateOnly(DateTime.now());
+  }
+
+  /// Recomputes now. Called on app resume, because a timer scheduled before the
+  /// process was suspended may never have fired.
+  void refresh() {
+    final today = dateOnly(DateTime.now());
+    if (today != state) state = today;
+    _scheduleMidnightRollover();
+  }
+
+  void _scheduleMidnightRollover() {
+    _timer?.cancel();
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    // One second past midnight, so a timer that fires a hair early doesn't
+    // recompute the same date and reschedule in a tight loop.
+    final delay = nextMidnight.difference(now) + const Duration(seconds: 1);
+    _timer = Timer(delay, refresh);
+  }
+
+  static DateTime dateOnly(DateTime value) =>
+      DateTime(value.year, value.month, value.day);
+}
+
+final currentDateProvider = NotifierProvider<CurrentDateNotifier, DateTime>(
+  CurrentDateNotifier.new,
+);
+
+// ---------------------------------------------------------------------------
 // Derived summaries
 // ---------------------------------------------------------------------------
 
@@ -217,11 +269,20 @@ final settingsProvider = AsyncNotifierProvider<SettingsNotifier, AppSettings>(
 /// how the headline balance ends up disagreeing with the list under it. See
 /// `.claude/commands/new-controller.md`, "Derived money values are NOT
 /// providers".
-typedef LedgerSummary = ({int receivable, int payable, int net, int overdueCount});
+typedef LedgerSummary = ({
+  int receivable,
+  int payable,
+  int net,
+  int overdueCount,
+  int debtCount,
+});
 
 final ledgerSummaryProvider = Provider<AsyncValue<LedgerSummary>>((ref) {
   final debts = ref.watch(debtsProvider);
   final payments = ref.watch(paymentsProvider);
+  // Watched, not read from the clock: see [CurrentDateNotifier] for why calling
+  // todayDateOnly() here left the overdue count frozen past midnight.
+  final today = ref.watch(currentDateProvider);
 
   // Both sources must have loaded before any total means anything — reporting a
   // receivable computed against zero payments would briefly show every debt as
@@ -232,21 +293,29 @@ final ledgerSummaryProvider = Provider<AsyncValue<LedgerSummary>>((ref) {
 
   final debtList = debts.requireValue;
   final paymentList = payments.requireValue;
-  final today = todayDateOnly();
 
   return AsyncData((
     receivable: DebtCalc.totalReceivable(debtList, paymentList),
     payable: DebtCalc.totalPayable(debtList, paymentList),
     net: DebtCalc.netBalance(debtList, paymentList),
-    overdueCount: debtList
-        .where((d) => DebtCalc.isOverdue(d, paymentList, today))
-        .length,
+    overdueCount: DebtCalc.overdueCount(debtList, paymentList, today),
+    // Every debt, settled included. The screen needs it to tell "no debts ever"
+    // apart from "all debts settled" — two facts that must not share copy.
+    debtCount: debtList.length,
   ));
 });
 
 // ---------------------------------------------------------------------------
 // UI state — never persisted, resets on cold start
 // ---------------------------------------------------------------------------
+
+/// Which bottom-nav tab is showing.
+///
+/// Lives here rather than in `_RootShell`'s State because screens need to
+/// navigate *between* tabs — the overview's "ghi khoản nợ đầu tiên" action sends
+/// the user to Sổ nợ — and a screen cannot reach its shell's State. Not
+/// persisted: a cold start always opens on Tổng quan.
+final selectedTabProvider = StateProvider<int>((ref) => 0);
 
 /// Which slice of the book the contact list is showing.
 enum LedgerFilter { all, receivable, payable, overdue }

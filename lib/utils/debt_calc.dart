@@ -51,6 +51,23 @@ abstract final class DebtCalc {
     return dateOnly(today).difference(DateTime.parse(debt.dueDate!)).inDays;
   }
 
+  /// How many debts are overdue right now.
+  ///
+  /// Delegates to [isOverdue] rather than re-testing the conditions, so the
+  /// "due today isn't overdue yet" and "settled debts are never overdue" rules
+  /// can't drift between the count and the badge that shows on each row.
+  static int overdueCount(
+    Iterable<Debt> debts,
+    Iterable<Payment> payments,
+    DateTime today,
+  ) {
+    var count = 0;
+    for (final debt in debts) {
+      if (isOverdue(debt, payments, today)) count += 1;
+    }
+    return count;
+  }
+
   /// Strips the time component so date comparisons cannot be thrown off by the
   /// hour the user happens to open the app.
   static DateTime dateOnly(DateTime value) =>
@@ -99,4 +116,110 @@ abstract final class DebtCalc {
   ) {
     return netBalance(debts.where((d) => d.contactId == contactId), payments);
   }
+
+  /// One contact's two component totals **and** their net, from one call.
+  ///
+  /// Returned together rather than composed at the call site because the
+  /// two-figure rule (`BR-21`) puts the net and both components on the same
+  /// screen: a netted zero can be hiding two live debts, so both must be shown.
+  /// Computing `receivable - payable` in a provider would be money arithmetic
+  /// outside this file, and worse, it would let the header drift from the two
+  /// lines directly beneath it. Returning all three makes
+  /// `net == receivable - payable` true *structurally* rather than by discipline.
+  static ContactTotals contactTotals(
+    int contactId,
+    Iterable<Debt> debts,
+    Iterable<Payment> payments,
+  ) {
+    final theirs = debts.where((d) => d.contactId == contactId);
+    final receivable = totalReceivable(theirs, payments);
+    final payable = totalPayable(theirs, payments);
+    return (receivable: receivable, payable: payable, net: receivable - payable);
+  }
+
+  /// Every derived value one debt row or detail header needs, in one pass.
+  ///
+  /// Two reasons this exists rather than five separate calls at the call site:
+  ///
+  /// - **Correctness.** Hand a widget a `Debt` plus the whole payment list and
+  ///   its `build()` has to call five functions — and it is one review away from
+  ///   someone writing `principal - paid` inline instead. Hand it a record and
+  ///   there is nothing left to compute.
+  /// - **Cost.** [remaining], [status], [isOverdue] and [daysOverdue] each call
+  ///   [paid] themselves, so five calls means roughly five walks of the whole
+  ///   payment list *per debt*. This walks it once.
+  static DebtFigures figures(
+    Debt debt,
+    Iterable<Payment> payments,
+    DateTime today,
+  ) {
+    final paidAmount = paid(debt, payments);
+    // Negative when overpaid, and never clamped — clamping loses the user's
+    // money silently (`BR-15`).
+    final left = debt.principal - paidAmount;
+
+    final DebtStatus debtStatus;
+    if (paidAmount >= debt.principal) {
+      debtStatus = DebtStatus.settled;
+    } else if (paidAmount <= 0) {
+      debtStatus = DebtStatus.open;
+    } else {
+      debtStatus = DebtStatus.partial;
+    }
+
+    final dueDate = debt.dueDate;
+    final overdue =
+        dueDate != null &&
+        debtStatus != DebtStatus.settled &&
+        DateTime.parse(dueDate).isBefore(dateOnly(today));
+
+    return (
+      paid: paidAmount,
+      remaining: left,
+      status: debtStatus,
+      isOverdue: overdue,
+      daysOverdue: overdue
+          ? dateOnly(today).difference(DateTime.parse(dueDate)).inDays
+          : 0,
+    );
+  }
+
+  /// What would be left if a payment of [extra] đồng were recorded.
+  ///
+  /// Goes negative on overpayment, like [remaining], and is never clamped.
+  /// Takes an `int` rather than a `Payment` so callers don't have to fabricate a
+  /// fake row just to preview.
+  static int remainingAfter(
+    Debt debt,
+    Iterable<Payment> payments,
+    int extra,
+  ) => remaining(debt, payments) - extra;
+
+  /// How much a payment of [extra] đồng would overshoot by; 0 when it wouldn't.
+  ///
+  /// This is the number to print in the overpayment warning (`BR-15`). It is
+  /// **not** a clamped `remaining` — it is the overshoot itself, which is why it
+  /// is a separate function rather than `max(0, ...)` applied to
+  /// [remainingAfter] at a call site where the distinction would blur.
+  static int overpayBy(Debt debt, Iterable<Payment> payments, int extra) {
+    final after = remainingAfter(debt, payments, extra);
+    return after < 0 ? -after : 0;
+  }
 }
+
+/// One contact's two component totals plus their net. See
+/// [DebtCalc.contactTotals].
+typedef ContactTotals = ({int receivable, int payable, int net});
+
+/// Every derived value of a single debt. See [DebtCalc.figures].
+typedef DebtFigures = ({
+  int paid,
+
+  /// Negative when overpaid — never clamped to zero (`BR-15`).
+  int remaining,
+  DebtStatus status,
+  bool isOverdue,
+
+  /// 0 when not overdue.
+  int daysOverdue,
+});

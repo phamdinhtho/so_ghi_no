@@ -40,15 +40,32 @@ class SoGhiNoApp extends ConsumerWidget {
 
 /// Bottom-nav shell. Tabs are added here; everything else is pushed with a
 /// plain `Navigator.push(MaterialPageRoute(...))` — no router package.
-class _RootShell extends StatefulWidget {
+class _RootShell extends ConsumerStatefulWidget {
   const _RootShell();
 
   @override
-  State<_RootShell> createState() => _RootShellState();
+  ConsumerState<_RootShell> createState() => _RootShellState();
 }
 
-class _RootShellState extends State<_RootShell> {
-  int _index = 0;
+class _RootShellState extends ConsumerState<_RootShell> {
+  AppLifecycleListener? _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // A midnight timer scheduled before the process was suspended may never
+    // fire, so recompute "today" whenever the app comes back. Without this the
+    // overdue count can be a day stale after the phone has been asleep.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(currentDateProvider.notifier).refresh(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
 
   static const _screens = <Widget>[
     OverviewScreen(),
@@ -76,14 +93,20 @@ class _RootShellState extends State<_RootShell> {
 
   @override
   Widget build(BuildContext context) {
+    // The tab index is a provider, not local State, because screens need to send
+    // the user to a *different* tab (the overview's "ghi khoản nợ đầu tiên"),
+    // and a screen cannot reach its shell's State.
+    final index = ref.watch(selectedTabProvider);
+
     return Scaffold(
       // IndexedStack, not a rebuild per tab: switching tabs keeps each screen's
       // scroll position, which matters most on the contact list.
-      body: IndexedStack(index: _index, children: _screens),
+      body: IndexedStack(index: index, children: _screens),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
+        selectedIndex: index,
         destinations: _items,
-        onDestinationSelected: (index) => setState(() => _index = index),
+        onDestinationSelected: (next) =>
+            ref.read(selectedTabProvider.notifier).state = next,
       ),
     );
   }

@@ -19,6 +19,16 @@ abstract final class AppTheme {
       onPrimary: Color(0xFFFFFFFF),
       primaryContainer: Color(0xFFE4E8FB),
       onPrimaryContainer: Color(0xFF152063),
+      // Defined explicitly, and this is not optional. `NavigationBar` paints its
+      // selected-tab pill with `secondaryContainer`, so leaving the secondary
+      // family out meant Material filled it with its own default teal — a colour
+      // that appears nowhere in this app's tokens, and one in the green family
+      // that the design system reserves for "phải thu". The nav bar shipped teal
+      // in both themes until a screenshot caught it.
+      secondary: Color(0xFF4A5AA8),
+      onSecondary: Color(0xFFFFFFFF),
+      secondaryContainer: Color(0xFFE4E8FB),
+      onSecondaryContainer: Color(0xFF152063),
       surface: Color(0xFFFFFFFF),
       onSurface: Color(0xFF1A1C23),
       surfaceContainerHighest: Color(0xFFECEEF4),
@@ -39,6 +49,11 @@ abstract final class AppTheme {
       onPrimary: Color(0xFF152063),
       primaryContainer: Color(0xFF2A357F),
       onPrimaryContainer: Color(0xFFE4E8FB),
+      // See the light scheme for why the secondary family must be spelled out.
+      secondary: Color(0xFFB9C2F7),
+      onSecondary: Color(0xFF1F2A6B),
+      secondaryContainer: Color(0xFF2A357F),
+      onSecondaryContainer: Color(0xFFE4E8FB),
       surface: Color(0xFF1B1E26),
       onSurface: Color(0xFFE7E9EE),
       surfaceContainerHighest: Color(0xFF252932),

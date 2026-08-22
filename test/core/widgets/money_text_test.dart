@@ -70,6 +70,74 @@ void main() {
     });
   });
 
+  group('số tiền ÂM kèm direction — khoản trả dư', () {
+    // Hồi quy cho một bug thật: phiên bản đầu làm `amount.abs()` rồi suy dấu
+    // thuần từ `direction`, nên số còn lại âm của một khoản cho vay trả dư
+    // render thành "+200.000 đ, phải thu" — ngược hoàn toàn, và bằng màu xanh.
+    // Trả dư một khoản người ta nợ mình nghĩa là giờ MÌNH nợ lại họ.
+    testWidgets('lend + số âm -> dấu trừ, không phải dấu cộng', (tester) async {
+      await pump(
+        tester,
+        const MoneyText(amount: -200000, direction: DebtDirection.lend),
+      );
+      expect(find.text(minusMoney('200.000')), findsOneWidget);
+      expect(find.text(plusMoney('200.000')), findsNothing);
+    });
+
+    testWidgets('lend + số âm -> màu PHẢI TRẢ, không phải phải thu', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const Column(
+          children: [
+            MoneyText(amount: -200000, direction: DebtDirection.lend),
+            MoneyText(amount: 200000, direction: DebtDirection.borrow),
+          ],
+        ),
+      );
+      final colors = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => t.style?.color)
+          .toList();
+      // Cùng một sự thật ("mình đang nợ 200k") nên phải cùng một màu.
+      expect(colors[0], colors[1]);
+    });
+
+    testWidgets('borrow + số âm -> dấu cộng (họ nợ lại mình)', (tester) async {
+      await pump(
+        tester,
+        const MoneyText(amount: -200000, direction: DebtDirection.borrow),
+      );
+      expect(find.text(plusMoney('200.000')), findsOneWidget);
+    });
+
+    testWidgets('semantics theo dấu HIỆU DỤNG, không theo direction thô', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const MoneyText(amount: -200000, direction: DebtDirection.lend),
+      );
+      final text = tester.widget<Text>(find.byType(Text));
+      expect(text.semanticsLabel, contains('phải trả'));
+      expect(text.semanticsLabel, isNot(contains('phải thu')));
+    });
+
+    testWidgets('nhãn chữ cũng theo dấu hiệu dụng', (tester) async {
+      await pump(
+        tester,
+        const MoneyText(
+          amount: -200000,
+          direction: DebtDirection.lend,
+          showLabel: true,
+        ),
+      );
+      expect(find.text('phải trả'), findsOneWidget);
+      expect(find.text('phải thu'), findsNothing);
+    });
+  });
+
   group('signed — số dư đã bù trừ', () {
     testWidgets('số dư dương là phải thu', (tester) async {
       await pump(tester, const MoneyText(amount: 600000, signed: true));
