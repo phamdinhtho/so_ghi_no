@@ -32,7 +32,8 @@ Bỏ phần "Ví dụ đã điền" ở cuối khi tạo file thật.
 # Design — `<feature_name>`
 
 > Requirements: [requirements.md](requirements.md) · Nghiệp vụ:
-> [BF-`<NHÓM>`-`<NN>`](../../docs/business_specs/BF-...md)
+> `BF-<NHÓM>-<NN>` (thay bằng link thật tới file trong
+> [docs/business_specs/](../../docs/business_specs/README.md))
 > Ràng buộc bắt buộc: [docs/conventions.md](../../docs/conventions.md),
 > [docs/state.md](../../docs/state.md),
 > [docs/architecture.md](../../docs/architecture.md)

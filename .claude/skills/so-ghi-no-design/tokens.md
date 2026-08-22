@@ -58,7 +58,8 @@ like this, and free to avoid.
 
 ## Spacing
 
-4pt base: `xs 4`, `sm 8`, `md 12`, `lg 16`, `xl 24`, `xxl 32`.
+4pt base, as static consts on `AppSpacing`: `xs 4`, `sm 8`, `md 12`, `lg 16`,
+`xl 24`, `xxl 32`.
 Screen horizontal padding is `lg` (16). Card inner padding `lg`. Gap between
 cards `md` (12). Minimum tap target 48x48 regardless of visual size.
 

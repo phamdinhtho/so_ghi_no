@@ -14,8 +14,9 @@ Task con thụt lề không được đếm — đó là chủ ý, nhưng nó c�
 
 # Tasks — `<feature_name>`
 
-> Design: [design.md](design.md) · Nghiệp vụ:
-> [BF-`<NHÓM>`-`<NN>`](../../docs/business_specs/BF-...md)
+> Design: [design.md](design.md) · Nghiệp vụ: `BF-<NHÓM>-<NN>`
+> (thay bằng link thật tới file trong
+> [docs/business_specs/](../../docs/business_specs/README.md))
 >
 > Thứ tự cố định: data/models → data/db (migration) → data/repositories →
 > utils → providers → features → test → wire-up. Task cuối luôn là

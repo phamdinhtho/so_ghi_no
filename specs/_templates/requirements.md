@@ -17,8 +17,9 @@ Bỏ phần "Ví dụ đã điền" ở cuối khi tạo file thật.
 
 # Requirements — `<feature_name>`
 
-> **Nghiệp vụ**: [BF-`<NHÓM>`-`<NN>`](../../docs/business_specs/BF-...md) —
-> `<tên tính năng>`
+> **Nghiệp vụ**: `BF-<NHÓM>-<NN>` — `<tên tính năng>`
+> (thay bằng link thật tới file trong
+> [docs/business_specs/](../../docs/business_specs/README.md))
 > **Phủ các tiêu chí**: `AC-<NHÓM>-<NN>-01`, `-02`, ...
 > **Để lại cho lát cắt sau**: `AC-<NHÓM>-<NN>-05`, ... *(hoặc "không còn")*
 

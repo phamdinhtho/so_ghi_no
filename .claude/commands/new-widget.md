@@ -33,9 +33,11 @@ description: Create a new shared or screen-local widget with the right base clas
   direction must make the direction unmistakable — colour alone is not enough
   (colour-blind users, and "red = bad" doesn't map cleanly onto "I owe" vs
   "they owe"). Pair it with a sign, a label, or an icon.
-- Pull colors/text styles from `Theme.of(context)` / the `core/theme` extensions
-  (`context.colors`, `context.spacing`) — never hardcode a `Color(0xFF...)` or
-  `TextStyle` outside `core/theme`.
+- Colours and text styles come from the `core/theme` extensions in
+  `context_ext.dart` — `context.colors` (semantic: receivable/payable/settled/
+  overdue), `context.scheme` (Material), `context.text`. Spacing and radius are
+  static consts: `AppSpacing.lg`, `AppRadius.md`. Never hardcode a
+  `Color(0xFF...)` or a `TextStyle` outside `core/theme/`.
 - Accessibility: every `Icon`/`Image` that conveys meaning gets a
   `semanticLabel` (or wrap in `Semantics(label: ...)`); interactive targets
   (`InkWell`, `IconButton`, custom tap areas) are at least 48x48 logical pixels;

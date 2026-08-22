@@ -40,9 +40,11 @@ Consequences you must respect:
 
 ## Working on production code
 
-Tokens live in `lib/core/theme/`. Read them from
-`Theme.of(context)` / the `context_ext.dart` extensions — never a literal
-`Color(0xFF...)` or inline `TextStyle` outside `core/theme/`. If a value you need
+Tokens live in `lib/core/theme/`. Read colours and type through the
+`context_ext.dart` extensions (`context.colors` for the semantic roles,
+`context.scheme`, `context.text`); spacing and radius are static consts
+(`AppSpacing.lg`, `AppRadius.md`). Never a literal `Color(0xFF...)` or inline
+`TextStyle` outside `core/theme/`. If a value you need
 isn't in the theme, add it to the theme rather than inlining it, and update
 [tokens.md](tokens.md) in the same change.
 

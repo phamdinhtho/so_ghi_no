@@ -1,0 +1,189 @@
+# Sổ Ghi Nợ
+
+App quản lý **tiền mình cho người khác nợ** và **tiền mình đang nợ**, chạy hoàn
+toàn offline. sqflite trên máy là nguồn sự thật duy nhất: không backend, không
+tài khoản, không đồng bộ, không web, không privacy policy — vì không gửi gì đi
+đâu cả. Xem [docs/adr/0003-offline-only.md](docs/adr/0003-offline-only.md).
+
+Ba khái niệm: `Contact` (đối tác) · `Debt` (khoản nợ, có **chiều**) · `Payment`
+(lần trả). Mọi giá trị dẫn xuất — số còn lại, trạng thái, quá hạn, các tổng — là
+**dẫn xuất**, không lưu. Nghiệp vụ đầy đủ ở
+[docs/domain_model.md](docs/domain_model.md).
+
+Trạng thái: foundation đã dựng, **chưa tính năng nào đi qua vòng specs-driven**.
+Xem [docs/feature-status.md](docs/feature-status.md).
+
+## Cấu trúc repo — phẳng, một tầng specs
+
+Một Flutter project ở root. Đây là điểm **cố tình lệch** khỏi repo hàng xóm
+`so_cham_cong` (workspace 5 repo, có cả `root/specs/` và `app/specs/` trùng tên
+lệnh `/spec-*` — chính `CLAUDE.md` của nó gọi đó là một cái bẫy). App này có một
+surface duy nhất nên không có lý do gì để nhân bản mô hình đó.
+
+## Tech stack
+
+- Flutter 3.41.6 / Dart 3.11.4
+- State: `flutter_riverpod` ^2.6.1 — **plain providers, KHÔNG
+  `riverpod_generator`/`@riverpod` codegen**. Tất cả trong
+  `lib/providers/app_providers.dart`. Xem [docs/state.md](docs/state.md).
+- Local storage: `sqflite` — không `shared_preferences`, không `hive`. Cài đặt là
+  bảng `key/value` trong cùng DB, để chỉ có **một** thứ phải sao lưu.
+- Models: `freezed` (`freezed_annotation` + `build_runner`).
+- Navigation: `Navigator` (`MaterialPageRoute`) — không router package.
+- Khác: `intl` (định dạng số/ngày), `path`/`path_provider`.
+- Test: `flutter_test` + `mocktail` + `sqflite_common_ffi`.
+
+**Dependency của một feature do spec của feature đó thêm**, không thêm trước. Các
+package cho nhắc hạn / xuất file / khoá app đã được scope ở
+[docs/roadmap_version.md](docs/roadmap_version.md) nhưng chưa có trong
+`pubspec.yaml`.
+
+Không có `dio`/`http`, và một import mạng trong diff là **thay đổi kiến trúc**,
+không phải chi tiết feature.
+
+## Kiến trúc
+
+Layer-first (không phải feature-first) — xem
+[docs/architecture.md](docs/architecture.md):
+
+```
+lib/
+  core/theme/       app_colors, app_typography, app_spacing, app_theme,
+                    context_ext — NƠI DUY NHẤT được có Color()/TextStyle() literal
+  core/widgets/     MoneyText, DebtStatusBadge, ContactAvatar, AppEmptyState, AppToast
+  data/db/          AppDatabase — sqflite open/migrate
+  data/models/      Contact, Debt, Payment, AppSettings (@freezed) + enums
+  data/repositories/ một repo mỗi bảng, CRUD-only, không import Riverpod
+  utils/            debt_calc.dart (NƠI DUY NHẤT tính tiền), number_format, date_format
+  providers/        app_providers.dart — toàn bộ provider của app
+  features/         overview/ · contacts/ · settings/ — presentation, gom theo screen
+```
+
+## Commands
+
+```
+flutter run
+flutter test                    # 47 test
+flutter test test/utils/debt_calc_test.dart
+dart analyze
+dart format .
+dart run build_runner build     # freezed
+dart run build_runner watch -d  # khi đang sửa class @freezed
+
+node scripts/spec-status.js     # đếm tiến độ task từ specs/*/tasks.md
+```
+
+## Rules
+
+1. **Mọi giá trị tiền là `int`, đơn vị đồng.** Không `double`, không `num`, không
+   `REAL` trong schema — kể cả tham số hàm và biến cục bộ. `BR-01` /
+   [docs/adr/0002-money-as-int.md](docs/adr/0002-money-as-int.md).
+2. **Chỉ `utils/debt_calc.dart` được tính tiền.** Số còn lại, trạng thái, quá
+   hạn, các tổng — không tính trong SQL, không trong notifier, không trong
+   `build()`. Hai chỗ tính cùng một số dư theo hai cách là kiểu bug tốn nhất của
+   app này, và nó không báo lỗi ở đâu cả.
+3. **Chiều nợ (`lend`/`borrow`) nằm ở thuộc tính riêng, không ở dấu của số
+   tiền.** Số tiền lưu luôn dương. Mọi truy vấn/tổng/danh sách chạm tới `Debt`
+   phải xử lý cả hai chiều hoặc nói rõ vì sao một chiều.
+4. **Hiển thị chiều nợ không được chỉ dựa vào màu** — phải kèm dấu, nhãn, hoặc
+   icon. Dùng `MoneyText`; nó đã lo phần này.
+5. Widget và screen không bao giờ chạm `AppDatabase` hay viết SQL — chỉ qua
+   repository trong `data/repositories/`.
+6. Đổi schema thì bump `_version` **và** thêm nhánh `onUpgrade`, cả hai, luôn
+   luôn. Thiếu `onUpgrade` thì chạy tốt trên máy mới và crash mọi máy đã cài.
+7. State nghiệp vụ đi qua Riverpod, không `setState`. `setState` chỉ dành cho
+   state UI cục bộ trong một widget (tab index, focus).
+8. Model mới dùng `freezed`. Không tự viết `copyWith`/`==`/`toString`.
+9. Repository để exception propagate — không `Either`/`Failure`.
+   `AsyncNotifier.build()` tự bắt lỗi vào `AsyncValue.error`; **method imperative
+   (`add`, `edit`, `delete`) thì không** — UI phải `try/catch` + `AppToast`.
+10. Thao tác phá huỷ phải xác nhận có nêu **cái gì và bao nhiêu** sẽ mất, không
+    phải "Bạn có chắc không?". Không có undo, không có bản trên server.
+11. `const` ở mọi constructor có thể. Dispose mọi controller/`FocusNode`/
+    subscription. `if (!context.mounted) return;` sau mọi `await` trước khi dùng
+    `BuildContext`.
+12. Ngày lưu/so sánh dạng `yyyy-MM-dd`; timestamp là epoch millis. Không thêm
+    cách biểu diễn thứ ba. So sánh quá hạn **theo ngày** — đến hạn hôm nay chưa
+    phải quá hạn.
+13. Tránh `dynamic`. Không `// ignore:` mà không có một dòng lý do.
+14. Không sửa tay file sinh (`*.freezed.dart`) — chạy lại `build_runner`.
+
+## Docs
+
+- [docs/domain_model.md](docs/domain_model.md) — **nghiệp vụ thuần**: 3 khái
+  niệm, công thức dẫn xuất, 5 quy tắc biên, và những gì cố tình không có trong
+  mô hình
+- [docs/business_specs/](docs/business_specs/README.md) — **danh mục tính năng &
+  hệ mã** `BF-*`; mỗi tính năng 1 file, 10 mục. Luật nghiệp vụ dùng chung ở
+  [BR-registry.md](docs/business_specs/BR-registry.md)
+- [docs/roadmap_version.md](docs/roadmap_version.md) — tính năng nào thuộc
+  version nào, thứ tự làm, nguyên tắc scope
+- [docs/feature-status.md](docs/feature-status.md) — code map theo mã `BF-*` +
+  "Known gaps". Cập nhật **bằng tay** nên dễ lệch — đối chiếu
+  `node scripts/spec-status.js`
+- [docs/architecture.md](docs/architecture.md) — layer, data flow, và 3 ràng
+  buộc mà layout này tồn tại để bảo vệ
+- [docs/conventions.md](docs/conventions.md) — pattern model/repository/provider/
+  widget
+- [docs/state.md](docs/state.md) — decision tree provider, invalidation, 2
+  cascade quan trọng
+- [docs/testing.md](docs/testing.md) — 5 case biên bắt buộc cho mọi thay đổi
+  chạm tiền
+- [docs/widgets.md](docs/widgets.md) — inventory `core/widgets` + `MoneyText`
+- [docs/adr/](docs/adr/) — 3 quyết định kiến trúc: 2 bảng debts+payments · tiền
+  là int · offline-only
+- [.claude/skills/so-ghi-no-design/](.claude/skills/so-ghi-no-design/SKILL.md) —
+  design system (token, guideline). Xanh/đỏ là **dữ liệu**, nên brand primary cố
+  tình là indigo
+
+## Hai tầng spec — đừng nhầm
+
+| | `docs/business_specs/` | `specs/<feature>/` |
+|---|---|---|
+| Cấp | Nghiệp vụ / BA | Implementation |
+| Vòng đời | Lâu dài, ổn định | Theo session |
+| Đơn vị | 1 file = 1 tính năng (`BF-*`) | 1 folder = 1 lát cắt code |
+| Nhắc code? | **Không** | Có |
+| Trả lời | "tính năng này để làm gì" | "code nó ở đâu" |
+
+Một `BF-*` có thể sinh nhiều `specs/<feature>/`. Mỗi `specs/<feature>/` link về
+đúng một `BF-*` và trace từng `REQ-x` về một `AC-*` — **không chép lại** nội
+dung nghiệp vụ.
+
+Hệ mã: `BF-<NHÓM>-<NN>` (tính năng) · `AC-<NHÓM>-<NN>-<nn>` (nghiệm thu) ·
+`AF-nn`/`EC-nn` (trong phạm vi file) · `BR-nn` (luật, **dùng chung**, sống ở
+`BR-registry.md`, file `BF-*` chỉ dẫn mã).
+
+## Specs-Driven Workflow
+
+Mọi tính năng **mới** hoặc **thay đổi hành vi** phải có spec trước khi có code.
+Bug fix nhỏ / refactor không đổi hành vi thì không cần. Ranh giới: nếu người dùng
+thấy hành vi khác đi, nó cần spec.
+
+```
+(có mã BF-* + file BF-* đã viết)
+   ↓
+/spec-new <feature>  → duyệt →  /spec-design <feature>  → duyệt →  /spec-tasks <feature>  →  /spec-implement <feature>
+   (requirements.md)              (design.md)                        (tasks.md)                  (1 task/lượt)
+```
+
+Mỗi phase là một **gate** — lệnh tạo file xong phải DỪNG và chờ duyệt, không tự
+chạy phase kế tiếp. `/spec-new` sẽ **dừng và bắt viết file `BF-*` trước** nếu
+tính năng chưa có mã nghiệp vụ.
+
+Khi làm việc trong `lib/features/<x>/`, đọc `specs/<x>/` trước nếu nó tồn tại.
+`/spec-status` cho tổng quan tiến độ.
+
+Lệnh khác: `/review` (rà diff theo convention của dự án — mục đầu tiên là tiền và
+chiều nợ), `/new-feature`, `/new-controller`, `/new-widget`.
+
+## Ba chỗ dự án này dễ sai nhất
+
+Rà ba điều này ở mọi thay đổi chạm tới tiền hoặc trạng thái nợ:
+
+1. **Trả một phần** — trạng thái giữa "chưa trả" và "đã trả hết". Code hay quên
+   nó tồn tại (`BR-14`).
+2. **Trả dư** — `remaining` phải **âm**, không được kẹp về 0. Kẹp là làm mất tiền
+   của người dùng một cách im lặng (`BR-15`).
+3. **Ranh giới ngày** — đến hạn **hôm nay** chưa phải quá hạn; đã tất toán thì
+   thoát cảnh báo hạn kể cả khi trả muộn (`BR-16`, `BR-20`).

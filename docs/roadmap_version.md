@@ -1,0 +1,112 @@
+# Roadmap theo version
+
+Nguồn sự thật cho việc **scope**: một tính năng thuộc version nào. Mã tính năng
+và mô tả nghiệp vụ ở [business_specs/README.md](business_specs/README.md); file
+này chỉ trả lời "khi nào".
+
+Trạng thái hiện tại: **chưa có version nào phát hành.** Foundation vừa dựng
+(theme, DB, model, repository, `debt_calc`, provider, shell 3 tab). Chưa có
+tính năng nào chạy qua `/spec-new`.
+
+## v1.0 — sổ nợ dùng được
+
+Mục tiêu: một người ghi và tra được nợ hai chiều mà không cần gì khác.
+
+| Mã | Tính năng |
+|---|---|
+| `BF-CT-01` | Quản lý đối tác |
+| `BF-DEBT-01` | Ghi khoản nợ (hai chiều) |
+| `BF-DEBT-02` | Sửa / xoá khoản nợ |
+| `BF-PAY-01` | Ghi lần trả nợ |
+| `BF-OVW-01` | Tổng quan số dư |
+| `BF-OVW-02` | Sổ nợ theo đối tác |
+| `BF-SET-01` | Cài đặt cơ bản |
+
+**Thứ tự làm** — không phải thứ tự bảng trên, mà theo phụ thuộc dữ liệu:
+`BF-CT-01` → `BF-DEBT-01` → `BF-PAY-01` → `BF-OVW-02` → `BF-OVW-01` →
+`BF-DEBT-02` → `BF-SET-01`.
+
+Lý do `BF-OVW-01` (tổng quan) làm **sau** `BF-OVW-02` (sổ theo đối tác) dù nó là
+tab đầu tiên: tổng quan là tổng hợp của mọi thứ, nên làm nó trước nghĩa là viết
+màn hình đó hai lần. Còn `BF-DEBT-02` (sửa/xoá) sau `BF-PAY-01` vì cách sửa số
+gốc ảnh hưởng tới trạng thái chỉ có nghĩa khi đã có lần trả để tính lại.
+
+Không có trong v1.0, và là quyết định chứ không phải bỏ sót: hạn trả **được lưu**
+(`BF-DEBT-01` AC-05) nhưng cảnh báo quá hạn chỉ hiện dưới dạng một con số đếm ở
+tổng quan. Badge và thông báo là v1.1.
+
+## v1.1 — hạn trả
+
+| Mã | Tính năng |
+|---|---|
+| `BF-DEBT-03` | Hạn trả & cảnh báo quá hạn (badge, số ngày) |
+| `BF-RMD-01` | Nhắc hạn trả nợ (thông báo đẩy) |
+| `BF-OVW-03` | Tìm kiếm & lọc sổ nợ |
+
+`BF-RMD-01` sẽ cần `flutter_local_notifications` + `timezone` +
+`flutter_timezone`. **Chưa thêm vào `pubspec.yaml`** — dependency của một feature
+do spec của feature đó thêm, không thêm trước. Một dependency nằm đó 3 tháng
+không ai dùng vẫn phải nâng version, vẫn làm chậm build, và vẫn xuất hiện trong
+mọi lần rà soát bảo mật.
+
+## v1.2 — sao lưu (bắt buộc)
+
+| Mã | Tính năng |
+|---|---|
+| `BF-EXP-01` | Xuất dữ liệu ra file |
+| `BF-EXP-02` | Nhập lại từ file sao lưu |
+
+⚠️ **Không được lùi hai mã này quá v1.2.** App offline không có đường sao lưu là
+app hứa sẽ làm mất dữ liệu: mất máy là mất sổ, không có bản nào trên server để
+lấy lại (`BR-23`, `BR-24`,
+[adr/0003-offline-only.md](adr/0003-offline-only.md)). Và `BF-SET-01` đã hiển
+thị lời cảnh báo "mất máy là mất sổ" từ v1.0 — cho tới khi `BF-EXP-01` xong, đó
+là một lời cảnh báo không kèm giải pháp.
+
+Sẽ cần `csv` + `share_plus`. `BF-EXP-02` (nhập) khó hơn `BF-EXP-01` (xuất) nhiều
+và câu hỏi thật của nó là nghiệp vụ, không phải kỹ thuật: nhập vào sổ đang có dữ
+liệu thì **ghi đè hay trộn?** Phải chốt ở `BF-EXP-02` mục "Điểm cần chốt" trước
+khi viết dòng code nào.
+
+## v1.3 — riêng tư & tiện dụng
+
+| Mã | Tính năng |
+|---|---|
+| `BF-SET-02` | Khoá ứng dụng (PIN / sinh trắc học) |
+| `BF-CT-02` | Nhắc nợ qua gọi điện / SMS |
+
+`BF-SET-02` cần `local_auth` + `crypto`, và `local_auth` **bắt buộc**
+`MainActivity` kế thừa `FlutterFragmentActivity` — ghi lại ở đây vì nó là một
+thay đổi phía Android dễ quên và lỗi của nó chỉ hiện ra trên máy thật.
+
+Sổ nợ là dữ liệu nhạy cảm về mặt xã hội (ai nợ ai bao nhiêu), nên khoá ứng dụng
+là tính năng riêng tư thật, không phải trang trí.
+
+## v2.0+ — cần bàn lại mô hình trước
+
+| Mã | Tính năng |
+|---|---|
+| `BF-DEBT-04` | Lãi suất |
+| `BF-EXP-03` | Ảnh chứng từ kèm khoản nợ |
+| `BF-OVW-04` | Nhiều sổ độc lập |
+
+Cả ba đang **cố tình nằm ngoài** mô hình dữ liệu — xem "Cố tình KHÔNG có trong
+mô hình" ở [domain_model.md](domain_model.md). Không cái nào là "thêm một cột":
+
+- **Lãi suất** cần lịch tính, ngày chốt, quy tắc làm tròn — một mô hình riêng.
+- **Nhiều sổ** đổi mọi truy vấn và mọi con số tổng trong app.
+- **Ảnh chứng từ** đưa file nhị phân vào bài toán sao lưu, tức là đổi luôn phạm
+  vi `BF-EXP-01`.
+
+Khi một trong ba tới lượt: viết **ADR trước**, file `BF-*` sau.
+
+## Nguyên tắc scope
+
+1. **Một version phát hành được là một version dùng được một mình.** v1.0 không
+   phụ thuộc v1.1 để có ích.
+2. **Dependency đi cùng feature**, không thêm trước (xem ghi chú ở v1.1).
+3. **Tính năng chưa tới lượt thì chỉ có mã + một dòng scope**, không có file
+   `BF-*`. Spec viết 6 tháng trước khi code sẽ lệch với quyết định lúc code, và
+   cái lệch đó âm thầm — không có compiler nào báo.
+4. **Đổi scope thì sửa file này trước**, rồi mới sửa bảng ở
+   `business_specs/README.md`. Hai chỗ đó phải khớp; đây là chỗ chốt.
