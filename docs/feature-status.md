@@ -12,8 +12,9 @@ trong repo. Trước khi tin bất kỳ dòng nào ở đây, đối chiếu
 
 ## Tình trạng chung
 
-7 folder `specs/<feature>/` đã tồn tại. **1 feature đã ship** (`BF-CT-01`);
-6 feature còn lại đã có spec đủ 3 file, chưa implement.
+7 folder `specs/<feature>/` đã tồn tại. **3 feature đã ship** (`BF-CT-01`,
+`BF-DEBT-01`, và `BF-OVW-01` ở mức `🟡` — xem bên dưới); 4 feature còn lại đã
+có spec đủ 3 file, chưa implement.
 
 Đừng tin bảng dưới đây một mình — chạy `node scripts/spec-status.js` để lấy số
 task thật.
@@ -21,7 +22,7 @@ task thật.
 | Mã | Tính năng | Trạng thái | Code |
 |---|---|---|---|
 | `BF-CT-01` | Quản lý đối tác | ✅ đã ship | `features/contacts/` — `contacts_screen.dart`, `widgets/contact_form_sheet.dart`, `widgets/delete_contact_dialog.dart` |
-| `BF-DEBT-01` | Ghi khoản nợ | 📄 có spec | `specs/debt_entry/` — 0/16 task |
+| `BF-DEBT-01` | Ghi khoản nợ | ✅ đã ship | `features/debt_entry/` — `debt_entry_screen.dart`, `debt_entry_validation.dart`, `widgets/{direction_picker,amount_field,date_field,contact_picker_sheet}.dart` |
 | `BF-DEBT-02` | Sửa / xoá khoản nợ | 📄 có spec | `specs/debt_edit/` — 0/14 task |
 | `BF-PAY-01` | Ghi lần trả nợ | 📄 có spec | `specs/payment_entry/` — 0/17 task |
 | `BF-OVW-01` | Tổng quan số dư | 🟡 gần xong (14/14 task) | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
@@ -60,7 +61,7 @@ Không map vào mã `BF-*` nào; đây là hạ tầng mọi feature dùng.
 | Định dạng | `utils/number_format.dart`, `date_format.dart` | `formatMoney` dùng NBSP + U+2212 |
 | Provider | `providers/app_providers.dart` | Plain Riverpod, không codegen |
 | Shell | `app.dart`, `main.dart` | 3 tab, `IndexedStack`, locale `vi` |
-| Test | `test/` | 124+ test: `debt_calc` (biên tiền), `number_format`, `MoneyText`, `ContactRepository` (sqflite ffi), 2 widget test của `contacts` |
+| Test | `test/` | 235 test: `debt_calc` (biên tiền), `number_format`, `MoneyText`, `ContactRepository` (sqflite ffi), 2 widget test của `contacts` |
 
 ## Known gaps — hạ tầng, không phải feature
 

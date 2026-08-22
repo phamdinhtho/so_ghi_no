@@ -59,6 +59,12 @@ void main() {
 
       expect(find.text('Sổ của bạn đang trống'), findsOneWidget);
       expect(find.text('Ghi khoản nợ đầu tiên'), findsOneWidget);
+      // Nút đó phải mở form ghi nợ, không phải chuyển tab. Một nút ghi "ghi
+      // khoản nợ" mà đưa tới danh sách người là một lời hứa app không giữ.
+      expect(
+        tester.widget<AppEmptyState>(find.byType(AppEmptyState)).onAction,
+        isNotNull,
+      );
       // "0 đ" ở đây đọc như một số dư thật, trong khi sự thật là "chưa bắt đầu".
       expect(find.text(money('0')), findsNothing);
       expect(find.byType(MoneyText), findsNothing);

@@ -7,6 +7,7 @@ import '../../core/widgets/app_empty_state.dart';
 import '../../core/widgets/money_text.dart';
 import '../../data/models/debt_direction.dart';
 import '../../providers/app_providers.dart';
+import '../debt_entry/debt_entry_screen.dart';
 import 'overview_state.dart';
 
 /// Tổng quan — the screen that answers "am I owed, or do I owe, and how much?"
@@ -22,12 +23,33 @@ class OverviewScreen extends ConsumerWidget {
   void _goToLedger(WidgetRef ref) =>
       ref.read(selectedTabProvider.notifier).state = 1;
 
+  void _openDebtEntry(BuildContext context) => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const DebtEntryScreen()),
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(ledgerSummaryProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Tổng quan')),
+      // Ghi nợ lives here, not on the Sổ nợ tab: that Scaffold's FAB slot is
+      // already "Thêm đối tác" (`BF-CT-01`), and two primary actions competing
+      // for one corner means neither reads as the primary one. Tổng quan is the
+      // first tab, so recording a debt is one tap from opening the app.
+      //
+      // Shown even when the book is completely empty — hiding it there would
+      // leave `AF-01` (create the contact from inside the entry flow) with no
+      // entry point, and an empty book is exactly the case it exists for.
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const DebtEntryScreen()),
+        ),
+        icon: const Icon(Icons.add),
+        label: const Text('Ghi nợ'),
+      ),
       body: summary.when(
         // Loading is its own state. An earlier version treated a still-loading
         // contact list as "empty", so a book with data could flash the first-run
@@ -53,7 +75,12 @@ class OverviewScreen extends ConsumerWidget {
                   'Ghi lại tiền bạn cho người khác nợ và tiền bạn đang nợ — '
                   'tất cả lưu trên máy này, không gửi đi đâu.',
               actionLabel: 'Ghi khoản nợ đầu tiên',
-              onAction: () => _goToLedger(ref),
+              // Opens the entry form, not the contact list. Until
+              // `DebtEntryScreen` existed this switched tabs, which was the
+              // closest thing available — but a button labelled "ghi khoản nợ"
+              // that lands on a list of people is a promise the app doesn't
+              // keep, and the entry flow can create the contact itself (AF-01).
+              onAction: () => _openDebtEntry(context),
             );
           }
 

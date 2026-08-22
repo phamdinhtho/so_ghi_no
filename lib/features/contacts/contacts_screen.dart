@@ -10,6 +10,7 @@ import '../../core/widgets/money_text.dart';
 import '../../data/models/contact.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/debt_calc.dart';
+import '../overview/overview_state.dart';
 import 'widgets/contact_form_sheet.dart';
 import 'widgets/delete_contact_dialog.dart';
 
@@ -149,13 +150,16 @@ class ContactsScreen extends ConsumerWidget {
             for (final contact in list)
               (
                 contact: contact,
-                balance: DebtCalc.contactBalance(
+                totals: DebtCalc.contactTotals(
                   contact.id,
                   debtList,
                   paymentList,
                 ),
+                debtCount: debtList
+                    .where((d) => d.contactId == contact.id)
+                    .length,
               ),
-          ]..sort((a, b) => b.balance.abs().compareTo(a.balance.abs()));
+          ]..sort((a, b) => b.totals.net.abs().compareTo(a.totals.net.abs()));
 
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.screenH),
@@ -163,7 +167,8 @@ class ContactsScreen extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, index) => _ContactRow(
               contact: rows[index].contact,
-              balance: rows[index].balance,
+              totals: rows[index].totals,
+              debtCount: rows[index].debtCount,
               // onLongPress, not onTap: tapping a row opens that person's ledger
               // (BF-OVW-02), and claiming onTap here would only have to be given
               // back one slice later.
@@ -182,17 +187,31 @@ enum _RowAction { edit, delete }
 class _ContactRow extends StatelessWidget {
   const _ContactRow({
     required this.contact,
-    required this.balance,
+    required this.totals,
+    required this.debtCount,
     this.onLongPress,
   });
 
   final Contact contact;
-  final int balance;
+  final ContactTotals totals;
+
+  /// Every debt of this contact, settled ones included.
+  final int debtCount;
+
   final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    final isClear = balance == 0;
+    // Classified the same way the overview classifies the whole book, for the
+    // same reason: a netted zero is not "sạch nợ". This row used to test
+    // `balance == 0` and print "sạch nợ", so a contact owing 1tr *and* owed 1tr
+    // read as debt-free while the overview correctly said "bù trừ vừa khít" —
+    // the two screens disagreed about the same person (`BR-21`).
+    final state = classifyOverview(
+      debtCount: debtCount,
+      receivable: totals.receivable,
+      payable: totals.payable,
+    );
 
     return Card(
       child: InkWell(
@@ -215,15 +234,41 @@ class _ContactRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              if (isClear)
-                Text(
+              switch (state) {
+                // No debts ever, or every one settled: genuinely clear.
+                OverviewState.emptyBook ||
+                OverviewState.allSettled => Text(
                   'sạch nợ',
                   style: context.text.labelMedium?.copyWith(
                     color: context.colors.settled,
                   ),
-                )
-              else
-                MoneyText(amount: balance, signed: true, showLabel: true),
+                ),
+                // Net is zero but both sides are live. Show the gross so the
+                // scale isn't hidden, unsigned because neither direction wins,
+                // and label it so it can't be read as settled.
+                OverviewState.nettedToZero => Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MoneyText(
+                      amount: totals.receivable,
+                      muted: true,
+                      size: MoneySize.medium,
+                    ),
+                    Text(
+                      'bù trừ',
+                      style: context.text.labelMedium?.copyWith(
+                        color: context.colors.onSurfaceMuted,
+                      ),
+                    ),
+                  ],
+                ),
+                OverviewState.outstanding => MoneyText(
+                  amount: totals.net,
+                  signed: true,
+                  showLabel: true,
+                ),
+              },
             ],
           ),
         ),

@@ -38,3 +38,23 @@
      design.md, nhắc lại ở đây vì lát cắt sau sẽ cần biết.
 
   Số test: 77 pass toàn repo (12 repository + 12 dialog + 11 form + 42 cũ).
+
+- **2026-08-22, sau khi ship** — sửa một bug **chỉ phát hiện được khi đi qua
+  giao diện thật**, không test nào phủ vì tôi chưa từng nghĩ tới case này ở tầng
+  dòng danh sách:
+
+  `_ContactRow` kiểm `balance == 0` rồi in **"sạch nợ"**. Nhưng `balance` là số
+  dư **đã bù trừ**, nên một đối tác đang nợ 1tr **và** được nợ 1tr đọc thành hết
+  nợ — trong khi màn Tổng quan cùng lúc nói đúng là "bù trừ vừa khít". Hai màn
+  hình mâu thuẫn về cùng một người, đúng cái `BR-21` cảnh báo, và đúng cái
+  `DeleteContactDialog` được dựng để tránh — chỉ là dòng danh sách làm ngược lại.
+
+  Sửa bằng cách dùng lại `classifyOverview` (cùng hàm màn Tổng quan dùng) trên
+  `DebtCalc.contactTotals` của từng đối tác: `sạch nợ` chỉ khi thật sự không còn
+  gì, `bù trừ` kèm số gộp khi net bằng 0 mà hai chiều còn sống. Một hàm phân
+  loại cho cả sổ và cho một người — hai màn hình không thể lệch nữa.
+
+  Thêm `test/features/contacts/contacts_screen_test.dart` (7 test) khoá case này.
+  `AC-CT-01-07` vẫn đạt (đối tác trả hết vẫn ở trong sổ, số dư 0) — file `BF-CT-01`
+  **không** phân biệt "tất toán" với "bù trừ", đó là khoảng trống nghiệp vụ nên
+  ghi vào Open Questions của `requirements.md` thay vì im lặng.
