@@ -1,0 +1,64 @@
+---
+name: so-ghi-no-design
+description: Use this skill when designing or building any UI for Sổ Ghi Nợ (offline Vietnamese debt-tracking app) — screens, components, mockups, icons, or store assets. Contains the brand palette, the debt-direction colour semantics that the whole app hangs on, type scale, spacing, money-formatting rules, and the component inventory. Read it before writing a widget or drawing a mock.
+user-invocable: true
+---
+
+# Sổ Ghi Nợ — design system
+
+Offline app for tracking money you lent out and money you owe. Vietnamese-first,
+single user, no account, no network. One phone-sized surface — there is no web
+or desktop version to keep in sync (see `docs/adr/0003-offline-only.md`).
+
+Read [tokens.md](tokens.md) for the exact values and
+[guidelines.md](guidelines.md) for layout/component rules. Both are the source of
+truth over anything remembered.
+
+## The one rule that shapes everything
+
+**Green and red are data, not decoration.** In this app they carry meaning:
+
+| Meaning | Vietnamese | Colour role |
+|---|---|---|
+| They owe me (receivable) | *phải thu* / *cho nợ* | `receivable` — green |
+| I owe them (payable) | *phải trả* / *đang nợ* | `payable` — red |
+| Settled | *đã tất toán* | `settled` — neutral grey |
+| Past due date | *quá hạn* | `overdue` — amber |
+
+Consequences you must respect:
+
+1. **The brand primary is neither green nor red** — it's indigo. A green "Save"
+   button next to a green "phải thu" amount makes the colour meaningless. Actions
+   are indigo; money is green/red/grey/amber and nothing else is.
+2. **Never encode direction in colour alone.** Colour-blind users lose it
+   entirely, and even for everyone else "red = bad" doesn't map cleanly onto "I
+   owe" (is that bad? it's just a fact). Always pair with a sign (`+`/`−`), a
+   label (*phải thu* / *phải trả*), or a directional icon.
+3. **Don't use green/red for validation.** A form error is `payable` red only by
+   coincidence — use the `error` token, which is deliberately a different tone,
+   so a failed field never reads as "you owe money".
+
+## Working on production code
+
+Tokens live in `lib/core/theme/`. Read them from
+`Theme.of(context)` / the `context_ext.dart` extensions — never a literal
+`Color(0xFF...)` or inline `TextStyle` outside `core/theme/`. If a value you need
+isn't in the theme, add it to the theme rather than inlining it, and update
+[tokens.md](tokens.md) in the same change.
+
+## Working on mockups / throwaway prototypes
+
+Produce static HTML with the tokens inlined as CSS custom properties (copy the
+`:root` block from [tokens.md](tokens.md)) so a mock can't drift from a colour
+that no longer exists. Mockups are good at catching layout and content bugs — a
+money column that misaligns, a name that overflows, an empty state with nothing
+in it. They cannot catch the bugs that actually hurt here: a balance summed in
+the wrong direction, a payment applied to the wrong debt. Those need the real app
+and a unit test on `utils/debt_calc.dart`.
+
+## If invoked with no further guidance
+
+Ask what's being built and who it's for, then act as the designer: propose a
+layout, name the tokens you're using, and call out anything the request implies
+about money display (direction, partial payments, overdue) that hasn't been
+decided yet — those are the details that get missed.

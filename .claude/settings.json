@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter run*)",
+      "Bash(flutter build*)",
+      "Bash(flutter test*)",
+      "Bash(flutter pub get)",
+      "Bash(flutter pub add*)",
+      "Bash(flutter analyze*)",
+      "Bash(dart analyze*)",
+      "Bash(dart format*)",
+      "Bash(dart run build_runner build*)",
+      "Bash(dart run build_runner watch*)",
+      "Bash(node scripts/spec-status.js*)"
+    ],
+    "deny": [
+      "Bash(flutter pub publish*)",
+      "Bash(rm -rf*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Edit(**/*.freezed.dart)",
+      "Edit(**/*.g.dart)",
+      "Write(**/*.freezed.dart)",
+      "Write(**/*.g.dart)"
+    ]
+  }
+}
