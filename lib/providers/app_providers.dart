@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/db/app_database.dart';
 import '../data/models/app_settings.dart';
 import '../data/models/contact.dart';
+import '../data/models/currency.dart';
 import '../data/models/debt.dart';
 import '../data/models/debt_direction.dart';
 import '../data/models/payment.dart';
@@ -206,6 +207,23 @@ final settingsProvider = AsyncNotifierProvider<SettingsNotifier, AppSettings>(
   SettingsNotifier.new,
 );
 
+/// The currency symbol every amount is rendered with.
+///
+/// A separate `Provider<String>` rather than having `MoneyText` watch
+/// `settingsProvider` directly, for three reasons: `MoneyText` then doesn't
+/// rebuild when the *theme* changes; a test overrides exactly one provider and
+/// never touches sqflite; and anything else that needs the symbol later (an
+/// amount input, a CSV export) already has one source.
+///
+/// `valueOrNull` rather than `.when(...)` — same reasoning as `themeMode` in
+/// `app.dart`: one frame showing `đ` beats a spinner in the middle of a row of
+/// money. Loading and error both fall back, which is also the right answer for
+/// an unrecognised code written by a newer build.
+final currencySymbolProvider = Provider<String>((ref) {
+  final code = ref.watch(settingsProvider).valueOrNull?.currencyCode;
+  return Currency.fromCode(code).symbol;
+});
+
 // ---------------------------------------------------------------------------
 // Today
 // ---------------------------------------------------------------------------
@@ -304,6 +322,129 @@ final ledgerSummaryProvider = Provider<AsyncValue<LedgerSummary>>((ref) {
     debtCount: debtList.length,
   ));
 });
+
+/// One debt plus everything derived from it.
+typedef DebtLine = ({Debt debt, DebtFigures figures});
+
+/// One contact's ledger: their totals, plus their debts split into what is still
+/// owed and what is finished.
+typedef ContactLedgerView = ({
+  Contact contact,
+  ContactTotals totals,
+  List<DebtLine> outstanding,
+  List<DebtLine> settled,
+});
+
+/// Everything one debt's detail screen needs.
+typedef DebtDetailView = ({
+  Debt debt,
+  Contact contact,
+  DebtFigures figures,
+  List<Payment> payments,
+});
+
+/// Waits for all three sources, then folds their `AsyncValue`s into one.
+///
+/// A balance computed while `paymentsProvider` is still loading doesn't fail —
+/// it returns a plausible, wrong number showing every debt as fully unpaid. So
+/// loading has to propagate rather than be treated as "no payments".
+AsyncValue<T>? _pendingOrError<T>(List<AsyncValue<Object?>> sources) {
+  for (final source in sources) {
+    if (source.isLoading) return const AsyncLoading();
+  }
+  for (final source in sources) {
+    if (source.hasError) return AsyncError(source.error!, source.stackTrace!);
+  }
+  return null;
+}
+
+/// One contact's ledger. `AsyncData(null)` means the contact no longer exists.
+///
+/// `null` rather than `AsyncError` on purpose: the screen has to tell "this
+/// person was deleted" (leave the screen) apart from "the read failed" (show an
+/// error), and loading/error must never be mistaken for deleted.
+///
+/// `.autoDispose` here, against this project's default of keeping providers
+/// alive: this is `.family`, so one entry accumulates per contact ever visited,
+/// and none of them is read again after the screen closes.
+final contactLedgerProvider = Provider.autoDispose
+    .family<AsyncValue<ContactLedgerView?>, int>((ref, contactId) {
+      final contacts = ref.watch(contactsProvider);
+      final debts = ref.watch(debtsProvider);
+      final payments = ref.watch(paymentsProvider);
+      final today = ref.watch(currentDateProvider);
+
+      final pending = _pendingOrError<ContactLedgerView?>([
+        contacts,
+        debts,
+        payments,
+      ]);
+      if (pending != null) return pending;
+
+      final contact = contacts.requireValue
+          .where((c) => c.id == contactId)
+          .firstOrNull;
+      if (contact == null) return const AsyncData(null);
+
+      final paymentList = payments.requireValue;
+      final outstanding = <DebtLine>[];
+      final settled = <DebtLine>[];
+
+      // Partitioned, not re-sorted: `debtsProvider` already orders by
+      // `date DESC, created_at DESC`, so each group keeps that order for free.
+      for (final debt in debts.requireValue) {
+        if (debt.contactId != contactId) continue;
+        final figures = DebtCalc.figures(debt, paymentList, today);
+        (figures.status == DebtStatus.settled ? settled : outstanding).add((
+          debt: debt,
+          figures: figures,
+        ));
+      }
+
+      return AsyncData((
+        contact: contact,
+        totals: DebtCalc.contactTotals(
+          contactId,
+          debts.requireValue,
+          paymentList,
+        ),
+        outstanding: outstanding,
+        settled: settled,
+      ));
+    });
+
+/// One debt's detail. `AsyncData(null)` means the debt — or its contact — is gone.
+final debtDetailProvider = Provider.autoDispose
+    .family<AsyncValue<DebtDetailView?>, int>((ref, debtId) {
+      final contacts = ref.watch(contactsProvider);
+      final debts = ref.watch(debtsProvider);
+      final payments = ref.watch(paymentsProvider);
+      final today = ref.watch(currentDateProvider);
+
+      final pending = _pendingOrError<DebtDetailView?>([
+        contacts,
+        debts,
+        payments,
+      ]);
+      if (pending != null) return pending;
+
+      final debt = debts.requireValue.where((d) => d.id == debtId).firstOrNull;
+      if (debt == null) return const AsyncData(null);
+
+      final contact = contacts.requireValue
+          .where((c) => c.id == debt.contactId)
+          .firstOrNull;
+      if (contact == null) return const AsyncData(null);
+
+      final paymentList = payments.requireValue;
+
+      return AsyncData((
+        debt: debt,
+        contact: contact,
+        figures: DebtCalc.figures(debt, paymentList, today),
+        payments: paymentList.where((p) => p.debtId == debtId).toList(),
+      ));
+    });
 
 // ---------------------------------------------------------------------------
 // UI state — never persisted, resets on cold start

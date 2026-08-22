@@ -22,7 +22,11 @@ final String nbsp = String.fromCharCode(0x00A0);
 final String minus = String.fromCharCode(0x2212);
 
 /// `1.250.000` + nbsp + `đ`, the shape every amount is rendered in.
-String money(String grouped) => '$grouped$nbsp' 'đ';
+String money(String grouped) => moneyWith(grouped, 'đ');
+
+/// Same, with an explicit currency symbol — for tests that change the currency
+/// setting.
+String moneyWith(String grouped, String symbol) => '$grouped$nbsp$symbol';
 
 /// A receivable/positive amount as rendered: `+1.250.000 đ`.
 String plusMoney(String grouped) => '+${money(grouped)}';

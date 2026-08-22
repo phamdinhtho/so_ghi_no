@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/debt_direction.dart';
+import '../../providers/app_providers.dart';
 import '../../utils/number_format.dart';
 import '../theme/app_typography.dart';
 import '../theme/context_ext.dart';
@@ -28,7 +30,14 @@ enum MoneySize {
 ///
 /// Pass [direction] when the amount belongs to one debt. Pass [signed] instead
 /// for a netted balance, where the sign itself carries the direction.
-class MoneyText extends StatelessWidget {
+///
+/// It is a `ConsumerWidget` only to read the currency symbol — never to fetch
+/// domain data, which `docs/widgets.md` forbids. A currency label is display
+/// config, and this widget is the single chokepoint every amount in the app
+/// passes through, which is exactly why the symbol is resolved here rather than
+/// threaded through every call site: one forgotten parameter would compile fine
+/// and render the wrong symbol, which is the `BR-04` violation itself.
+class MoneyText extends ConsumerWidget {
   const MoneyText({
     super.key,
     required this.amount,
@@ -85,7 +94,8 @@ class MoneyText extends StatelessWidget {
   bool get _isReceivable => _signedValue >= 0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final symbol = ref.watch(currencySymbolProvider);
     final colors = context.colors;
     final color = muted
         ? colors.settled
@@ -100,10 +110,10 @@ class MoneyText extends StatelessWidget {
     // A netted balance already carries its sign; a directional amount gets one
     // from [_signedValue]; a bare amount is rendered as-is.
     final text = signed
-        ? formatSignedMoney(amount)
+        ? formatSignedMoney(amount, currencySymbol: symbol)
         : direction == null
-        ? formatMoney(amount)
-        : formatSignedMoney(_signedValue);
+        ? formatMoney(amount, currencySymbol: symbol)
+        : formatSignedMoney(_signedValue, currencySymbol: symbol);
 
     final amountText = Text(
       text,

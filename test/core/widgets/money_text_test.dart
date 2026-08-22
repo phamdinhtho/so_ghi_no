@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:so_ghi_no/core/theme/app_theme.dart';
 import 'package:so_ghi_no/core/widgets/money_text.dart';
 import 'package:so_ghi_no/data/models/debt_direction.dart';
+import 'package:so_ghi_no/providers/app_providers.dart';
 
 import '../../support/money_chars.dart';
 
@@ -12,11 +14,21 @@ import '../../support/money_chars.dart';
 /// fail mà diff trông như đang so hai chuỗi giống nhau — đã xảy ra một lần khi
 /// viết file này.
 void main() {
-  Future<void> pump(WidgetTester tester, Widget child, {bool dark = false}) {
+  /// Overrides only `currencySymbolProvider`: MoneyText is a ConsumerWidget
+  /// solely to read the symbol, so this keeps the test off sqflite entirely.
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child, {
+    bool dark = false,
+    String symbol = 'đ',
+  }) {
     return tester.pumpWidget(
-      MaterialApp(
-        theme: dark ? AppTheme.dark : AppTheme.light,
-        home: Scaffold(body: Center(child: child)),
+      ProviderScope(
+        overrides: [currencySymbolProvider.overrideWithValue(symbol)],
+        child: MaterialApp(
+          theme: dark ? AppTheme.dark : AppTheme.light,
+          home: Scaffold(body: Center(child: child)),
+        ),
       ),
     );
   }
