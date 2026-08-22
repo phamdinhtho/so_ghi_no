@@ -5,6 +5,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_ext.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../providers/app_providers.dart';
+import 'widgets/currency_section.dart';
 
 /// Cài đặt — theme, currency label, and the one thing users must understand
 /// before they trust this app with 200 debts: the data lives here and nowhere
@@ -20,7 +21,8 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Cài đặt')),
       body: settings.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('Không đọc được cài đặt: $error')),
+        error: (error, _) =>
+            Center(child: Text('Không đọc được cài đặt: $error')),
         data: (data) => ListView(
           children: [
             const _SectionHeader('Giao diện'),
@@ -55,6 +57,9 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             const Divider(),
+            const _SectionHeader('Đơn vị tiền'),
+            CurrencySection(settings: data),
+            const Divider(),
             const _SectionHeader('Dữ liệu'),
             const Padding(
               padding: EdgeInsets.symmetric(
@@ -86,7 +91,9 @@ class _SectionHeader extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: context.text.labelMedium?.copyWith(color: context.scheme.primary),
+        style: context.text.labelMedium?.copyWith(
+          color: context.scheme.primary,
+        ),
       ),
     );
   }

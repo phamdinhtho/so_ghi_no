@@ -27,7 +27,7 @@ task thật.
 | `BF-PAY-01` | Ghi lần trả nợ | 📄 có spec | `specs/payment_entry/` — 0/17 task |
 | `BF-OVW-01` | Tổng quan số dư | 🟡 gần xong (14/14 task) | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
 | `BF-OVW-02` | Sổ nợ theo đối tác | 📄 có spec | `specs/contact_ledger/` — màn hình chi tiết chưa có |
-| `BF-SET-01` | Cài đặt cơ bản | 🟡 một phần | `features/settings/settings_screen.dart` · `specs/settings/` — 0/15 task |
+| `BF-SET-01` | Cài đặt cơ bản | ✅ đã ship | `features/settings/` — `settings_screen.dart`, `widgets/{currency_section,currency_change_dialog}.dart` |
 | v1.1+ | (xem roadmap) | ⬜ chưa làm | — |
 
 ## 🟡 "một phần" nghĩa là gì ở đây
@@ -67,12 +67,15 @@ Không map vào mã `BF-*` nào; đây là hạ tầng mọi feature dùng.
 
 Những thứ foundation còn thiếu và **sẽ chặn** một feature cụ thể khi tới lượt:
 
-1. **`formatMoney` hardcode `đ`** — `AppSettings.currencyCode` đã lưu nhưng chưa
-   ai đọc. Chặn `BF-SET-01` AC-04.
-2. ~~Chưa có repository test nào.~~ **Đã lấp** (`BF-CT-01` T1):
-   `test/data/repositories/contact_repository_test.dart`, 12 test trên sqflite
-   ffi in-memory. Chứng minh cascade 2 tầng (contact → debts → payments), các
-   `CHECK` constraint, và việc DB **cho phép** trả dư (`BR-15`).
+1. ~~`formatMoney` hardcode `đ`.~~ **Đã lấp** (`BF-SET-01`):
+   `Currency` + `currencySymbolProvider` + `MoneyText` thành `ConsumerWidget`.
+   `number_format.dart` giữ nguyên thuần — nó nhận `currencySymbol` qua tham số,
+   không đọc provider nào.
+2. ~~Chưa có repository test nào.~~ **Đã lấp**:
+   `contact_repository_test.dart` (12 test — cascade 2 tầng contact → debts →
+   payments, các `CHECK` constraint, và việc DB **cho phép** trả dư `BR-15`) và
+   `settings_repository_test.dart` (7 test — lưu lần hai ghi đè chứ không nhân
+   dòng, bảng rỗng ra mặc định, mã tiền lạ lưu nguyên văn).
 3. **Chưa có l10n thật.** Chuỗi tiếng Việt hardcode trong widget. `pubspec.yaml`
    có `flutter_localizations` (cho date picker tiếng Việt) nhưng không có `.arb`.
    Chấp nhận được khi app chỉ có một ngôn ngữ; sẽ phải làm lại nếu thêm ngôn ngữ.

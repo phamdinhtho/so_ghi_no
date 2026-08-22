@@ -37,3 +37,21 @@ viết. `/spec-new` sẽ dừng và bắt viết file nghiệp vụ trước n�
 
 Bug fix nhỏ và refactor không đổi hành vi thì **không cần** spec. Ranh giới: nếu
 người dùng nhìn thấy hành vi khác đi, nó cần spec.
+
+## Nếu chạy nhiều feature song song
+
+Kiến trúc của dự án cố tình tập trung: **một** `app_providers.dart` cho mọi
+provider, **một** `debt_calc.dart` cho mọi phép tính tiền, `core/widgets/` dùng
+chung. Đó là lựa chọn tốt cho một dự án nhỏ, nhưng nó có nghĩa là **file dùng
+chung là điểm xung đột duy nhất** khi làm song song, và xung đột kiểu đó *âm
+thầm*: analyze vẫn xanh, chỉ là mất code của người khác.
+
+Cách đã dùng và chạy được: làm **hết** phần file dùng chung trước, một mình, rồi
+mới chia việc theo `lib/features/<x>/` — mỗi người một folder, giao nhau bằng 0.
+
+⚠️ **Một cái bẫy đã gặp thật**: `tasks.md` do `/spec-tasks` sinh ra liệt kê task
+theo *layer*, nên nó tự nhiên gán task vào `app_providers.dart`,
+`test/utils/`, `docs/`... — tức những file mà người làm feature **không** được
+sửa khi chạy song song. Task list và phân vùng sở hữu mâu thuẫn nhau, và người
+làm feature phát hiện ra chuyện đó chứ không phải người chia việc. Khi chia việc,
+nói rõ task nào **đã** làm sẵn và task nào để lại cho người giữ file dùng chung.

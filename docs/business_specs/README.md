@@ -67,7 +67,7 @@ Trạng thái: `📄 có spec` = file trong folder này đã viết · `⬜ chư
 | [BF-PAY-01](BF-PAY-01-ghi-lan-tra-no.md) | Ghi lần trả nợ | 📄 có spec |
 | [BF-OVW-01](BF-OVW-01-tong-quan-so-du.md) | Tổng quan số dư | 📄 có spec |
 | [BF-OVW-02](BF-OVW-02-so-no-theo-doi-tac.md) | Sổ nợ theo đối tác | 📄 có spec |
-| [BF-SET-01](BF-SET-01-cai-dat-co-ban.md) | Cài đặt cơ bản (giao diện, đơn vị tiền) | 📄 có spec |
+| [BF-SET-01](BF-SET-01-cai-dat-co-ban.md) | Cài đặt cơ bản (giao diện, đơn vị tiền) | ✅ đã ship |
 
 ### v1.1
 

@@ -74,4 +74,45 @@ void main() {
       }
     });
   });
+
+  group('ký hiệu tiền tệ thay thế — hàm thuần, không qua widget', () {
+    // `formatMoney` nhận `currencySymbol` và phải giữ **thuần**: nó không đọc
+    // provider nào. Nhóm này khoá điều đó ở tầng hàm; `MoneyText` chỉ là chỗ
+    // truyền ký hiệu vào, và một widget test xanh không chứng minh được hàm
+    // đúng với ký hiệu khác.
+    test('đổi ký hiệu KHÔNG đổi con số (BR-04)', () {
+      for (final symbol in ['đ', r'$', '€', '¥']) {
+        expect(
+          formatMoney(1000000, currencySymbol: symbol),
+          moneyWith('1.000.000', symbol),
+          reason: symbol,
+        );
+      }
+    });
+
+    test('non-breaking space vẫn được dùng với ký hiệu khác', () {
+      expect(formatMoney(1000, currencySymbol: r'$'), contains(nbsp));
+      expect(formatMoney(1000, currencySymbol: r'$'), isNot(contains(' ')));
+    });
+
+    test('số 0 vẫn hiện với ký hiệu mới, không thành chuỗi rỗng', () {
+      expect(formatMoney(0, currencySymbol: '€'), moneyWith('0', '€'));
+    });
+
+    test('formatSignedMoney giữ dấu khi đổi ký hiệu', () {
+      expect(
+        formatSignedMoney(1250000, currencySymbol: r'$'),
+        plusMoney('1.250.000', symbol: r'$'),
+      );
+      expect(
+        formatSignedMoney(-1250000, currencySymbol: r'$'),
+        minusMoney('1.250.000', symbol: r'$'),
+      );
+    });
+
+    test('số âm dùng U+2212 bất kể ký hiệu', () {
+      expect(formatMoney(-200000, currencySymbol: '¥'), startsWith(minus));
+      expect(formatMoney(-200000, currencySymbol: '¥'), isNot(contains('-')));
+    });
+  });
 }

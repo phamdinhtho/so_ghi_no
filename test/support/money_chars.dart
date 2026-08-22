@@ -29,7 +29,9 @@ String money(String grouped) => moneyWith(grouped, 'đ');
 String moneyWith(String grouped, String symbol) => '$grouped$nbsp$symbol';
 
 /// A receivable/positive amount as rendered: `+1.250.000 đ`.
-String plusMoney(String grouped) => '+${money(grouped)}';
+String plusMoney(String grouped, {String symbol = 'đ'}) =>
+    '+${moneyWith(grouped, symbol)}';
 
 /// A payable/negative amount as rendered: `−1.250.000 đ`.
-String minusMoney(String grouped) => '$minus${money(grouped)}';
+String minusMoney(String grouped, {String symbol = 'đ'}) =>
+    '$minus${moneyWith(grouped, symbol)}';

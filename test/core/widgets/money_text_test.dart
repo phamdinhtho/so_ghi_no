@@ -203,6 +203,58 @@ void main() {
     expect(text.semanticsLabel, contains('phải trả'));
   });
 
+  group('chiều nợ + ký hiệu tiền tệ khác', () {
+    // Khoảng trống còn lại sau khi `MoneyText` thành `ConsumerWidget`: các ca
+    // đổi ký hiệu chỉ phủ số không dấu và `signed:`, chưa phủ nhánh
+    // `direction:` — tức đúng nhánh suy dấu từ chiều nợ.
+    testWidgets('lend giữ dấu + và nhãn phải thu với ký hiệu mới', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const MoneyText(
+          amount: 1250000,
+          direction: DebtDirection.lend,
+          showLabel: true,
+        ),
+        symbol: r'$',
+      );
+
+      expect(find.text(plusMoney('1.250.000', symbol: r'$')), findsOneWidget);
+      expect(find.text('phải thu'), findsOneWidget);
+    });
+
+    testWidgets('borrow giữ dấu trừ và nhãn phải trả với ký hiệu mới', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const MoneyText(
+          amount: 1250000,
+          direction: DebtDirection.borrow,
+          showLabel: true,
+        ),
+        symbol: '€',
+      );
+
+      expect(find.text(minusMoney('1.250.000', symbol: '€')), findsOneWidget);
+      expect(find.text('phải trả'), findsOneWidget);
+    });
+
+    testWidgets('khoản trả dư vẫn đảo đúng dấu với ký hiệu mới', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const MoneyText(amount: -200000, direction: DebtDirection.lend),
+        symbol: '¥',
+      );
+
+      expect(find.text(minusMoney('200.000', symbol: '¥')), findsOneWidget);
+      expect(find.text(plusMoney('200.000', symbol: '¥')), findsNothing);
+    });
+  });
+
   testWidgets('render được ở cả giao diện tối', (tester) async {
     await pump(
       tester,
