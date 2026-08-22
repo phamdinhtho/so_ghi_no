@@ -75,7 +75,7 @@ SQL, so real SQL mistakes get caught; mocking the DB would hide exactly the
 errors worth finding (a bad `WHERE`, a missing cascade).
 
 ```dart
-import 'package:sqflite_common_ffi/sqflite_common_ffi.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late AppDatabase db;

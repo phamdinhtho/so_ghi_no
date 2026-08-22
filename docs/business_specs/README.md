@@ -61,7 +61,7 @@ Trạng thái: `📄 có spec` = file trong folder này đã viết · `⬜ chư
 
 | Mã | Tính năng | Trạng thái |
 |---|---|---|
-| [BF-CT-01](BF-CT-01-quan-ly-doi-tac.md) | Quản lý đối tác | 📄 có spec |
+| [BF-CT-01](BF-CT-01-quan-ly-doi-tac.md) | Quản lý đối tác | ✅ đã ship |
 | [BF-DEBT-01](BF-DEBT-01-ghi-khoan-no.md) | Ghi khoản nợ (hai chiều) | 📄 có spec |
 | [BF-DEBT-02](BF-DEBT-02-sua-xoa-khoan-no.md) | Sửa / xoá khoản nợ | 📄 có spec |
 | [BF-PAY-01](BF-PAY-01-ghi-lan-tra-no.md) | Ghi lần trả nợ | 📄 có spec |
