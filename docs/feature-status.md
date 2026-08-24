@@ -13,7 +13,7 @@ trong repo. Trước khi tin bất kỳ dòng nào ở đây, đối chiếu
 ## Tình trạng chung
 
 **v1.0 xong về mặt tính năng**: 101/101 task, 7/7 mã `BF-*` — 6 cái `✅` và
-`BF-OVW-01` ở `🟡` (xem bên dưới; phần thiếu cần `BF-OVW-03` ở v1.1).
+`BF-OVW-01` đã `✅` từ 2026-08-24: phần thiếu của nó là `BF-OVW-03`, và `BF-OVW-03` đã ship.
 
 **Chưa phát hành được**, và đó là chuyện khác: xem "Known gaps" 3–5.
 
@@ -26,7 +26,7 @@ task thật.
 | `BF-DEBT-01` | Ghi khoản nợ | ✅ đã ship | `features/debt_entry/` — `debt_entry_screen.dart`, `debt_entry_validation.dart`, `widgets/{direction_picker,amount_field,date_field,contact_picker_sheet}.dart` |
 | `BF-DEBT-02` | Sửa / xoá khoản nợ | ✅ đã ship | `features/debt_edit/` — `debt_edit_screen.dart`, `widgets/{direction_lock_notice,delete_debt_dialog,save_warnings_dialog}.dart` |
 | `BF-PAY-01` | Ghi lần trả nợ | ✅ đã ship | `features/payment_entry/` — `payment_form_sheet.dart`, `widgets/{debt_balance_header,payment_warning_dialog,payment_history_list,delete_payment_dialog}.dart` |
-| `BF-OVW-01` | Tổng quan số dư | 🟡 gần xong (14/14 task) | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
+| `BF-OVW-01` | Tổng quan số dư | ✅ đã ship | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
 | `BF-OVW-02` | Sổ nợ theo đối tác | 🟡 gần xong (18/18 task) | `features/contact_ledger/` — `contact_ledger_screen.dart`, `debt_detail_screen.dart`, `widgets/*` |
 | `BF-SET-01` | Cài đặt cơ bản | ✅ đã ship | `features/settings/` — `settings_screen.dart`, `widgets/{currency_section,currency_change_dialog}.dart` |
 | `BF-SET-03` | Tài khoản nhận tiền của tôi | ✅ đã ship | `features/settings/widgets/{payee_account_section,payee_account_sheet,bank_picker_sheet}.dart` · `data/models/payee_account.dart` · `data/bank_directory.dart` |
@@ -66,15 +66,32 @@ Hai màn hình đó **tồn tại và chạy**, nhưng chúng là phần của f
 `/spec-implement`, nên chưa được đối chiếu với `AC-*` nào.
 
 - **`BF-OVW-01`** — 14/14 task xong, `AC-01`..`-09` đạt, ba bug foundation đã
-  sửa kèm test hồi quy. **Vẫn `🟡`** vì đúng một thứ còn thiếu: Main Flow bước 5
-  (chạm vào một tổng → danh sách đã lọc tương ứng) cần cách lọc, tức là
-  `BF-OVW-03` ở v1.1. Không có `AC-*` nào phủ bước đó — xem Open Question #1
-  trong `specs/overview/requirements.md`, đề xuất thêm `AC-OVW-01-10`.
+  sửa kèm test hồi quy. **✅ từ 2026-08-24.** Thứ duy nhất còn thiếu là Main Flow
+  bước 5 (chạm vào một tổng → danh sách đã lọc), và nó đã có cùng `BF-OVW-03`:
+  cả ba thẻ *Phải thu* / *Phải trả* / *quá hạn* giờ mở Sổ nợ với bộ lọc đã bật
+  (`AC-OVW-03-12`). Điều đáng ghi lại: bước đó treo **9 tháng ghi trong doc**
+  chỉ vì nó phụ thuộc một lát cắt khác — không có `AC-*` nào phủ nó, nên không
+  có gì kêu.
 - **`BF-OVW-02`** — 18/18 task xong. **Vẫn `🟡`** vì hai đường vào còn thiếu, và
   cả hai phụ thuộc lát cắt khác chứ không phải lỗi của lát cắt này: `AF-03` (ghi
   nợ / ghi lần trả **từ chính** màn hình sổ đối tác) và nửa "ghi lần trả" của
   `AC-OVW-02-08` — cái sau cần `BF-PAY-01`. `AppEmptyState` ở đó **cố tình chưa
   có nút**; chỗ gắn đã để sẵn.
+
+### Một điều về `BF-OVW-03` mà code map không nói ra
+
+Ba câu chữ dưới đây **không phải copy**, chúng là cơ chế:
+
+- Thông báo khi lọc không ra ai **không được** dùng lại câu "Chưa có ai trong
+  sổ". App đã ship sai câu đó hai lần (sổ đối tác ở v1.0, danh mục ngân hàng ở
+  `BR-36`), và cả hai lần **code đúng, câu chữ sai**.
+- "Đang xem 3 trên 40" chỉ hiện khi thật sự đang lọc. Bỏ nó đi là để một danh
+  sách 3 dòng trông như một cuốn sổ 3 người.
+- `BR-35` không ghi nhớ bộ lọc. Bật ghi nhớ "cho tiện" là đổi một lần bấm
+  thành một cơn hoảng về mất dữ liệu.
+
+Ai sửa `ledger_search_bar.dart` hay nhánh rỗng của `contacts_screen.dart` thì
+đọc `BF-OVW-03` `EC-01` trước.
 
 ## Foundation — có gì
 
