@@ -31,7 +31,20 @@ task thật.
 | `BF-SET-01` | Cài đặt cơ bản | ✅ đã ship | `features/settings/` — `settings_screen.dart`, `widgets/{currency_section,currency_change_dialog}.dart` |
 | `BF-SET-03` | Tài khoản nhận tiền của tôi | ✅ đã ship | `features/settings/widgets/{payee_account_section,payee_account_sheet,bank_picker_sheet}.dart` · `data/models/payee_account.dart` · `data/bank_directory.dart` |
 | `BF-RMD-02` | Phiếu nhắc nợ có mã QR | ✅ đã ship | `features/reminder/` — `reminder_slip_screen.dart`, `slip_export.dart`, `widgets/reminder_slip_card.dart` · `utils/{vietqr,ascii_fold}.dart` |
+| [BF-EXP-01](business_specs/BF-EXP-01-xuat-du-lieu.md) | Xuất toàn bộ sổ ra file | ✅ đã ship | `data/backup/backup_codec.dart` · `features/backup/{backup_section,backup_flows}.dart` |
+| [BF-EXP-02](business_specs/BF-EXP-02-nhap-du-lieu.md) | Nhập lại sổ từ file | ✅ đã ship | `data/repositories/backup_repository.dart` · `features/backup/widgets/import_confirm_dialog.dart` |
 | v1.1 còn lại | (xem roadmap) | ⬜ chưa làm | — |
+
+### Một điều về cặp `EXP` mà code map không nói ra
+
+Hai tính năng này là **cơ chế hoàn tác của nhau**. `BF-EXP-02` phá huỷ dữ liệu —
+nó xoá cả sổ — và thứ duy nhất làm điều đó an toàn là nút "Xuất sổ hiện tại
+trước" ở đúng cửa xác nhận (`BR-31`, `AF-02`). Đó là lý do hai flow nằm chung
+một file: tách ra là ẩn đi quan hệ quan trọng nhất mà cả hai có.
+
+Nếu một ngày có ai sửa `import_confirm_dialog.dart` và bỏ nút đó đi vì "dialog
+nhiều nút quá", thì tính năng nhập trở thành thao tác mất dữ liệu không hoàn tác
+được. Nút đó không phải tiện ích.
 
 ### Hai điều về `BF-RMD-02` mà code map không nói ra
 
