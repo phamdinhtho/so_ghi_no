@@ -29,7 +29,22 @@ task thật.
 | `BF-OVW-01` | Tổng quan số dư | 🟡 gần xong (14/14 task) | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
 | `BF-OVW-02` | Sổ nợ theo đối tác | 🟡 gần xong (18/18 task) | `features/contact_ledger/` — `contact_ledger_screen.dart`, `debt_detail_screen.dart`, `widgets/*` |
 | `BF-SET-01` | Cài đặt cơ bản | ✅ đã ship | `features/settings/` — `settings_screen.dart`, `widgets/{currency_section,currency_change_dialog}.dart` |
-| v1.1+ | (xem roadmap) | ⬜ chưa làm | — |
+| `BF-SET-03` | Tài khoản nhận tiền của tôi | ✅ đã ship | `features/settings/widgets/{payee_account_section,payee_account_sheet,bank_picker_sheet}.dart` · `data/models/payee_account.dart` · `data/bank_directory.dart` |
+| `BF-RMD-02` | Phiếu nhắc nợ có mã QR | ✅ đã ship | `features/reminder/` — `reminder_slip_screen.dart`, `slip_export.dart`, `widgets/reminder_slip_card.dart` · `utils/{vietqr,ascii_fold}.dart` |
+| v1.1 còn lại | (xem roadmap) | ⬜ chưa làm | — |
+
+### Hai điều về `BF-RMD-02` mà code map không nói ra
+
+**Mã BIN trong `data/bank_directory.dart` là dữ liệu ÍT ĐÁNG TIN NHẤT repo này
+có.** Nó không tính được, không test được — đúng hoặc sai, và sự thật nằm ở NAPAS.
+Sai BIN định tuyến sang ngân hàng khác, tệ nhất là trúng một người khác có cùng
+số tài khoản. Chặn bằng hai thứ, cả hai đều load-bearing: `BR-26` (in bản chữ
+cạnh mã) và block "Quét thử một lần" ở `BF-SET-03`. **UI nào dựng trên danh mục
+này cũng phải giữ block đó.**
+
+**Chưa ai xác minh một app ngân hàng thật đọc được mã.** Cấu trúc TLV và CRC đã
+test (gồm check value công bố `CRC("123456789")==0x29B1`), payload đã đối chiếu
+từng byte, nhưng "quét được thật" cần điện thoại + camera + tài khoản thật.
 
 ## 🟡 "một phần" nghĩa là gì ở đây
 
