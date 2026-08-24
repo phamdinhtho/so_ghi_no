@@ -142,3 +142,37 @@ tính toán hoàn toàn cục bộ: app không cần và không được có quy
 tải về. Hệ quả được chấp nhận: ngân hàng mới hoặc BIN đổi thì phải cập nhật app.
 *Vì sao*: tải danh mục về là thêm một lời gọi mạng vào một app mà cả kiến trúc
 được dựng để không có nó. Xem [../adr/0003-offline-only.md](../adr/0003-offline-only.md).
+
+## Sao lưu & khôi phục
+
+**BR-29** — ⚠️ **Ngoại lệ thứ hai, có phạm vi, của `BR-23`.** Bản xuất được phép
+rời khỏi máy: nó là **toàn bộ sổ**, gửi cho **chính người dùng**.
+*Vì sao ghi riêng thay vì gộp vào `BR-27`*: hai ngoại lệ khác nhau ở **cả quy mô
+lẫn người nhận** — `BR-27` là *một khoản nợ* cho *người khác*, `BR-29` là *cả sổ*
+cho *chính mình*. Gộp lại thành một luật là mở đường cho việc gửi cả sổ cho người
+khác mà vẫn "đúng luật". Hai đường xuất phải tách, xem `BR-31`.
+
+**BR-30** — Nhập từ file là **thay thế toàn bộ**, **không trộn**. Sổ hiện tại bị
+xoá và trở thành đúng nội dung file.
+*Vì sao không trộn*: `BR-06` cho phép hai đối tác trùng tên, nên "hai dòng này có
+phải cùng một người" là câu hỏi **không quyết định được**. Trộn thì chỉ có hai kết
+cục, và cả hai đều tệ: nhân đôi mọi người, hoặc âm thầm gộp hai người khác nhau
+thành một. "Khôi phục" nghĩa là sổ **trở thành** file — giải thích được trong một
+câu, và cho ra cùng một kết quả mọi lần chạy.
+
+**BR-31** — Vì `BR-30` phá huỷ dữ liệu, nhập vào một sổ **không rỗng** phải xác
+nhận có nêu **cái gì và bao nhiêu** sẽ mất (`BR-09` cùng tinh thần), và phải mời
+người dùng **xuất sổ hiện tại ra trước**. Đó là thứ biến một thao tác không hoàn
+tác được thành hoàn tác được.
+
+**BR-32** — File nhập phải hợp lệ **toàn bộ** trước khi ghi **dòng đầu tiên**.
+Không có nhập một phần.
+*Vì sao*: một sổ nửa cũ nửa mới là trạng thái không ai gỡ ra được — người dùng
+không biết đã mất gì và không biết đã được gì.
+
+**BR-33** — Tiền trong file vẫn là **số nguyên đồng** (`BR-01`). Một giá trị tiền
+có phần thập phân làm **cả file bị từ chối**; hệ thống **không** làm tròn.
+*Vì sao*: làm tròn lúc khôi phục là đổi số tiền của người dùng ở đúng lúc họ tin
+nhất rằng dữ liệu đang được giữ nguyên. Luật này nằm ở đây chứ không nằm trong
+`BR-01` vì nó là luật về **biên của file**, và JSON là chỗ số nguyên hay bị biến
+thành số thực nhất.

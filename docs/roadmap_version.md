@@ -104,10 +104,25 @@ lấy lại (`BR-23`, `BR-24`,
 thị lời cảnh báo "mất máy là mất sổ" từ v1.0 — cho tới khi `BF-EXP-01` xong, đó
 là một lời cảnh báo không kèm giải pháp.
 
-Sẽ cần `csv` + `share_plus`. `BF-EXP-02` (nhập) khó hơn `BF-EXP-01` (xuất) nhiều
-và câu hỏi thật của nó là nghiệp vụ, không phải kỹ thuật: nhập vào sổ đang có dữ
-liệu thì **ghi đè hay trộn?** Phải chốt ở `BF-EXP-02` mục "Điểm cần chốt" trước
-khi viết dòng code nào.
+### ✏️ Sửa lại hai chỗ dòng này từng đoán sai
+
+**Định dạng: JSON, không `csv`.** Đoán ban đầu là CSV. Sai, vì (a) đây là ba
+bảng **có quan hệ** cộng cài đặt, nên CSV là 4 file hoặc 1 file dẹt không nạp lại
+được; (b) ghi chú của người dùng có dấu phẩy, ngoặc kép và ký tự xuống dòng — đúng
+những thứ escaping của CSV làm sai, và làm sai **âm thầm**; (c) JSON dùng
+`dart:convert` nên **không thêm dependency**, CSV thì thêm. Mất đi: mở được bằng
+Excel — chấp nhận, vì mục đích là khôi phục sang máy khác, không phải phân tích.
+
+**"Ghi đè hay trộn?" đã chốt: GHI ĐÈ.** Xem `BF-EXP-02` mục 10 cho lý do đầy
+đủ; tóm lại là `BR-06` cho trùng tên nên "cùng một người" là **không quyết định
+được**, và nhánh xấu của trộn là **cộng dồn nợ của hai người khác nhau** mà không
+báo gì.
+
+Dependency: `share_plus` (đã có từ `BF-RMD-02`) + một trình chọn tệp cho
+`BF-EXP-02`. `BF-EXP-02` vẫn khó hơn `BF-EXP-01` nhiều, nhưng lý do đã đổi:
+không còn là "chưa chốt nghiệp vụ" mà là nó **phá huỷ dữ liệu**, nên phần lớn công
+sức nằm ở `BR-31`/`BR-32` — kiểm hết trước, ghi một lần, và mời xuất ra trước
+khi ghi đè.
 
 ## v1.3 — riêng tư & tiện dụng
 

@@ -88,8 +88,8 @@ thông báo). `BF-RMD-02`: người dùng nhắc **đối tác** (phiếu ảnh/
 
 | Mã | Tính năng | Trạng thái |
 |---|---|---|
-| `BF-EXP-01` | Xuất dữ liệu ra file | ⬜ chưa có file |
-| `BF-EXP-02` | Nhập lại từ file sao lưu | ⬜ chưa có file |
+| [BF-EXP-01](BF-EXP-01-xuat-du-lieu.md) | Xuất toàn bộ sổ ra file | 📄 có spec |
+| [BF-EXP-02](BF-EXP-02-nhap-du-lieu.md) | Nhập lại sổ từ file sao lưu | 📄 có spec |
 
 ⚠️ App offline không có đường sao lưu là app hứa sẽ làm mất dữ liệu — mất máy là
 mất sổ, không có bản trên server nào để lấy lại. Xem
