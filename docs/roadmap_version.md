@@ -61,12 +61,34 @@ tổng quan. Badge và thông báo là v1.1.
 | `BF-DEBT-03` | Hạn trả & cảnh báo quá hạn (badge, số ngày) |
 | `BF-RMD-01` | Nhắc hạn trả nợ (thông báo đẩy) |
 | `BF-OVW-03` | Tìm kiếm & lọc sổ nợ |
+| `BF-SET-03` | Tài khoản nhận tiền của tôi |
+| `BF-RMD-02` | Phiếu nhắc nợ có mã QR chuyển tiền |
 
 `BF-RMD-01` sẽ cần `flutter_local_notifications` + `timezone` +
 `flutter_timezone`. **Chưa thêm vào `pubspec.yaml`** — dependency của một feature
 do spec của feature đó thêm, không thêm trước. Một dependency nằm đó 3 tháng
 không ai dùng vẫn phải nâng version, vẫn làm chậm build, và vẫn xuất hiện trong
 mọi lần rà soát bảo mật.
+
+### Thứ tự trong v1.1, và vì sao `BF-RMD-02` đi trước `BF-RMD-01`
+
+`BF-SET-03` → `BF-RMD-02` → `BF-DEBT-03` → `BF-OVW-03` → `BF-RMD-01`.
+
+Hai mã `RMD` **không** phụ thuộc nhau dù cùng nhóm: `BF-RMD-01` là máy nhắc
+chủ nợ, `BF-RMD-02` là chủ nợ nhắc con nợ. `BF-RMD-02` đứng trước vì:
+
+- **Đường vào đã sẵn.** Nó sống ở màn chi tiết khoản nợ (`BF-OVW-02`, đã ship)
+  và đọc số đã trả từ `BF-PAY-01` (đã ship). Không chờ gì cả.
+- **Không thêm quyền nào.** Sinh QR và vẽ phiếu là tính toán cục bộ; `BF-RMD-01`
+  cần `POST_NOTIFICATIONS` + lịch trình chạy nền, tức bề mặt hệ điều hành rộng
+  hơn nhiều và chỉ kiểm thật được trên máy thật.
+- **Giá trị lớn hơn.** Biết mình đang bị nợ không phải vấn đề — sổ đã nói rồi.
+  Phần khó là **đòi**, và `BF-RMD-02` là mã duy nhất trong cả roadmap chạm vào đó.
+
+`BF-RMD-02` + `BF-SET-03` cần `qr_flutter` + `share_plus` (+ `pdf` cho
+`AF-03`). `share_plus` cũng là dependency của `BF-EXP-01` ở v1.2 — nhưng
+**đừng dùng chung một đường xuất**: một cái gửi **một khoản** cho **người khác**,
+cái kia gửi **cả sổ** cho **chính người dùng** (`BR-27`).
 
 ## v1.2 — sao lưu (bắt buộc)
 

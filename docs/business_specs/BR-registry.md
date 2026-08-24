@@ -108,3 +108,37 @@ xin quyền nào** — app từng vi phạm chính BR-23 theo đúng đường �
 **BR-24** — Vì BR-23, **mất máy là mất sổ**. Do đó người dùng phải luôn có đường
 tự xuất dữ liệu ra file và tự giữ — đây là nghĩa vụ của sản phẩm, không phải
 tính năng phụ.
+
+## Nhắc nợ & mã QR chuyển tiền
+
+**BR-25** — Mã QR chuyển tiền luôn mã hoá tài khoản của **người NHẬN tiền**, và
+người nhận được xác định bởi **chiều nợ** — không bởi việc ai đang bấm nút. Khoản
+`cho nợ` → người nhận là **người dùng**. Do đó tính năng nhắc nợ chỉ áp dụng cho
+khoản `cho nợ`.
+*Vì sao*: đây chính là `BR-03` xuất hiện lại ở tầng đắt nhất. Lấy sai đầu là sinh
+ra một tờ giấy hợp lệ mời **chủ nợ** trả tiền cho **con nợ**. Không có gì trong
+app báo lỗi được điều đó — mã QR vẫn quét được, số tiền vẫn đúng, chỉ có dòng
+tiền là ngược.
+
+**BR-26** — Mọi con số và mọi thông tin tài khoản trên phiếu nhắc nợ phải có
+**bản chữ đọc được** ngay cạnh mã QR: tên ngân hàng, số tài khoản, chủ tài khoản,
+số tiền, nội dung chuyển khoản.
+*Vì sao*: mã QR là thứ **không ai kiểm tra được bằng mắt**. Nếu nó sai hoặc máy
+người nhận không quét được, phiếu vẫn phải dùng được để chuyển tay. Bản chữ cũng
+là cách duy nhất người dùng tự phát hiện họ điền sai số tài khoản của chính mình.
+
+**BR-27** — ⚠️ **Ngoại lệ có phạm vi của `BR-23`.** Phiếu nhắc nợ **được phép**
+rời khỏi máy, với đúng ba điều kiện: (a) do người dùng **chủ động** bấm chia sẻ,
+(b) **một** phiếu **một** khoản nợ mỗi lần — không bao giờ cả sổ, (c) phiếu chỉ
+chứa dữ liệu của **một** khoản nợ và **một** đối tác, không mang theo thông tin
+của đối tác khác.
+*Vì sao*: `BR-23` nói dữ liệu không rời máy, và nếu không viết ngoại lệ này ra
+thì tính năng nhắc nợ **vi phạm chính nó** — đúng kiểu Auto Backup đã làm tới
+2026-08-22, chỉ khác là lần này có chủ ý. Ngoại lệ được viết ở đây để nó là một
+quyết định có biên, không phải một chỗ rò rỉ. Việc **sinh** phiếu và mã QR vẫn là
+tính toán hoàn toàn cục bộ: app không cần và không được có quyền mạng.
+
+**BR-28** — Danh mục ngân hàng (mã BIN dùng để sinh QR) **nằm trong app**, không
+tải về. Hệ quả được chấp nhận: ngân hàng mới hoặc BIN đổi thì phải cập nhật app.
+*Vì sao*: tải danh mục về là thêm một lời gọi mạng vào một app mà cả kiến trúc
+được dựng để không có nó. Xem [../adr/0003-offline-only.md](../adr/0003-offline-only.md).
