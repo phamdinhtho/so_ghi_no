@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
@@ -57,25 +58,6 @@ class _PayeeAccountSheetState extends ConsumerState<PayeeAccountSheet> {
     _account.dispose();
     _holder.dispose();
     super.dispose();
-  }
-
-  /// Strips everything the QR payload cannot carry, live.
-  ///
-  /// `EC-01` asks that the cleaned value be shown back, so this rewrites the
-  /// field rather than cleaning silently on save. People paste "1234 5678 90"
-  /// out of their banking app constantly, and a field that quietly disagrees
-  /// with what it displays is how a wrong account number gets saved.
-  void _cleanAccount(String raw) {
-    final cleaned = raw.replaceAll(RegExp('[^0-9A-Za-z]'), '');
-    if (cleaned == raw) return;
-
-    // Cursor to the end rather than preserved: after removing characters the
-    // old offset points somewhere else, and jumping to the end is predictable
-    // where a shifted caret is not.
-    _account.value = TextEditingValue(
-      text: cleaned,
-      selection: TextSelection.collapsed(offset: cleaned.length),
-    );
   }
 
   Future<void> _pickBank() async {
@@ -192,7 +174,22 @@ class _PayeeAccountSheetState extends ConsumerState<PayeeAccountSheet> {
             const SizedBox(height: AppSpacing.lg),
             TextField(
               controller: _account,
-              onChanged: _cleanAccount,
+              // `EC-01` — separators never reach the field, so what the user sees
+              // is already the cleaned value. People paste "1234 5678 90" out of
+              // a banking app constantly, and the payload rejects anything that
+              // is not a letter or a digit.
+              //
+              // A formatter rather than rewriting the controller from inside
+              // `onChanged`, which is what the first version did and what an
+              // emulator caught within a minute: typing "1023 4567-890" left the
+              // field holding "1023". Assigning `controller.value` while the
+              // framework is still delivering that same edit re-enters the edit
+              // pipeline, and the remaining input is dropped. A formatter runs
+              // *as part of* the edit instead of after it, so there is nothing to
+              // race.
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp('[0-9A-Za-z]')),
+              ],
               // Not `TextInputType.number`: `EC-02` allows letters, and a
               // numeric keyboard would leave those users unable to type their
               // own account number.

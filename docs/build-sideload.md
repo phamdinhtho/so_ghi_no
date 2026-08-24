@@ -131,3 +131,22 @@ khi `BF-EXP-01` đã cho họ đường sao lưu.
 
 Mất mật khẩu keystore thật = vĩnh viễn không cập nhật được app đó trên Play.
 Không có đường khôi phục.
+
+## Kiểm lại sau khi thêm dependency — đã làm cho `BF-RMD-02`
+
+2026-08-24, `BF-RMD-02` thêm `share_plus` (kéo theo cả họ `url_launcher`), `pdf`
+và `qr_flutter`. Đây đúng là tình huống mục trên nói tới, nên đã build lại và
+kiểm APK:
+
+```
+uses-permission: name='com.giaothoatech.so_ghi_no.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Sổ Ghi Nợ'
+allowBackup=false · fullBackupContent=false
+```
+
+**Không** có `INTERNET`, cờ backup nguyên vẹn. Điều này quan trọng vì
+`share_plus` *nghe như* một thứ cần mạng: nó không cần — nó chỉ đưa một file cho
+app khác qua `Intent`, còn app kia mới là bên gửi đi.
+
+Làm lại đúng bước này ở **mọi** lần thêm dependency. Một package có thể tự thêm
+quyền và cờ vào manifest, và merge diễn ra lúc build, không lúc review diff.

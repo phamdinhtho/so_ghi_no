@@ -34,6 +34,8 @@
 /// so plainly rather than letting the user hunt.
 library;
 
+import '../utils/ascii_fold.dart';
+
 /// One bank in the catalogue.
 ///
 /// A plain class, not `@freezed`, and that is a considered exception to Rule 8
@@ -60,14 +62,28 @@ class Bank {
 
   /// Whether this bank matches a search box's [query].
   ///
-  /// Matches either name, case-insensitively, and also matches the BIN — someone
-  /// reading a BIN off another QR code should be able to paste it in.
+  /// Matches either name or the BIN, case-insensitively and **ignoring
+  /// diacritics on both sides**.
+  ///
+  /// That last part is not a nicety. The first version compared the raw strings,
+  /// so typing "Ngoai" — which is how most people search on a Vietnamese
+  /// keyboard — found nothing, because the catalogue spells it "Ngoại thương".
+  /// And the empty state then said "app chưa hỗ trợ ngân hàng này" about a bank
+  /// sitting in the list: a confidently worded empty state turns a matching bug
+  /// into a lie. The unit test missed it by searching with the diacritics
+  /// present; only typing on a real keyboard found it.
   bool matches(String query) {
     final needle = query.trim().toLowerCase();
     if (needle.isEmpty) return true;
-    return shortName.toLowerCase().contains(needle) ||
-        fullName.toLowerCase().contains(needle) ||
-        bin.contains(needle);
+
+    final folded = asciiFold(needle);
+    bool hit(String field) {
+      final lower = field.toLowerCase();
+      return lower.contains(needle) ||
+          (folded.isNotEmpty && asciiFold(lower).contains(folded));
+    }
+
+    return hit(shortName) || hit(fullName) || bin.contains(needle);
   }
 }
 

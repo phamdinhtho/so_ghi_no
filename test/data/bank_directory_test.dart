@@ -113,6 +113,36 @@ void main() {
       );
     });
 
+    test('matches a name typed WITHOUT diacritics', () {
+      // Found on an emulator, not here: typing "Ngoai" returned nothing and the
+      // empty state announced that the app does not support Vietcombank. The
+      // original test searched "Ngoại thương" with its dấu intact and passed,
+      // which is the whole problem — nobody searches that way.
+      expect(
+        searchBanks('Ngoai').map((bank) => bank.shortName),
+        contains('Vietcombank'),
+      );
+      expect(
+        searchBanks('ngoai thuong').map((bank) => bank.shortName),
+        contains('Vietcombank'),
+      );
+      expect(
+        searchBanks('Quan doi').map((bank) => bank.shortName),
+        contains('MB Bank'),
+      );
+      expect(
+        searchBanks('sai gon ha noi').map((bank) => bank.shortName),
+        contains('SHB'),
+      );
+    });
+
+    test('still matches when the diacritics ARE typed', () {
+      expect(
+        searchBanks('Quân đội').map((bank) => bank.shortName),
+        contains('MB Bank'),
+      );
+    });
+
     test('matches a pasted BIN', () {
       expect(searchBanks('970422').single.shortName, 'MB Bank');
     });
