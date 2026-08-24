@@ -89,7 +89,11 @@ class AppDatabase {
     ''');
   }
 
-  static Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+  static Future<void> _onUpgrade(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
     // v1 is the initial schema — nothing to migrate from yet. Every future
     // `_version` bump adds an `if (oldVersion < n)` block here.
   }

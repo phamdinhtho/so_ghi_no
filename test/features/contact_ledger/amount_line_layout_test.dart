@@ -127,7 +127,8 @@ void main() {
       expect(
         find.ancestor(of: find.text('Còn lại'), matching: find.byType(Row)),
         findsNothing,
-        reason: 'nhãn "Còn lại" lại nằm trong một Row — nó phải đứng riêng dòng',
+        reason:
+            'nhãn "Còn lại" lại nằm trong một Row — nó phải đứng riêng dòng',
       );
     });
 

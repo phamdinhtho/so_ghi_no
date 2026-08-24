@@ -103,7 +103,9 @@ void main() {
           overrides: [currencySymbolProvider.overrideWithValue(symbol)],
           child: MaterialApp(
             theme: AppTheme.light,
-            home: Scaffold(body: MoneyText(amount: amount, signed: signed)),
+            home: Scaffold(
+              body: MoneyText(amount: amount, signed: signed),
+            ),
           ),
         ),
       );

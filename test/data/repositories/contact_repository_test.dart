@@ -35,7 +35,10 @@ void main() {
 
   group('create / getAll', () {
     test('tạo đối tác chỉ với tên, các trường khác null', () async {
-      final created = await contacts.create(name: 'Nguyễn Văn A', colorIndex: 0);
+      final created = await contacts.create(
+        name: 'Nguyễn Văn A',
+        colorIndex: 0,
+      );
 
       expect(created.id, greaterThan(0));
       expect(created.phone, isNull);
@@ -57,10 +60,7 @@ void main() {
       await contacts.create(name: 'bình', colorIndex: 0);
       await contacts.create(name: 'An', colorIndex: 1);
 
-      expect(
-        (await contacts.getAll()).map((c) => c.name),
-        ['An', 'bình'],
-      );
+      expect((await contacts.getAll()).map((c) => c.name), ['An', 'bình']);
     });
 
     test('getById trả null khi không có', () async {
@@ -94,7 +94,11 @@ void main() {
         principal: 1000000,
         date: '2026-08-01',
       );
-      await payments.create(debtId: debt.id, amount: 300000, date: '2026-08-10');
+      await payments.create(
+        debtId: debt.id,
+        amount: 300000,
+        date: '2026-08-10',
+      );
 
       await contacts.delete(contact.id);
 
@@ -132,7 +136,11 @@ void main() {
         principal: 1000000,
         date: '2026-08-01',
       );
-      await payments.create(debtId: debt.id, amount: 100000, date: '2026-08-05');
+      await payments.create(
+        debtId: debt.id,
+        amount: 100000,
+        date: '2026-08-05',
+      );
 
       await debts.delete(debt.id);
 

@@ -8,6 +8,7 @@ import '../../core/widgets/debt_status_badge.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/date_format.dart';
 import '../payment_entry/payment_form_sheet.dart';
+import '../reminder/reminder_slip_screen.dart';
 import 'widgets/debt_amount_summary.dart';
 import 'widgets/payment_row.dart';
 
@@ -101,6 +102,31 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                 figures: view.figures,
                 contactName: view.contact.name,
               ),
+
+              // The way into `BF-RMD-02`, deliberately in the body rather than
+              // squeezed into the app bar beside "Ghi lần trả".
+              //
+              // Two reasons. It is a primary action on a debt someone still owes
+              // — arguably *the* action, since knowing you are owed money was
+              // never the hard part. And the last discoverability bug in this
+              // project came from tucking a feature into a place nothing pointed
+              // at (see `52af7ab`); a third item crowding an app bar is the same
+              // mistake with extra steps.
+              //
+              // `canRemind` decides visibility, so `BR-25` and `EC-02` are
+              // enforced by the button not existing: no reminder on a `borrow`
+              // debt (the user is not the payee), and none on a settled or
+              // overpaid one (there is nothing to ask for).
+              if (canRemind(debt, view.figures)) ...[
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton.tonalIcon(
+                  onPressed: () =>
+                      ReminderSlipScreen.open(context, widget.debtId),
+                  icon: const Icon(Icons.qr_code_2),
+                  label: const Text('Nhắc nợ — tạo phiếu có mã QR'),
+                ),
+              ],
+
               const SizedBox(height: AppSpacing.lg),
               Card(
                 child: Padding(

@@ -70,24 +70,25 @@ void main() {
       expect(find.byType(MoneyText), findsNothing);
     });
 
-    testWidgets('mọi khoản đã tất toán — khác hẳn sổ trống, có đường vào lịch sử', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        receivable: 0,
-        payable: 0,
-        overdueCount: 0,
-        debtCount: 3,
-      );
+    testWidgets(
+      'mọi khoản đã tất toán — khác hẳn sổ trống, có đường vào lịch sử',
+      (tester) async {
+        await pump(
+          tester,
+          receivable: 0,
+          payable: 0,
+          overdueCount: 0,
+          debtCount: 3,
+        );
 
-      expect(find.text('Mọi khoản nợ đã tất toán'), findsOneWidget);
-      expect(find.textContaining('3 khoản nợ đã tất toán'), findsOneWidget);
-      expect(find.text('Xem lịch sử sổ nợ'), findsOneWidget);
-      // Không được rơi vào câu chữ của sổ trống.
-      expect(find.text('Sổ của bạn đang trống'), findsNothing);
-      expect(find.byType(AppEmptyState), findsNothing);
-    });
+        expect(find.text('Mọi khoản nợ đã tất toán'), findsOneWidget);
+        expect(find.textContaining('3 khoản nợ đã tất toán'), findsOneWidget);
+        expect(find.text('Xem lịch sử sổ nợ'), findsOneWidget);
+        // Không được rơi vào câu chữ của sổ trống.
+        expect(find.text('Sổ của bạn đang trống'), findsNothing);
+        expect(find.byType(AppEmptyState), findsNothing);
+      },
+    );
 
     testWidgets('bù trừ vừa khít — nói rõ là bù trừ, không phải sạch nợ', (
       tester,

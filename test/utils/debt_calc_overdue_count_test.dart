@@ -26,8 +26,13 @@ void main() {
     createdAt: 0,
   );
 
-  Payment payment({int id = 1, int debtId = 1, required int amount}) =>
-      Payment(id: id, debtId: debtId, amount: amount, date: '2026-08-10', createdAt: 0);
+  Payment payment({int id = 1, int debtId = 1, required int amount}) => Payment(
+    id: id,
+    debtId: debtId,
+    amount: amount,
+    date: '2026-08-10',
+    createdAt: 0,
+  );
 
   test('sổ trống -> 0', () {
     expect(DebtCalc.overdueCount(const [], const [], today), 0);
@@ -82,7 +87,11 @@ void main() {
       debt(id: 1, dueDate: '2026-08-01'), // quá hạn, chưa trả
       debt(id: 2, dueDate: '2026-08-22'), // đến hạn hôm nay -> không
       debt(id: 3, dueDate: null), // không hạn -> không
-      debt(id: 4, dueDate: '2026-08-10', principal: 500000), // tất toán -> không
+      debt(
+        id: 4,
+        dueDate: '2026-08-10',
+        principal: 500000,
+      ), // tất toán -> không
       debt(
         id: 5,
         direction: DebtDirection.borrow,

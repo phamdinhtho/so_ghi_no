@@ -28,8 +28,13 @@ void main() {
     createdAt: 0,
   );
 
-  Payment payment({int id = 1, int debtId = 1, required int amount}) =>
-      Payment(id: id, debtId: debtId, amount: amount, date: '2026-08-10', createdAt: 0);
+  Payment payment({int id = 1, int debtId = 1, required int amount}) => Payment(
+    id: id,
+    debtId: debtId,
+    amount: amount,
+    date: '2026-08-10',
+    createdAt: 0,
+  );
 
   group('figures — tương đương với các hàm rời', () {
     /// Every interesting combination: unpaid / partial / exact / overpaid,
@@ -38,25 +43,36 @@ void main() {
       ('chưa trả, không hạn', debt(), const []),
       ('chưa trả, hạn hôm nay', debt(dueDate: '2026-08-22'), const []),
       ('chưa trả, hạn hôm qua', debt(dueDate: '2026-08-21'), const []),
-      ('trả một phần, hạn hôm qua', debt(dueDate: '2026-08-21'), [
-        payment(amount: 400000),
-      ]),
-      ('trả đúng bằng, hạn hôm qua', debt(dueDate: '2026-08-21'), [
-        payment(amount: 1000000),
-      ]),
-      ('TRẢ DƯ, hạn hôm qua', debt(dueDate: '2026-08-21'), [
-        payment(amount: 1200000),
-      ]),
-      ('nhiều lần trả nhỏ', debt(), [
-        for (var i = 0; i < 10; i++) payment(id: i, amount: 100000),
-      ]),
-      ('chiều borrow, trả một phần, quá hạn', debt(
-        direction: DebtDirection.borrow,
-        dueDate: '2026-07-01',
-      ), [payment(amount: 300000)]),
-      ('payment của khoản khác không tính', debt(), [
-        payment(id: 9, debtId: 99, amount: 5000000),
-      ]),
+      (
+        'trả một phần, hạn hôm qua',
+        debt(dueDate: '2026-08-21'),
+        [payment(amount: 400000)],
+      ),
+      (
+        'trả đúng bằng, hạn hôm qua',
+        debt(dueDate: '2026-08-21'),
+        [payment(amount: 1000000)],
+      ),
+      (
+        'TRẢ DƯ, hạn hôm qua',
+        debt(dueDate: '2026-08-21'),
+        [payment(amount: 1200000)],
+      ),
+      (
+        'nhiều lần trả nhỏ',
+        debt(),
+        [for (var i = 0; i < 10; i++) payment(id: i, amount: 100000)],
+      ),
+      (
+        'chiều borrow, trả một phần, quá hạn',
+        debt(direction: DebtDirection.borrow, dueDate: '2026-07-01'),
+        [payment(amount: 300000)],
+      ),
+      (
+        'payment của khoản khác không tính',
+        debt(),
+        [payment(id: 9, debtId: 99, amount: 5000000)],
+      ),
     ];
 
     for (final (label, d, payments) in scenarios) {
@@ -64,7 +80,11 @@ void main() {
         final f = DebtCalc.figures(d, payments, today);
 
         expect(f.paid, DebtCalc.paid(d, payments), reason: 'paid');
-        expect(f.remaining, DebtCalc.remaining(d, payments), reason: 'remaining');
+        expect(
+          f.remaining,
+          DebtCalc.remaining(d, payments),
+          reason: 'remaining',
+        );
         expect(f.status, DebtCalc.status(d, payments), reason: 'status');
         expect(
           f.isOverdue,
@@ -82,21 +102,17 @@ void main() {
 
   group('figures — các biên tiền', () {
     test('TRẢ DƯ: remaining ÂM, không kẹp về 0 (BR-15)', () {
-      final f = DebtCalc.figures(
-        debt(principal: 1000000),
-        [payment(amount: 1200000)],
-        today,
-      );
+      final f = DebtCalc.figures(debt(principal: 1000000), [
+        payment(amount: 1200000),
+      ], today);
       expect(f.remaining, -200000);
       expect(f.status, DebtStatus.settled);
     });
 
     test('trả ĐÚNG BẰNG: remaining đúng 0, settled', () {
-      final f = DebtCalc.figures(
-        debt(principal: 1000000),
-        [payment(amount: 1000000)],
-        today,
-      );
+      final f = DebtCalc.figures(debt(principal: 1000000), [
+        payment(amount: 1000000),
+      ], today);
       expect(f.remaining, 0);
       expect(f.status, DebtStatus.settled);
     });

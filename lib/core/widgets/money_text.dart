@@ -133,7 +133,9 @@ class MoneyText extends ConsumerWidget {
         amountText,
         Text(
           _isReceivable ? 'phải thu' : 'phải trả',
-          style: context.text.labelMedium?.copyWith(color: colors.onSurfaceMuted),
+          style: context.text.labelMedium?.copyWith(
+            color: colors.onSurfaceMuted,
+          ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

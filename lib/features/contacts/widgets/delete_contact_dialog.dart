@@ -63,7 +63,9 @@ class DeleteContactDialog extends StatelessWidget {
 
     return AlertDialog(
       title: Text(
-        debtCount == 0 ? 'Xoá $contactName?' : 'Xoá $contactName và $debtCount khoản nợ?',
+        debtCount == 0
+            ? 'Xoá $contactName?'
+            : 'Xoá $contactName và $debtCount khoản nợ?',
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,

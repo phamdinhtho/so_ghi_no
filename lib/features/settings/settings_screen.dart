@@ -6,6 +6,7 @@ import '../../core/theme/context_ext.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../providers/app_providers.dart';
 import 'widgets/currency_section.dart';
+import 'widgets/payee_account_section.dart';
 
 /// Cài đặt — theme, currency label, and the one thing users must understand
 /// before they trust this app with 200 debts: the data lives here and nowhere
@@ -59,6 +60,12 @@ class SettingsScreen extends ConsumerWidget {
             const Divider(),
             const _SectionHeader('Đơn vị tiền'),
             CurrencySection(settings: data),
+            const Divider(),
+            // `BF-SET-03`. Sits above "Dữ liệu" because it is the only setting
+            // that is the user's own information rather than a preference —
+            // losing it loses something, where losing a theme choice does not.
+            const _SectionHeader('Tài khoản nhận tiền'),
+            PayeeAccountSection(settings: data),
             const Divider(),
             const _SectionHeader('Dữ liệu'),
             const Padding(

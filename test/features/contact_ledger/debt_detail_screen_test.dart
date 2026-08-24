@@ -149,6 +149,17 @@ void main() {
       ],
     );
 
+    // Scrolls the list to the end first. `BF-RMD-02` added a "Nhắc nợ" button
+    // above this section, and a lazy `ListView` does not build rows that have
+    // never been on screen — without this the oldest payment is absent from the
+    // tree rather than absent from the app.
+    await tester.scrollUntilVisible(
+      find.text('Trả ngày 05/08/2026'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
     expect(find.text('Các lần trả · 3 lần'), findsOneWidget);
     expect(find.text('Trả ngày 15/08/2026'), findsOneWidget);
     expect(find.text('Trả ngày 10/08/2026'), findsOneWidget);

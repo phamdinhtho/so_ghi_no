@@ -59,7 +59,8 @@ void main() {
           colorIndex: any(named: 'colorIndex'),
         ),
       ).thenAnswer(
-        (_) async => const Contact(id: 2, name: 'B', colorIndex: 1, createdAt: 0),
+        (_) async =>
+            const Contact(id: 2, name: 'B', colorIndex: 1, createdAt: 0),
       );
 
       await pump(tester);
@@ -108,7 +109,8 @@ void main() {
           colorIndex: any(named: 'colorIndex'),
         ),
       ).thenAnswer(
-        (_) async => const Contact(id: 2, name: 'B', colorIndex: 1, createdAt: 0),
+        (_) async =>
+            const Contact(id: 2, name: 'B', colorIndex: 1, createdAt: 0),
       );
 
       await pump(tester);

@@ -37,7 +37,10 @@ class DebtStatusBadge extends StatelessWidget {
         colors.overdue,
       ),
       _ when status == DebtStatus.settled => ('đã tất toán', colors.settled),
-      _ when status == DebtStatus.partial => ('trả một phần', colors.receivable),
+      _ when status == DebtStatus.partial => (
+        'trả một phần',
+        colors.receivable,
+      ),
       _ => ('chưa trả', colors.onSurfaceMuted),
     };
 

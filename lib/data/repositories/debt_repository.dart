@@ -79,7 +79,12 @@ class DebtRepository {
 
   Future<void> update(Debt debt) async {
     final db = await _db.database;
-    await db.update('debts', debt.toMap(), where: 'id = ?', whereArgs: [debt.id]);
+    await db.update(
+      'debts',
+      debt.toMap(),
+      where: 'id = ?',
+      whereArgs: [debt.id],
+    );
   }
 
   /// Cascades to this debt's payments.

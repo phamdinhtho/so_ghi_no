@@ -46,7 +46,11 @@ abstract final class DebtCalc {
   }
 
   /// Days past the due date; 0 when not overdue.
-  static int daysOverdue(Debt debt, Iterable<Payment> payments, DateTime today) {
+  static int daysOverdue(
+    Debt debt,
+    Iterable<Payment> payments,
+    DateTime today,
+  ) {
     if (!isOverdue(debt, payments, today)) return 0;
     return dateOnly(today).difference(DateTime.parse(debt.dueDate!)).inDays;
   }
@@ -78,8 +82,10 @@ abstract final class DebtCalc {
   /// Settled debts contribute nothing, and an overpaid debt does not subtract
   /// from the total — its negative remaining is a fact about that one debt, not
   /// a reduction of what other people owe.
-  static int totalReceivable(Iterable<Debt> debts, Iterable<Payment> payments) =>
-      _sumRemaining(debts, payments, DebtDirection.lend);
+  static int totalReceivable(
+    Iterable<Debt> debts,
+    Iterable<Payment> payments,
+  ) => _sumRemaining(debts, payments, DebtDirection.lend);
 
   /// Sum of what the user still owes across [debts].
   static int totalPayable(Iterable<Debt> debts, Iterable<Payment> payments) =>
@@ -134,7 +140,11 @@ abstract final class DebtCalc {
     final theirs = debts.where((d) => d.contactId == contactId);
     final receivable = totalReceivable(theirs, payments);
     final payable = totalPayable(theirs, payments);
-    return (receivable: receivable, payable: payable, net: receivable - payable);
+    return (
+      receivable: receivable,
+      payable: payable,
+      net: receivable - payable,
+    );
   }
 
   /// Every derived value one debt row or detail header needs, in one pass.
@@ -189,11 +199,8 @@ abstract final class DebtCalc {
   /// Goes negative on overpayment, like [remaining], and is never clamped.
   /// Takes an `int` rather than a `Payment` so callers don't have to fabricate a
   /// fake row just to preview.
-  static int remainingAfter(
-    Debt debt,
-    Iterable<Payment> payments,
-    int extra,
-  ) => remaining(debt, payments) - extra;
+  static int remainingAfter(Debt debt, Iterable<Payment> payments, int extra) =>
+      remaining(debt, payments) - extra;
 
   /// How much a payment of [extra] đồng would overshoot by; 0 when it wouldn't.
   ///

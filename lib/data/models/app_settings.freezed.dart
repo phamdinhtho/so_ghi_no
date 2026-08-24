@@ -16,7 +16,11 @@ mixin _$AppSettings {
 
  ThemeMode get themeMode;/// Display label only. Every amount in the DB is in one unit — mixing
 /// currencies in one book is out of scope, see `docs/domain_model.md`.
- String get currencyCode;
+ String get currencyCode;/// The user's own bank account, for the QR on a reminder slip
+/// (`BF-SET-03`). `null` means never configured or since cleared — and
+/// `BF-RMD-02` `AF-02` branches on exactly that, still producing a slip,
+/// just without a code.
+ PayeeAccount? get payee;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +31,16 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,currencyCode);
+int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee);
 
 @override
 String toString() {
-  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode)';
+  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee)';
 }
 
 
@@ -47,11 +51,11 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- ThemeMode themeMode, String currencyCode
+ ThemeMode themeMode, String currencyCode, PayeeAccount? payee
 });
 
 
-
+$PayeeAccountCopyWith<$Res>? get payee;
 
 }
 /// @nodoc
@@ -64,14 +68,27 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? currencyCode = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,}) {
   return _then(_self.copyWith(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
-as String,
+as String,payee: freezed == payee ? _self.payee : payee // ignore: cast_nullable_to_non_nullable
+as PayeeAccount?,
   ));
 }
+/// Create a copy of AppSettings
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PayeeAccountCopyWith<$Res>? get payee {
+    if (_self.payee == null) {
+    return null;
+  }
 
+  return $PayeeAccountCopyWith<$Res>(_self.payee!, (value) {
+    return _then(_self.copyWith(payee: value));
+  });
+}
 }
 
 
@@ -153,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.themeMode,_that.currencyCode);case _:
+return $default(_that.themeMode,_that.currencyCode,_that.payee);case _:
   return orElse();
 
 }
@@ -174,10 +191,10 @@ return $default(_that.themeMode,_that.currencyCode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.themeMode,_that.currencyCode);case _:
+return $default(_that.themeMode,_that.currencyCode,_that.payee);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +211,10 @@ return $default(_that.themeMode,_that.currencyCode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  String currencyCode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.themeMode,_that.currencyCode);case _:
+return $default(_that.themeMode,_that.currencyCode,_that.payee);case _:
   return null;
 
 }
@@ -209,13 +226,18 @@ return $default(_that.themeMode,_that.currencyCode);case _:
 
 
 class _AppSettings extends AppSettings {
-  const _AppSettings({this.themeMode = ThemeMode.system, this.currencyCode = 'VND'}): super._();
+  const _AppSettings({this.themeMode = ThemeMode.system, this.currencyCode = 'VND', this.payee}): super._();
   
 
 @override@JsonKey() final  ThemeMode themeMode;
 /// Display label only. Every amount in the DB is in one unit — mixing
 /// currencies in one book is out of scope, see `docs/domain_model.md`.
 @override@JsonKey() final  String currencyCode;
+/// The user's own bank account, for the QR on a reminder slip
+/// (`BF-SET-03`). `null` means never configured or since cleared — and
+/// `BF-RMD-02` `AF-02` branches on exactly that, still producing a slip,
+/// just without a code.
+@override final  PayeeAccount? payee;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -227,16 +249,16 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,currencyCode);
+int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee);
 
 @override
 String toString() {
-  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode)';
+  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee)';
 }
 
 
@@ -247,11 +269,11 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- ThemeMode themeMode, String currencyCode
+ ThemeMode themeMode, String currencyCode, PayeeAccount? payee
 });
 
 
-
+@override $PayeeAccountCopyWith<$Res>? get payee;
 
 }
 /// @nodoc
@@ -264,15 +286,28 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? currencyCode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,}) {
   return _then(_AppSettings(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
-as String,
+as String,payee: freezed == payee ? _self.payee : payee // ignore: cast_nullable_to_non_nullable
+as PayeeAccount?,
   ));
 }
 
+/// Create a copy of AppSettings
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PayeeAccountCopyWith<$Res>? get payee {
+    if (_self.payee == null) {
+    return null;
+  }
 
+  return $PayeeAccountCopyWith<$Res>(_self.payee!, (value) {
+    return _then(_self.copyWith(payee: value));
+  });
+}
 }
 
 // dart format on

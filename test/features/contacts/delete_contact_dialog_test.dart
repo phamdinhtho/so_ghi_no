@@ -50,10 +50,7 @@ void main() {
       await pump(tester, debtCount: 3, receivable: 1000000, payable: 0);
 
       expect(find.text('Xoá Nguyễn Văn A và 3 khoản nợ?'), findsOneWidget);
-      expect(
-        find.textContaining('Nguyễn Văn A đang nợ bạn'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Nguyễn Văn A đang nợ bạn'), findsOneWidget);
       expect(
         find.textContaining(money('1.000.000'), findRichText: true),
         findsOneWidget,
@@ -97,7 +94,9 @@ void main() {
       },
     );
 
-    testWidgets('hai chiều lệch nhau — nêu đúng hai số khác nhau', (tester) async {
+    testWidgets('hai chiều lệch nhau — nêu đúng hai số khác nhau', (
+      tester,
+    ) async {
       await pump(tester, debtCount: 4, receivable: 1000000, payable: 400000);
 
       expect(
@@ -170,7 +169,9 @@ void main() {
       expect(results, [false, true]);
     });
 
-    testWidgets('bỏ qua dialog (barrier) coi như huỷ, không xoá', (tester) async {
+    testWidgets('bỏ qua dialog (barrier) coi như huỷ, không xoá', (
+      tester,
+    ) async {
       // `show` trả `false` khi dialog bị đóng mà không chọn gì — mặc định phải
       // là "không xoá", không bao giờ là null lọt xuống thành xoá.
       final results = <bool?>[];

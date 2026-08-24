@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'payee_account.dart';
+
 part 'app_settings.freezed.dart';
 
 /// Everything in the `settings` key/value table, loaded as one object.
@@ -17,6 +19,12 @@ abstract class AppSettings with _$AppSettings {
     /// Display label only. Every amount in the DB is in one unit — mixing
     /// currencies in one book is out of scope, see `docs/domain_model.md`.
     @Default('VND') String currencyCode,
+
+    /// The user's own bank account, for the QR on a reminder slip
+    /// (`BF-SET-03`). `null` means never configured or since cleared — and
+    /// `BF-RMD-02` `AF-02` branches on exactly that, still producing a slip,
+    /// just without a code.
+    PayeeAccount? payee,
   }) = _AppSettings;
 
   static const keyThemeMode = 'theme_mode';
@@ -32,10 +40,15 @@ abstract class AppSettings with _$AppSettings {
       _ => ThemeMode.system,
     },
     currencyCode: rows[keyCurrencyCode] ?? 'VND',
+    payee: PayeeAccount.fromRows(rows),
   );
 
   Map<String, String> toRows() => {
     keyThemeMode: themeMode.name,
     keyCurrencyCode: currencyCode,
+    // Spread rather than three lines here, so that clearing the account stays
+    // one decision in one place — see `PayeeAccount.toRows` for why the empty
+    // rows have to be written instead of omitted.
+    ...PayeeAccount.toRows(payee),
   };
 }

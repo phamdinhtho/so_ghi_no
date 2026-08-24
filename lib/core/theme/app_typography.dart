@@ -12,11 +12,23 @@ abstract final class AppTypography {
   static const _tabular = <FontFeature>[FontFeature.tabularFigures()];
 
   static const textTheme = TextTheme(
-    titleLarge: TextStyle(fontSize: 22, height: 28 / 22, fontWeight: FontWeight.w600),
-    titleMedium: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w600),
+    titleLarge: TextStyle(
+      fontSize: 22,
+      height: 28 / 22,
+      fontWeight: FontWeight.w600,
+    ),
+    titleMedium: TextStyle(
+      fontSize: 17,
+      height: 24 / 17,
+      fontWeight: FontWeight.w600,
+    ),
     bodyLarge: TextStyle(fontSize: 16, height: 24 / 16),
     bodyMedium: TextStyle(fontSize: 14, height: 20 / 14),
-    labelMedium: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500),
+    labelMedium: TextStyle(
+      fontSize: 12,
+      height: 16 / 12,
+      fontWeight: FontWeight.w500,
+    ),
   );
 
   /// The single headline balance on Tổng quan. One per screen, maximum.

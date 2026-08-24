@@ -14,7 +14,10 @@ class PaymentRepository {
   /// balance from one snapshot instead of firing an N+1 query per list row.
   Future<List<Payment>> getAll() async {
     final db = await _db.database;
-    final rows = await db.query('payments', orderBy: 'date DESC, created_at DESC');
+    final rows = await db.query(
+      'payments',
+      orderBy: 'date DESC, created_at DESC',
+    );
     return rows.map(Payment.fromMap).toList();
   }
 

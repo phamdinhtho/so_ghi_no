@@ -44,8 +44,13 @@ void main() {
     createdAt: 0,
   );
 
-  Payment payment({int id = 1, int debtId = 1, required int amount}) =>
-      Payment(id: id, debtId: debtId, amount: amount, date: '2026-08-10', createdAt: 0);
+  Payment payment({int id = 1, int debtId = 1, required int amount}) => Payment(
+    id: id,
+    debtId: debtId,
+    amount: amount,
+    date: '2026-08-10',
+    createdAt: 0,
+  );
 
   ProviderContainer containerWith({
     required List<Debt> debts,
@@ -128,10 +133,9 @@ void main() {
     expect(c.read(ledgerSummaryProvider).requireValue.receivable, 1000000);
 
     final added = debt(id: 2, principal: 500000);
-    when(() => debtRepo.getAll()).thenAnswer((_) async => [
-      debt(id: 1, principal: 1000000),
-      added,
-    ]);
+    when(
+      () => debtRepo.getAll(),
+    ).thenAnswer((_) async => [debt(id: 1, principal: 1000000), added]);
     when(
       () => debtRepo.create(
         contactId: any(named: 'contactId'),
@@ -143,12 +147,14 @@ void main() {
       ),
     ).thenAnswer((_) async => added);
 
-    await c.read(debtsProvider.notifier).add(
-      contactId: 1,
-      direction: DebtDirection.lend,
-      principal: 500000,
-      date: '2026-08-20',
-    );
+    await c
+        .read(debtsProvider.notifier)
+        .add(
+          contactId: 1,
+          direction: DebtDirection.lend,
+          principal: 500000,
+          date: '2026-08-20',
+        );
 
     expect(c.read(ledgerSummaryProvider).requireValue.receivable, 1500000);
   });

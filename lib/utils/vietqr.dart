@@ -148,7 +148,9 @@ String purposeFor(String? description) {
   // shortened phrase instead of a word sliced mid-syllable.
   final hard = folded.substring(0, purposeMaxLength);
   final lastSpace = hard.lastIndexOf(' ');
-  return (lastSpace >= purposeMaxLength - 8 ? hard.substring(0, lastSpace) : hard)
+  return (lastSpace >= purposeMaxLength - 8
+          ? hard.substring(0, lastSpace)
+          : hard)
       .trimRight();
 }
 
@@ -206,8 +208,10 @@ Map<String, String> parseTlv(String payload) {
     final start = index + 4;
     final end = start + length;
     if (end > payload.length) {
-      throw VietQrError('field $id claims $length chars but only '
-          '${payload.length - start} remain');
+      throw VietQrError(
+        'field $id claims $length chars but only '
+        '${payload.length - start} remain',
+      );
     }
     fields[id] = payload.substring(start, end);
     index = end;

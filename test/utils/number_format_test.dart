@@ -19,12 +19,15 @@ void main() {
       expect(formatMoney(-200000), isNot(contains('-')));
     });
 
-    test('dùng non-breaking space trước ký hiệu tiền, không phải space thường', () {
-      // Để "đ" không bao giờ bị đẩy xuống dòng riêng. Escape tường minh vì hai
-      // ký tự này trông y hệt nhau trong editor.
-      expect(formatMoney(1000), contains(nbsp));
-      expect(formatMoney(1000), isNot(contains(' ')));
-    });
+    test(
+      'dùng non-breaking space trước ký hiệu tiền, không phải space thường',
+      () {
+        // Để "đ" không bao giờ bị đẩy xuống dòng riêng. Escape tường minh vì hai
+        // ký tự này trông y hệt nhau trong editor.
+        expect(formatMoney(1000), contains(nbsp));
+        expect(formatMoney(1000), isNot(contains(' ')));
+      },
+    );
 
     test('số rất lớn vẫn đúng', () {
       expect(formatMoney(123456789012), money('123.456.789.012'));

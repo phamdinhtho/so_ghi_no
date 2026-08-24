@@ -136,10 +136,14 @@ void main() {
       expect(find.text('sạch nợ'), findsNothing);
     });
 
-    testWidgets('chỉ phải trả thì hiện dấu trừ và nhãn phải trả', (tester) async {
+    testWidgets('chỉ phải trả thì hiện dấu trừ và nhãn phải trả', (
+      tester,
+    ) async {
       await pump(
         tester,
-        debts: [debt(id: 1, direction: DebtDirection.borrow, principal: 400000)],
+        debts: [
+          debt(id: 1, direction: DebtDirection.borrow, principal: 400000),
+        ],
       );
 
       expect(find.text(minusMoney('400.000')), findsOneWidget);

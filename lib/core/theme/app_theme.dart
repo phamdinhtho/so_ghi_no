@@ -99,7 +99,11 @@ abstract final class AppTheme {
           side: BorderSide(color: semantic.outline),
         ),
       ),
-      dividerTheme: DividerThemeData(color: semantic.outline, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(
+        color: semantic.outline,
+        thickness: 1,
+        space: 1,
+      ),
     );
   }
 }

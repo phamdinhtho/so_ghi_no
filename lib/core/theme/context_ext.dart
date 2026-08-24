@@ -11,7 +11,8 @@ extension AppThemeContext on BuildContext {
   TextTheme get text => Theme.of(this).textTheme;
 
   /// The debt-direction / status colours. See [AppSemanticColors].
-  AppSemanticColors get colors => Theme.of(this).extension<AppSemanticColors>()!;
+  AppSemanticColors get colors =>
+      Theme.of(this).extension<AppSemanticColors>()!;
 
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
 }

@@ -114,10 +114,7 @@ void main() {
     });
 
     test('matches a pasted BIN', () {
-      expect(
-        searchBanks('970422').single.shortName,
-        'MB Bank',
-      );
+      expect(searchBanks('970422').single.shortName, 'MB Bank');
     });
 
     test('returns empty for a bank that is not in the subset', () {

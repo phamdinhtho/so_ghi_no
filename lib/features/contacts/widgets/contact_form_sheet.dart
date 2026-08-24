@@ -145,7 +145,8 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
   Widget build(BuildContext context) {
     // ref.watch, not ref.read: this subscribes the widget so the list actually
     // arrives (and the notice appears) once sqflite has answered.
-    final existing = ref.watch(contactsProvider).valueOrNull ?? const <Contact>[];
+    final existing =
+        ref.watch(contactsProvider).valueOrNull ?? const <Contact>[];
 
     return Padding(
       // Lifts the sheet above the keyboard so the note field stays reachable.
@@ -174,7 +175,9 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
               errorText: _nameError,
               // helperText, not errorText: it's information, and it must not
               // read as something blocking the save.
-              helperText: _nameError == null ? _duplicateNotice(existing) : null,
+              helperText: _nameError == null
+                  ? _duplicateNotice(existing)
+                  : null,
               border: const OutlineInputBorder(),
             ),
           ),

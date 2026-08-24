@@ -48,11 +48,14 @@ void main() {
         }
       });
 
-      test('pill của NavigationBar dùng màu trong palette, không phải teal', () {
-        // This is the exact role NavigationBar paints its selected indicator
-        // with. Pinned by name so the connection is not lost.
-        expect(scheme.secondaryContainer, scheme.primaryContainer);
-      });
+      test(
+        'pill của NavigationBar dùng màu trong palette, không phải teal',
+        () {
+          // This is the exact role NavigationBar paints its selected indicator
+          // with. Pinned by name so the connection is not lost.
+          expect(scheme.secondaryContainer, scheme.primaryContainer);
+        },
+      );
 
       test('brand primary KHÔNG phải xanh hay đỏ', () {
         // Green and red are data in this app (phải thu / phải trả). A green

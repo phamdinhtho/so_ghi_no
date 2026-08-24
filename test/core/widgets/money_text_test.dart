@@ -42,7 +42,9 @@ void main() {
       expect(find.text(plusMoney('1.250.000')), findsOneWidget);
     });
 
-    testWidgets('borrow hiện dấu trừ dù số tiền lưu là số dương', (tester) async {
+    testWidgets('borrow hiện dấu trừ dù số tiền lưu là số dương', (
+      tester,
+    ) async {
       // Chiều nằm ở `direction`, không ở dấu của số tiền (BR-03) — widget phải
       // tự suy ra dấu hiển thị từ chiều.
       await pump(
@@ -171,11 +173,8 @@ void main() {
     // Hai cách mã hoá chiều cùng lúc sẽ mâu thuẫn khi số dư âm, nên assert chặn
     // ngay ở constructor thay vì để nó hiển thị sai.
     expect(
-      () => MoneyText(
-        amount: 1000,
-        direction: DebtDirection.lend,
-        signed: true,
-      ),
+      () =>
+          MoneyText(amount: 1000, direction: DebtDirection.lend, signed: true),
       throwsAssertionError,
     );
   });

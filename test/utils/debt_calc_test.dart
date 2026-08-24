@@ -24,8 +24,13 @@ void main() {
     createdAt: 0,
   );
 
-  Payment payment({int id = 1, int debtId = 1, int amount = 0}) =>
-      Payment(id: id, debtId: debtId, amount: amount, date: '2026-08-10', createdAt: 0);
+  Payment payment({int id = 1, int debtId = 1, int amount = 0}) => Payment(
+    id: id,
+    debtId: debtId,
+    amount: amount,
+    date: '2026-08-10',
+    createdAt: 0,
+  );
 
   group('paid — chỉ cộng payment của đúng khoản nợ đó', () {
     test('bỏ qua payment của khoản nợ khác', () {
@@ -60,7 +65,10 @@ void main() {
       // Ranh giới hay sai nhất: điều kiện phải là "đã trả >= gốc", không phải
       // "> gốc". Sai một dấu ở đây thì khoản đã trả xong vẫn hiện là còn nợ.
       final d = debt(principal: 1000000);
-      final payments = [payment(id: 1, amount: 700000), payment(id: 2, amount: 300000)];
+      final payments = [
+        payment(id: 1, amount: 700000),
+        payment(id: 2, amount: 300000),
+      ];
       expect(DebtCalc.remaining(d, payments), 0);
       expect(DebtCalc.status(d, payments), DebtStatus.settled);
     });
@@ -88,7 +96,11 @@ void main() {
       for (final direction in DebtDirection.values) {
         final d = debt(direction: direction, principal: 1000000);
         expect(DebtCalc.remaining(d, payments), 700000, reason: '$direction');
-        expect(DebtCalc.status(d, payments), DebtStatus.partial, reason: '$direction');
+        expect(
+          DebtCalc.status(d, payments),
+          DebtStatus.partial,
+          reason: '$direction',
+        );
       }
     });
   });
@@ -116,8 +128,14 @@ void main() {
       // So sánh phải theo NGÀY. Nếu dùng DateTime.now() nguyên vẹn, cùng một
       // khoản nợ sẽ cho hai kết quả khác nhau tuỳ người dùng mở app lúc mấy giờ.
       final d = debt(dueDate: '2026-08-22');
-      expect(DebtCalc.isOverdue(d, const [], DateTime(2026, 8, 22, 0, 1)), isFalse);
-      expect(DebtCalc.isOverdue(d, const [], DateTime(2026, 8, 22, 23, 59)), isFalse);
+      expect(
+        DebtCalc.isOverdue(d, const [], DateTime(2026, 8, 22, 0, 1)),
+        isFalse,
+      );
+      expect(
+        DebtCalc.isOverdue(d, const [], DateTime(2026, 8, 22, 23, 59)),
+        isFalse,
+      );
     });
 
     test('đã tất toán thì thoát cảnh báo hạn, kể cả khi trả muộn (BR-16)', () {

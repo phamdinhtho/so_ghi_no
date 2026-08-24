@@ -139,9 +139,7 @@ class _NetBalanceCard extends StatelessWidget {
       OverviewState.allSettled => 'Mọi khoản nợ đã tất toán',
       OverviewState.nettedToZero => 'Hai chiều đang bù trừ vừa khít',
       OverviewState.emptyBook => '',
-      OverviewState.outstanding => net > 0
-          ? 'Bạn đang được nợ'
-          : 'Bạn đang nợ',
+      OverviewState.outstanding => net > 0 ? 'Bạn đang được nợ' : 'Bạn đang nợ',
     };
 
     return Card(

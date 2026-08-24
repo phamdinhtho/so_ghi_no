@@ -2,18 +2,21 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/bank_directory.dart';
 import '../data/db/app_database.dart';
 import '../data/models/app_settings.dart';
 import '../data/models/contact.dart';
 import '../data/models/currency.dart';
 import '../data/models/debt.dart';
 import '../data/models/debt_direction.dart';
+import '../data/models/payee_account.dart';
 import '../data/models/payment.dart';
 import '../data/repositories/contact_repository.dart';
 import '../data/repositories/debt_repository.dart';
 import '../data/repositories/payment_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../utils/debt_calc.dart';
+import '../utils/vietqr.dart';
 
 /// Every provider in the app lives in this one file.
 ///
@@ -307,7 +310,9 @@ final ledgerSummaryProvider = Provider<AsyncValue<LedgerSummary>>((ref) {
   // fully unpaid.
   if (debts.isLoading || payments.isLoading) return const AsyncLoading();
   if (debts.hasError) return AsyncError(debts.error!, debts.stackTrace!);
-  if (payments.hasError) return AsyncError(payments.error!, payments.stackTrace!);
+  if (payments.hasError) {
+    return AsyncError(payments.error!, payments.stackTrace!);
+  }
 
   final debtList = debts.requireValue;
   final paymentList = payments.requireValue;
@@ -464,3 +469,117 @@ enum LedgerFilter { all, receivable, payable, overdue }
 final ledgerFilterProvider = StateProvider<LedgerFilter>(
   (ref) => LedgerFilter.all,
 );
+
+// ---------------------------------------------------------------------------
+// Reminder slip — BF-RMD-02
+// ---------------------------------------------------------------------------
+
+/// Everything one reminder slip needs, assembled once.
+///
+/// [qrPayload] is `null` when no payee account is configured. That single
+/// nullable field is `AF-02`: the slip still exists, with every figure on it,
+/// and only the code is missing. Encoding that as "no slip at all" would send
+/// the user off to settings in the middle of wanting to nudge someone.
+typedef ReminderSlip = ({
+  Debt debt,
+  Contact contact,
+  DebtFigures figures,
+  PayeeAccount? payee,
+  Bank? bank,
+  String? qrPayload,
+
+  /// The ASCII transfer description exactly as the payer's bank will show it.
+  /// Shown on the slip rather than the accented original — `BR-26` means the
+  /// user sees what the machine sees, not a prettier version of it.
+  String purpose,
+
+  /// What the user owes *this* contact, across every `borrow` debt with them.
+  /// Greater than zero triggers the `AF-04` heads-up. The slip itself never
+  /// nets the two (`BR-21`).
+  int alsoOwedToContact,
+});
+
+/// Whether a debt can be reminded at all.
+///
+/// Two conditions, and both are `BR-25`/`BR-15` rather than UI preference:
+/// the user must be the payee (so, a `lend` debt), and there must be something
+/// left to ask for. An overpaid debt has a negative remaining, which is not
+/// "nothing to remind" — it is the user owing money back (`EC-02`).
+bool canRemind(Debt debt, DebtFigures figures) =>
+    debt.direction == DebtDirection.lend && figures.remaining > 0;
+
+/// The slip for one debt, or `AsyncData(null)` when the debt is gone.
+///
+/// Derived, never stored: a slip is a view of the debt at this moment, and
+/// `EC-09` requires it to change under the user if the debt does — a slip built
+/// once and held would keep offering a figure that is no longer true.
+final reminderSlipProvider = Provider.autoDispose
+    .family<AsyncValue<ReminderSlip?>, int>((ref, debtId) {
+      final detail = ref.watch(debtDetailProvider(debtId));
+      final settings = ref.watch(settingsProvider);
+      final debts = ref.watch(debtsProvider);
+      final payments = ref.watch(paymentsProvider);
+
+      if (detail.isLoading || settings.isLoading) return const AsyncLoading();
+      if (detail.hasError) {
+        return AsyncError(detail.error!, detail.stackTrace!);
+      }
+      if (settings.hasError) {
+        return AsyncError(settings.error!, settings.stackTrace!);
+      }
+
+      final view = detail.valueOrNull;
+      if (view == null) return const AsyncData(null);
+
+      // `EC-09` — the debt was settled or overpaid while this was open. Refusing
+      // here is what stops a stale slip being shared: the screen watching this
+      // provider sees the slip disappear rather than keeping a figure that has
+      // since been paid.
+      if (!canRemind(view.debt, view.figures)) return const AsyncData(null);
+
+      final payee = settings.requireValue.payee;
+
+      // Leads with the name so that truncation at the 25-character limit keeps
+      // the part that identifies who paid (`EC-07`).
+      final purpose = purposeFor('${view.contact.name} tra no');
+
+      String? payload;
+      if (payee != null && payee.isUsable) {
+        try {
+          payload = buildVietQrPayload(
+            bankBin: payee.bankBin,
+            accountNumber: payee.accountNumber,
+            // `BR-14` / `EC-01` — the remaining balance, never the principal.
+            // The figure comes from `DebtCalc`; nothing is recomputed here
+            // (Rule 2).
+            amount: view.figures.remaining,
+            description: purpose,
+          );
+        } on VietQrError {
+          // A saved account the builder rejects — a BIN whose bank left the
+          // catalogue, say. Falling back to `AF-02` shows a slip with no code,
+          // which is recoverable; throwing here would take the whole screen
+          // down over a settings value.
+          payload = null;
+        }
+      }
+
+      // `AF-04`. Reuses the same helper the ledger header uses, so the figure
+      // the warning quotes and the figure that screen shows cannot drift.
+      final totals = DebtCalc.contactTotals(
+        view.contact.id,
+        debts.valueOrNull ?? const [],
+        payments.valueOrNull ?? const [],
+      );
+
+      return AsyncData((
+        debt: view.debt,
+        contact: view.contact,
+        figures: view.figures,
+        payee: payee,
+        bank: bankForBin(payee?.bankBin),
+        qrPayload: payload,
+        purpose: purpose,
+        alsoOwedToContact: totals.payable,
+      ));
+    });
