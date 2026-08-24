@@ -5,6 +5,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_ext.dart';
 import '../../core/widgets/app_empty_state.dart';
 import '../../providers/app_providers.dart';
+import '../contacts/widgets/contact_form_sheet.dart';
 import 'debt_detail_screen.dart';
 import 'widgets/contact_balance_header.dart';
 import 'widgets/debt_line_row.dart';
@@ -86,17 +87,31 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
       (previous, next) => _leaveIfGone(next),
     );
 
-    final name = ledger.valueOrNull?.contact.name;
+    final contact = ledger.valueOrNull?.contact;
 
     return Scaffold(
       appBar: AppBar(
         // Ellipsis set explicitly rather than trusting the AppBar's default: a
         // long name must be cut, not allowed to shove anything else around.
         title: Text(
-          name ?? 'Sổ của đối tác',
+          contact?.name ?? 'Sổ của đối tác',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        // Editing the contact was reachable only by long-pressing their row on
+        // Sổ nợ — a gesture nothing hints at. When `BF-CT-01` shipped, `onTap`
+        // was still free and deliberately reserved for this screen; once this
+        // screen landed and took `onTap`, renaming someone became invisible.
+        // Tapping a person is the natural gesture, so the action belongs here,
+        // where you already are when looking at them.
+        actions: [
+          if (contact != null)
+            IconButton(
+              onPressed: () => ContactFormSheet.show(context, initial: contact),
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Sửa đối tác',
+            ),
+        ],
       ),
       body: ledger.when(
         // Loading is its own state. A spinner and "nothing here" are two
