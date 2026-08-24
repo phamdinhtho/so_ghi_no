@@ -93,6 +93,8 @@ class OverviewScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _SubtotalCard(
+                      onTap: () =>
+                          openLedgerFiltered(ref, LedgerFilter.receivable),
                       label: 'Phải thu',
                       amount: data.receivable,
                       direction: DebtDirection.lend,
@@ -101,6 +103,8 @@ class OverviewScreen extends ConsumerWidget {
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: _SubtotalCard(
+                      onTap: () =>
+                          openLedgerFiltered(ref, LedgerFilter.payable),
                       label: 'Phải trả',
                       amount: data.payable,
                       direction: DebtDirection.borrow,
@@ -115,7 +119,10 @@ class OverviewScreen extends ConsumerWidget {
                   onViewHistory: () => _goToLedger(ref),
                 )
               else
-                _OverdueCard(count: data.overdueCount),
+                _OverdueCard(
+                  count: data.overdueCount,
+                  onTap: () => openLedgerFiltered(ref, LedgerFilter.overdue),
+                ),
             ],
           );
         },
@@ -173,41 +180,51 @@ class _SubtotalCard extends StatelessWidget {
     required this.label,
     required this.amount,
     required this.direction,
+    required this.onTap,
   });
 
   final String label;
   final int amount;
   final DebtDirection direction;
 
+  /// Opens Sổ nợ filtered to this slice — `BF-OVW-01` step 5.
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: context.text.labelMedium?.copyWith(
-                color: context.colors.onSurfaceMuted,
+      // `InkWell` inside the Card rather than `Card.onTap`, so the ripple is
+      // clipped to the card's own rounded shape.
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: context.text.labelMedium?.copyWith(
+                  color: context.colors.onSurfaceMuted,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            // Passing the direction, not null. An earlier version passed null,
-            // so the colour was derived from the sign of an always-positive
-            // total and the "Phải trả" card rendered in receivable green —
-            // the colour contradicting the label right above it.
-            Align(
-              alignment: Alignment.centerLeft,
-              child: MoneyText(
-                amount: amount,
-                direction: direction,
-                muted: amount == 0,
-                size: MoneySize.large,
+              const SizedBox(height: AppSpacing.xs),
+              // Passing the direction, not null. An earlier version passed null,
+              // so the colour was derived from the sign of an always-positive
+              // total and the "Phải trả" card rendered in receivable green —
+              // the colour contradicting the label right above it.
+              Align(
+                alignment: Alignment.centerLeft,
+                child: MoneyText(
+                  amount: amount,
+                  direction: direction,
+                  muted: amount == 0,
+                  size: MoneySize.large,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -265,9 +282,12 @@ class _SettledCard extends StatelessWidget {
 }
 
 class _OverdueCard extends StatelessWidget {
-  const _OverdueCard({required this.count});
+  const _OverdueCard({required this.count, required this.onTap});
 
   final int count;
+
+  /// Opens Sổ nợ filtered to `quá hạn`.
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -276,25 +296,36 @@ class _OverdueCard extends StatelessWidget {
     final isClear = count == 0;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(
-              isClear ? Icons.check_circle_outline : Icons.schedule,
-              color: isClear ? context.colors.settled : context.colors.overdue,
-              semanticLabel: isClear ? null : 'Cảnh báo quá hạn',
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                isClear
-                    ? 'Không có khoản nào quá hạn'
-                    : '$count khoản đã quá hạn',
-                style: context.text.bodyLarge,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        // No tap when there is nothing overdue: the filtered list would be
+        // empty, and an empty list is a worse answer than the good news already
+        // on the card.
+        onTap: isClear ? null : onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            children: [
+              Icon(
+                isClear ? Icons.check_circle_outline : Icons.schedule,
+                color: isClear
+                    ? context.colors.settled
+                    : context.colors.overdue,
+                semanticLabel: isClear ? null : 'Cảnh báo quá hạn',
               ),
-            ),
-          ],
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  isClear
+                      ? 'Không có khoản nào quá hạn'
+                      : '$count khoản đã quá hạn',
+                  style: context.text.bodyLarge,
+                ),
+              ),
+              if (!isClear)
+                Icon(Icons.chevron_right, color: context.colors.onSurfaceMuted),
+            ],
+          ),
         ),
       ),
     );

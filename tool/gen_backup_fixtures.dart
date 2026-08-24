@@ -77,8 +77,8 @@ void main() {
     File('decimal.json').writeAsStringSync(jsonEncode(decimal));
 
     // `EC-01` — another app's JSON.
-    File('foreign.json').writeAsStringSync(
-      jsonEncode({'app': 'other_notes_app', 'format': 1}),
-    );
+    File(
+      'foreign.json',
+    ).writeAsStringSync(jsonEncode({'app': 'other_notes_app', 'format': 1}));
   });
 }

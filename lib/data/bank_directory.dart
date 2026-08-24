@@ -34,7 +34,7 @@
 /// so plainly rather than letting the user hunt.
 library;
 
-import '../utils/ascii_fold.dart';
+import '../utils/text_search.dart';
 
 /// One bank in the catalogue.
 ///
@@ -72,19 +72,9 @@ class Bank {
   /// sitting in the list: a confidently worded empty state turns a matching bug
   /// into a lie. The unit test missed it by searching with the diacritics
   /// present; only typing on a real keyboard found it.
-  bool matches(String query) {
-    final needle = query.trim().toLowerCase();
-    if (needle.isEmpty) return true;
-
-    final folded = asciiFold(needle);
-    bool hit(String field) {
-      final lower = field.toLowerCase();
-      return lower.contains(needle) ||
-          (folded.isNotEmpty && asciiFold(lower).contains(folded));
-    }
-
-    return hit(shortName) || hit(fullName) || bin.contains(needle);
-  }
+  bool matches(String query) =>
+      matchesAnySearch([shortName, fullName], query) ||
+      bin.contains(query.trim());
 }
 
 /// Banks in rough order of how many people hold an account, so the common case

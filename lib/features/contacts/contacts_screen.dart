@@ -14,6 +14,7 @@ import '../contact_ledger/contact_ledger_screen.dart';
 import '../overview/overview_state.dart';
 import 'widgets/contact_form_sheet.dart';
 import 'widgets/delete_contact_dialog.dart';
+import 'widgets/ledger_search_bar.dart';
 
 /// Sổ nợ — the contact list, each row showing that person's net balance.
 ///
@@ -113,9 +114,11 @@ class ContactsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final contacts = ref.watch(contactsProvider);
-    final debts = ref.watch(debtsProvider);
-    final payments = ref.watch(paymentsProvider);
+    // One provider now, where this used to watch three and do the arithmetic
+    // inline. `BF-OVW-03` added search and filter on top of that arithmetic, and
+    // every acceptance criterion it brought is a question about **which rows** —
+    // testable in a provider, not in a `build`.
+    final view = ref.watch(ledgerRowsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Sổ nợ')),
@@ -124,15 +127,17 @@ class ContactsScreen extends ConsumerWidget {
         tooltip: 'Thêm đối tác',
         child: const Icon(Icons.person_add_alt),
       ),
-      body: contacts.when(
+      body: view.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => AppEmptyState(
           icon: Icons.error_outline,
           title: 'Không đọc được danh sách',
           message: '$error',
         ),
-        data: (list) {
-          if (list.isEmpty) {
+        data: (data) {
+          // `AF-01` — an empty book gets no search box and no chips. A search
+          // field over nothing is a control that cannot do anything.
+          if (data.total == 0) {
             return AppEmptyState(
               icon: Icons.person_add_alt_outlined,
               title: 'Chưa có ai trong sổ',
@@ -142,50 +147,59 @@ class ContactsScreen extends ConsumerWidget {
             );
           }
 
-          final debtList = debts.valueOrNull ?? const [];
-          final paymentList = payments.valueOrNull ?? const [];
-
-          // Sorted once here rather than per row, so the O(n log n) stays out of
-          // every row rebuild.
-          final rows = [
-            for (final contact in list)
-              (
-                contact: contact,
-                totals: DebtCalc.contactTotals(
-                  contact.id,
-                  debtList,
-                  paymentList,
+          return Column(
+            children: [
+              const LedgerSearchBar(),
+              if (data.filtering)
+                LedgerCountLine(
+                  showing: data.rows.length,
+                  total: data.total,
+                  onClear: () => clearLedgerView(ref),
                 ),
-                debtCount: debtList
-                    .where((d) => d.contactId == contact.id)
-                    .length,
+              Expanded(
+                child: data.rows.isEmpty
+                    // `EC-01`. Deliberately NOT "Sổ của bạn đang trống" — the
+                    // book is not empty, the filter is. This app has shipped
+                    // that exact confusion twice: once in the ledger's own empty
+                    // state, once in the bank picker, where a confidently worded
+                    // message turned a matching bug into a lie.
+                    ? AppEmptyState(
+                        icon: Icons.search_off,
+                        title: 'Không có đối tác nào khớp',
+                        message:
+                            'Sổ vẫn còn ${data.total} đối tác — đang bị thu hẹp '
+                            'bởi từ khoá hoặc bộ lọc.',
+                        actionLabel: 'Xem tất cả',
+                        onAction: () => clearLedgerView(ref),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.all(AppSpacing.screenH),
+                        itemCount: data.rows.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.sm),
+                        itemBuilder: (context, index) => _ContactRow(
+                          contact: data.rows[index].contact,
+                          totals: data.rows[index].totals,
+                          debtCount: data.rows[index].debtCount,
+                          // onLongPress, not onTap: tapping a row opens that
+                          // person's ledger (BF-OVW-02).
+                          onLongPress: () => _showRowActions(
+                            context,
+                            ref,
+                            data.rows[index].contact,
+                          ),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ContactLedgerScreen(
+                                contactId: data.rows[index].contact.id,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
               ),
-          ]..sort((a, b) => b.totals.net.abs().compareTo(a.totals.net.abs()));
-
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.screenH),
-            itemCount: rows.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (context, index) => _ContactRow(
-              contact: rows[index].contact,
-              totals: rows[index].totals,
-              debtCount: rows[index].debtCount,
-              // onLongPress, not onTap: tapping a row opens that person's ledger
-              // (BF-OVW-02), and claiming onTap here would only have to be given
-              // back one slice later.
-              onLongPress: () =>
-                  _showRowActions(context, ref, rows[index].contact),
-              // The slot above was left for BF-OVW-02; this is it. The id is
-              // passed, not the Contact — the ledger reads current data rather
-              // than a snapshot taken at tap time.
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      ContactLedgerScreen(contactId: rows[index].contact.id),
-                ),
-              ),
-            ),
+            ],
           );
         },
       ),

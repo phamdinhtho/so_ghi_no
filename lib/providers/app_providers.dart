@@ -18,6 +18,7 @@ import '../data/repositories/debt_repository.dart';
 import '../data/repositories/payment_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../utils/debt_calc.dart';
+import '../utils/text_search.dart';
 import '../utils/vietqr.dart';
 
 /// Every provider in the app lives in this one file.
@@ -659,4 +660,131 @@ void invalidateEverything(WidgetRef ref) {
   ref.invalidate(debtsProvider);
   ref.invalidate(paymentsProvider);
   ref.invalidate(settingsProvider);
+}
+
+// ---------------------------------------------------------------------------
+// Ledger search & filter — BF-OVW-03
+// ---------------------------------------------------------------------------
+
+/// What the user typed in the ledger's search box.
+///
+/// Deliberately **not** persisted, same as [ledgerFilterProvider] — `BR-35`. A
+/// filtered book looks exactly like a book that lost data, and a user who opens
+/// the app after two weeks to find 3 contacts instead of 40 draws the wrong
+/// conclusion about the app, or about their own memory.
+final ledgerSearchProvider = StateProvider<String>((ref) => '');
+
+/// One row of the ledger list, with everything it needs already computed.
+typedef LedgerRow = ({
+  Contact contact,
+  ContactTotals totals,
+  int debtCount,
+
+  /// Whether this contact has at least one overdue debt. Drives the `quá hạn`
+  /// filter, and comes from `DebtCalc` — the screen never decides what "overdue"
+  /// means (project rule 2).
+  bool hasOverdue,
+});
+
+/// The ledger list after search and filter.
+///
+/// [total] is the count **before** filtering, and it is not decoration:
+/// `AC-OVW-03-10`. Without it a 3-row list inside a 40-person book looks like a
+/// 3-person book — the same misreading `BR-35` exists to prevent, just happening
+/// during use instead of after a restart.
+typedef LedgerView = ({List<LedgerRow> rows, int total, bool filtering});
+
+/// Builds the ledger list from the three caches, then narrows it.
+///
+/// Lives in a provider rather than in the screen's `build` so the acceptance
+/// criteria can be tested without pumping a widget — every one of
+/// `AC-OVW-03-01`..`-08` is a question about **which rows**, not about pixels.
+final ledgerRowsProvider = Provider<AsyncValue<LedgerView>>((ref) {
+  final contacts = ref.watch(contactsProvider);
+  final debts = ref.watch(debtsProvider);
+  final payments = ref.watch(paymentsProvider);
+  // Watched, not read: `EC-09` — a debt due today becomes overdue **at
+  // midnight**, and the `quá hạn` filter has to follow without a relaunch.
+  final today = ref.watch(currentDateProvider);
+
+  final pending = _pendingOrError<LedgerView>([contacts, debts, payments]);
+  if (pending != null) return pending;
+
+  final contactList = contacts.requireValue;
+  final debtList = debts.requireValue;
+  final paymentList = payments.requireValue;
+
+  final query = ref.watch(ledgerSearchProvider);
+  final filter = ref.watch(ledgerFilterProvider);
+
+  final rows = <LedgerRow>[];
+  for (final contact in contactList) {
+    // `EC-07` / `BR-36` — one shared matcher, so the ledger and the bank picker
+    // cannot disagree about what "matches" means.
+    if (!matchesAnySearch([contact.name, contact.phone], query)) continue;
+
+    final theirDebts = debtList
+        .where((d) => d.contactId == contact.id)
+        .toList();
+    final totals = DebtCalc.contactTotals(contact.id, debtList, paymentList);
+    final hasOverdue =
+        DebtCalc.overdueCount(theirDebts, paymentList, today) > 0;
+
+    final keep = switch (filter) {
+      LedgerFilter.all => true,
+      // `BR-22` — a settled debt contributes nothing, so someone who has paid up
+      // is not in either money filter. `EC-05`: an overpaid debt has a negative
+      // remaining and does not put anyone in `phải thu` either.
+      LedgerFilter.receivable => totals.receivable > 0,
+      LedgerFilter.payable => totals.payable > 0,
+      LedgerFilter.overdue => hasOverdue,
+    };
+    if (!keep) continue;
+
+    rows.add((
+      contact: contact,
+      totals: totals,
+      debtCount: theirDebts.length,
+      hasOverdue: hasOverdue,
+    ));
+  }
+
+  // Sorted by how much is at stake, largest first — the same order the list had
+  // before this provider existed. `abs()` because a large debt matters whichever
+  // direction it runs in (`BR-03`).
+  rows.sort((a, b) => b.totals.net.abs().compareTo(a.totals.net.abs()));
+
+  return AsyncData((
+    rows: rows,
+    total: contactList.length,
+    // Drives the difference between "nobody matches" and "the book is empty" —
+    // `EC-01`, and the message the app got wrong twice before.
+    filtering: !isBlankQuery(query) || filter != LedgerFilter.all,
+  ));
+});
+
+/// Clears search and filter in one action — `AF-04`.
+///
+/// One call rather than two, because "show me everything again" is a single
+/// intention and making it two taps invites leaving half of it on.
+void clearLedgerView(WidgetRef ref) {
+  ref.read(ledgerSearchProvider.notifier).state = '';
+  ref.read(ledgerFilterProvider.notifier).state = LedgerFilter.all;
+}
+
+/// Opens Sổ nợ with [filter] already applied — `AF-02` / `AC-OVW-03-12`.
+///
+/// This is step 5 of `BF-OVW-01`'s main flow, which has been unimplemented since
+/// v1.0 for want of a way to filter. A total you can read but not open is the
+/// thing `BF-OVW-03` was written to fix: it tells the user there is something to
+/// deal with and gives them no route to it.
+///
+/// Clears the search box on the way. Arriving with a stale query still in place
+/// would narrow the list by something the user did not choose in this action, and
+/// they would have no reason to suspect it.
+void openLedgerFiltered(WidgetRef ref, LedgerFilter filter) {
+  ref.read(ledgerSearchProvider.notifier).state = '';
+  ref.read(ledgerFilterProvider.notifier).state = filter;
+  // Index 1 is Sổ nợ — see the tab list in `app.dart`.
+  ref.read(selectedTabProvider.notifier).state = 1;
 }
