@@ -72,7 +72,21 @@ mọi lần rà soát bảo mật.
 
 ### Thứ tự trong v1.1, và vì sao `BF-RMD-02` đi trước `BF-RMD-01`
 
-`BF-SET-03` → `BF-RMD-02` → `BF-DEBT-03` → `BF-OVW-03` → `BF-RMD-01`.
+`BF-SET-03` → `BF-RMD-02` → **`BF-OVW-03`** → `BF-DEBT-03` → `BF-RMD-01`.
+
+**Sửa lại 2026-08-24: `BF-OVW-03` đi TRƯỚC `BF-DEBT-03`,** đổi so với thứ tự
+ghi ở dòng trên lúc đầu. Hai lý do, và lý do thứ hai là chính:
+
+- `BF-OVW-03` **đóng nốt `BF-OVW-01`**, đang treo `🟡` từ v1.0 vì đúng một
+  thứ: bước 5 "chạm vào một tổng → danh sách đã lọc". Nó không chờ gì khác.
+- `BF-DEBT-03` làm cảnh báo hạn, và cảnh báo cần **chỗ để hạ cánh**. Làm nó
+  trước sẽ sinh ra thêm một con số đếm không dẫn tới đâu — đúng cái vấn đề mà
+  `BF-OVW-03` mục 1 đang mô tả: Tổng quan nói "có 3 khoản quá hạn" mà không nói
+  khoản nào, nên người dùng biết có vấn đề và không có đường đi tới việc phải làm.
+
+Đây là **lần thứ hai** cùng một bài học: thứ tự theo phụ thuộc dữ liệu là không
+đủ, phải xét cả **phụ thuộc đường vào**. Lần đầu là `BF-PAY-01` đặt trước
+`BF-OVW-02` — mà đường vào ghi lần trả lại nằm ở màn hình `BF-OVW-02` dựng.
 
 Hai mã `RMD` **không** phụ thuộc nhau dù cùng nhóm: `BF-RMD-01` là máy nhắc
 chủ nợ, `BF-RMD-02` là chủ nợ nhắc con nợ. `BF-RMD-02` đứng trước vì:

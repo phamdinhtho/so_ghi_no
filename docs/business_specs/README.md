@@ -75,9 +75,9 @@ Trạng thái: `📄 có spec` = file trong folder này đã viết · `⬜ chư
 |---|---|---|
 | `BF-DEBT-03` | Hạn trả & cảnh báo quá hạn | ⬜ chưa có file |
 | `BF-RMD-01` | Nhắc hạn trả nợ (thông báo) | ⬜ chưa có file |
-| [BF-RMD-02](BF-RMD-02-phieu-nhac-no.md) | Phiếu nhắc nợ có mã QR chuyển tiền | 📄 có spec |
-| [BF-SET-03](BF-SET-03-tai-khoan-nhan-tien.md) | Tài khoản nhận tiền của tôi | 📄 có spec |
-| `BF-OVW-03` | Tìm kiếm & lọc sổ nợ | ⬜ chưa có file |
+| [BF-RMD-02](BF-RMD-02-phieu-nhac-no.md) | Phiếu nhắc nợ có mã QR chuyển tiền | ✅ đã ship |
+| [BF-SET-03](BF-SET-03-tai-khoan-nhan-tien.md) | Tài khoản nhận tiền của tôi | ✅ đã ship |
+| [BF-OVW-03](BF-OVW-03-tim-kiem-loc.md) | Tìm kiếm & lọc sổ nợ | 📄 có spec |
 
 ⚠️ `BF-RMD-01` và `BF-RMD-02` **khác tính năng**, cùng nhóm mã nên rất dễ
 nhầm. `BF-RMD-01`: hệ thống nhắc **người dùng** (thông báo trên máy, cần quyền
@@ -88,8 +88,8 @@ thông báo). `BF-RMD-02`: người dùng nhắc **đối tác** (phiếu ảnh/
 
 | Mã | Tính năng | Trạng thái |
 |---|---|---|
-| [BF-EXP-01](BF-EXP-01-xuat-du-lieu.md) | Xuất toàn bộ sổ ra file | 📄 có spec |
-| [BF-EXP-02](BF-EXP-02-nhap-du-lieu.md) | Nhập lại sổ từ file sao lưu | 📄 có spec |
+| [BF-EXP-01](BF-EXP-01-xuat-du-lieu.md) | Xuất toàn bộ sổ ra file | ✅ đã ship |
+| [BF-EXP-02](BF-EXP-02-nhap-du-lieu.md) | Nhập lại sổ từ file sao lưu | ✅ đã ship |
 
 ⚠️ App offline không có đường sao lưu là app hứa sẽ làm mất dữ liệu — mất máy là
 mất sổ, không có bản trên server nào để lấy lại. Xem

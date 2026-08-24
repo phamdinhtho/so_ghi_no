@@ -176,3 +176,25 @@ có phần thập phân làm **cả file bị từ chối**; hệ thống **khô
 nhất rằng dữ liệu đang được giữ nguyên. Luật này nằm ở đây chứ không nằm trong
 `BR-01` vì nó là luật về **biên của file**, và JSON là chỗ số nguyên hay bị biến
 thành số thực nhất.
+
+## Tìm kiếm & lọc
+
+**BR-34** — Tìm kiếm và lọc chỉ đổi **cái người dùng thấy**. Chúng không đổi dữ
+liệu, và **không** đổi các tổng: tổng ở Tổng quan luôn là tổng của **cả sổ**.
+*Vì sao*: một tổng thay đổi theo bộ lọc là một con số không trả lời được câu hỏi
+nào — người dùng không biết mình đang xem tổng của cả sổ hay của một lát cắt, và
+hai con số đó khác nhau ở đúng lúc quan trọng.
+
+**BR-35** — Bộ lọc và từ khoá tìm kiếm **không được ghi nhớ** qua lần mở app. Mở
+app lên luôn thấy **cả sổ**.
+*Vì sao*: một sổ đang bị lọc **trông giống hệt** một sổ bị mất dữ liệu. Người dùng
+mở app sau hai tuần, thấy 3 đối tác thay vì 40, và kết luận sai — về app, hoặc về
+chính bộ nhớ của họ. Ghi nhớ bộ lọc là đổi một lần bấm thành một cơn hoảng.
+
+**BR-36** — Tìm kiếm **bỏ dấu ở cả hai phía**: gõ không dấu vẫn tìm ra chữ có
+dấu, và ngược lại.
+*Vì sao*: trên bàn phím tiếng Việt, gõ không dấu là cách gõ mặc định khi tìm kiếm.
+App đã vi phạm luật này một lần ở danh mục ngân hàng (2026-08-24): gõ "Ngoai"
+không ra Vietcombank, và empty state khi đó **khẳng định sai** rằng app không hỗ
+trợ ngân hàng đó. Bài học kèm theo: một empty state viết chắc chắn biến bug tìm
+kiếm thành **lời nói dối**.
