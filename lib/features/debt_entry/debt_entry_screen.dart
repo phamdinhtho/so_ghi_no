@@ -16,6 +16,7 @@ import 'widgets/amount_field.dart';
 import 'widgets/contact_picker_sheet.dart';
 import 'widgets/date_field.dart';
 import 'widgets/direction_picker.dart';
+import '../../core/theme/app_icons.dart';
 
 /// Ghi khoản nợ — the form that writes one row into `debts`.
 ///
@@ -404,10 +405,7 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
               controller: _note,
               maxLines: 2,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Ghi chú',
-                border: OutlineInputBorder(),
-              ),
+              decoration: const InputDecoration(labelText: 'Ghi chú'),
             ),
             const SizedBox(height: AppSpacing.xl),
             FilledButton(
@@ -451,8 +449,7 @@ class _ContactField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: 'Đối tác *',
           errorText: errorText,
-          border: const OutlineInputBorder(),
-          suffixIcon: const Icon(Icons.arrow_drop_down),
+          suffixIcon: const Icon(AppIcons.dropdown),
         ),
         child: chosen == null
             ? Text(

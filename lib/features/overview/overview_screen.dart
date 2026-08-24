@@ -9,6 +9,7 @@ import '../../data/models/debt_direction.dart';
 import '../../providers/app_providers.dart';
 import '../debt_entry/debt_entry_screen.dart';
 import 'overview_state.dart';
+import '../../core/theme/app_icons.dart';
 
 /// Tổng quan — the screen that answers "am I owed, or do I owe, and how much?"
 ///
@@ -47,7 +48,7 @@ class OverviewScreen extends ConsumerWidget {
           context,
           MaterialPageRoute(builder: (_) => const DebtEntryScreen()),
         ),
-        icon: const Icon(Icons.add),
+        icon: const Icon(AppIcons.add),
         label: const Text('Ghi nợ'),
       ),
       body: summary.when(
@@ -56,7 +57,7 @@ class OverviewScreen extends ConsumerWidget {
         // screen — and `?? true` made that read as intentional.
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => AppEmptyState(
-          icon: Icons.error_outline,
+          icon: AppIcons.error,
           title: 'Không đọc được sổ',
           message: '$error',
         ),
@@ -69,7 +70,7 @@ class OverviewScreen extends ConsumerWidget {
 
           if (state == OverviewState.emptyBook) {
             return AppEmptyState(
-              icon: Icons.account_balance_wallet_outlined,
+              icon: AppIcons.wallet,
               title: 'Sổ của bạn đang trống',
               message:
                   'Ghi lại tiền bạn cho người khác nợ và tiền bạn đang nợ — '
@@ -85,40 +86,34 @@ class OverviewScreen extends ConsumerWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenH),
+            // Extra bottom inset so the last card can scroll clear of the
+            // extended FAB.
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.screenH,
+              AppSpacing.screenH,
+              AppSpacing.xxl * 3,
+            ),
             children: [
-              _NetBalanceCard(net: data.net, state: state),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: _SubtotalCard(
-                      onTap: () =>
-                          openLedgerFiltered(ref, LedgerFilter.receivable),
-                      label: 'Phải thu',
-                      amount: data.receivable,
-                      direction: DebtDirection.lend,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: _SubtotalCard(
-                      onTap: () =>
-                          openLedgerFiltered(ref, LedgerFilter.payable),
-                      label: 'Phải trả',
-                      amount: data.payable,
-                      direction: DebtDirection.borrow,
-                    ),
-                  ),
-                ],
+              _SummaryCard(
+                net: data.net,
+                receivable: data.receivable,
+                payable: data.payable,
+                state: state,
+                onTapReceivable: () =>
+                    openLedgerFiltered(ref, LedgerFilter.receivable),
+                onTapPayable: () =>
+                    openLedgerFiltered(ref, LedgerFilter.payable),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.xl),
               if (state == OverviewState.allSettled)
                 _SettledCard(
                   debtCount: data.debtCount,
                   onViewHistory: () => _goToLedger(ref),
                 )
               else ...[
+                const _SectionLabel('Cần chú ý'),
+                const SizedBox(height: AppSpacing.sm),
                 _OverdueCard(
                   count: data.overdueCount,
                   onTap: () => openLedgerFiltered(ref, LedgerFilter.overdue),
@@ -141,11 +136,31 @@ class OverviewScreen extends ConsumerWidget {
   }
 }
 
-class _NetBalanceCard extends StatelessWidget {
-  const _NetBalanceCard({required this.net, required this.state});
+/// The screen's hero: net balance on top, the two components underneath,
+/// separated by hairlines — one card, one glance, one hierarchy.
+///
+/// Merged from what used to be three sibling cards of equal weight. Three
+/// borders at the same level made the headline compete with its own
+/// breakdown; inside one card the `displayMoney` line is unambiguously the
+/// thing to read first.
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({
+    required this.net,
+    required this.receivable,
+    required this.payable,
+    required this.state,
+    required this.onTapReceivable,
+    required this.onTapPayable,
+  });
 
   final int net;
+  final int receivable;
+  final int payable;
   final OverviewState state;
+
+  /// Open Sổ nợ filtered to one slice — `BF-OVW-01` step 5.
+  final VoidCallback onTapReceivable;
+  final VoidCallback onTapPayable;
 
   @override
   Widget build(BuildContext context) {
@@ -160,33 +175,69 @@ class _NetBalanceCard extends StatelessWidget {
     };
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              caption,
-              style: context.text.bodyMedium?.copyWith(
-                color: context.colors.onSurfaceMuted,
-              ),
+      // `InkWell` inside the Card rather than `Card.onTap`, so the ripple is
+      // clipped to the card's own rounded shape.
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  caption,
+                  style: context.text.bodyMedium?.copyWith(
+                    color: context.colors.onSurfaceMuted,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                MoneyText(
+                  amount: net,
+                  signed: true,
+                  size: MoneySize.display,
+                  muted: state == OverviewState.allSettled,
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            MoneyText(
-              amount: net,
-              signed: true,
-              size: MoneySize.display,
-              muted: state == OverviewState.allSettled,
+          ),
+          const Divider(),
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _SubtotalCell(
+                    onTap: onTapReceivable,
+                    label: 'Phải thu',
+                    amount: receivable,
+                    direction: DebtDirection.lend,
+                  ),
+                ),
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: context.colors.outline,
+                ),
+                Expanded(
+                  child: _SubtotalCell(
+                    onTap: onTapPayable,
+                    label: 'Phải trả',
+                    amount: payable,
+                    direction: DebtDirection.borrow,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _SubtotalCard extends StatelessWidget {
-  const _SubtotalCard({
+class _SubtotalCell extends StatelessWidget {
+  const _SubtotalCell({
     required this.label,
     required this.amount,
     required this.direction,
@@ -196,45 +247,61 @@ class _SubtotalCard extends StatelessWidget {
   final String label;
   final int amount;
   final DebtDirection direction;
-
-  /// Opens Sổ nợ filtered to this slice — `BF-OVW-01` step 5.
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      // `InkWell` inside the Card rather than `Card.onTap`, so the ripple is
-      // clipped to the card's own rounded shape.
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: context.text.labelMedium?.copyWith(
-                  color: context.colors.onSurfaceMuted,
-                ),
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: context.text.labelMedium?.copyWith(
+                color: context.colors.onSurfaceMuted,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              // Passing the direction, not null. An earlier version passed null,
-              // so the colour was derived from the sign of an always-positive
-              // total and the "Phải trả" card rendered in receivable green —
-              // the colour contradicting the label right above it.
-              Align(
-                alignment: Alignment.centerLeft,
-                child: MoneyText(
-                  amount: amount,
-                  direction: direction,
-                  muted: amount == 0,
-                  size: MoneySize.large,
-                ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            // Passing the direction, not null. An earlier version passed null,
+            // so the colour was derived from the sign of an always-positive
+            // total and the "Phải trả" card rendered in receivable green —
+            // the colour contradicting the label right above it.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: MoneyText(
+                amount: amount,
+                direction: direction,
+                muted: amount == 0,
+                size: MoneySize.large,
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Muted little heading over a group of cards — hierarchy without a border.
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      child: Text(
+        label,
+        style: context.text.labelMedium?.copyWith(
+          color: context.colors.onSurfaceMuted,
         ),
       ),
     );
@@ -263,7 +330,7 @@ class _SettledCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.check_circle_outline,
+                  AppIcons.success,
                   color: context.colors.settled,
                   semanticLabel: null,
                 ),
@@ -317,7 +384,7 @@ class _OverdueCard extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                isClear ? Icons.check_circle_outline : Icons.schedule,
+                isClear ? AppIcons.success : AppIcons.overdue,
                 color: isClear
                     ? context.colors.settled
                     : context.colors.overdue,
@@ -333,7 +400,10 @@ class _OverdueCard extends StatelessWidget {
                 ),
               ),
               if (!isClear)
-                Icon(Icons.chevron_right, color: context.colors.onSurfaceMuted),
+                Icon(
+                  AppIcons.chevronRight,
+                  color: context.colors.onSurfaceMuted,
+                ),
             ],
           ),
         ),
@@ -366,7 +436,7 @@ class _DueSoonCard extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.event_outlined,
+                AppIcons.calendar,
                 color: context.colors.dueSoon,
                 semanticLabel: 'Sắp tới hạn',
               ),
@@ -377,7 +447,7 @@ class _DueSoonCard extends StatelessWidget {
                   style: context.text.bodyLarge,
                 ),
               ),
-              Icon(Icons.chevron_right, color: context.colors.onSurfaceMuted),
+              Icon(AppIcons.chevronRight, color: context.colors.onSurfaceMuted),
             ],
           ),
         ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../data/models/debt_direction.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Chiều nợ, read-only — and the way out of it.
 ///
@@ -61,7 +62,7 @@ class DirectionLockNotice extends StatelessWidget {
           Row(
             children: [
               Icon(
-                _isReceivable ? Icons.call_made : Icons.call_received,
+                _isReceivable ? AppIcons.lend : AppIcons.borrow,
                 color: color,
                 size: 20,
                 semanticLabel: _isReceivable ? 'Phải thu' : 'Phải trả',
@@ -80,7 +81,7 @@ class DirectionLockNotice extends StatelessWidget {
               ),
               // The lock is stated in words below; this only reinforces it.
               Icon(
-                Icons.lock_outline,
+                AppIcons.locked,
                 size: 18,
                 color: colors.onSurfaceMuted,
                 semanticLabel: null,
@@ -100,7 +101,7 @@ class DirectionLockNotice extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: onFixDirection,
-              icon: const Icon(Icons.swap_horiz, size: 18),
+              icon: const Icon(AppIcons.swap, size: 18),
               label: const Text('Xoá và ghi lại đúng chiều'),
             ),
           ),

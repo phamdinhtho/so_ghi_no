@@ -20,6 +20,7 @@ import '../debt_entry/widgets/date_field.dart';
 import 'widgets/delete_debt_dialog.dart';
 import 'widgets/direction_lock_notice.dart';
 import 'widgets/save_warnings_dialog.dart';
+import '../../core/theme/app_icons.dart';
 
 /// Sửa khoản nợ — the form that rewrites one row of `debts`, plus the delete
 /// flow for it (`BF-DEBT-02`).
@@ -287,7 +288,7 @@ class _DebtEditScreenState extends ConsumerState<DebtEditScreen> {
       loading: () => _shell(const Center(child: CircularProgressIndicator())),
       error: (error, _) => _shell(
         AppEmptyState(
-          icon: Icons.error_outline,
+          icon: AppIcons.error,
           title: 'Không đọc được khoản nợ',
           message: '$error',
           actionLabel: 'Quay lại',
@@ -311,7 +312,7 @@ class _DebtEditScreenState extends ConsumerState<DebtEditScreen> {
             ? null
             : [
                 IconButton(
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(AppIcons.delete),
                   tooltip: 'Xoá khoản nợ',
                   onPressed: _saving
                       ? null
@@ -339,7 +340,7 @@ class _DebtEditScreenState extends ConsumerState<DebtEditScreen> {
   Widget _gone(BuildContext context) {
     if (_selfDeleted) return const SizedBox.shrink();
     return AppEmptyState(
-      icon: Icons.delete_outline,
+      icon: AppIcons.delete,
       title: 'Khoản nợ này đã bị xoá',
       message:
           'Khoản nợ không còn trong sổ — có thể đối tác của nó đã bị xoá ở '
@@ -407,10 +408,7 @@ class _DebtEditScreenState extends ConsumerState<DebtEditScreen> {
             controller: _note,
             maxLines: 2,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Ghi chú',
-              border: OutlineInputBorder(),
-            ),
+            decoration: const InputDecoration(labelText: 'Ghi chú'),
           ),
           const SizedBox(height: AppSpacing.xl),
           FilledButton(

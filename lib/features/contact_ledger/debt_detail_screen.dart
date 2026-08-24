@@ -11,6 +11,7 @@ import '../payment_entry/payment_form_sheet.dart';
 import '../reminder/reminder_slip_screen.dart';
 import 'widgets/debt_amount_summary.dart';
 import 'widgets/payment_row.dart';
+import '../../core/theme/app_icons.dart';
 
 /// One debt in full: principal, repaid, remaining, its dates, its note, its
 /// status, and every payment made against it.
@@ -68,7 +69,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
             : [
                 TextButton.icon(
                   onPressed: () => openPaymentFormSheet(context, widget.debtId),
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(AppIcons.add),
                   label: const Text('Ghi lần trả'),
                 ),
               ],
@@ -76,7 +77,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => AppEmptyState(
-          icon: Icons.error_outline,
+          icon: AppIcons.error,
           title: 'Không đọc được khoản nợ này',
           message: '$error',
         ),
@@ -84,7 +85,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
           if (view == null) {
             _leaveIfGone(detail);
             return const AppEmptyState(
-              icon: Icons.receipt_long_outlined,
+              icon: AppIcons.debt,
               title: 'Khoản nợ không còn trong sổ',
             );
           }
@@ -122,7 +123,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                 FilledButton.tonalIcon(
                   onPressed: () =>
                       ReminderSlipScreen.open(context, widget.debtId),
-                  icon: const Icon(Icons.qr_code_2),
+                  icon: const Icon(AppIcons.qr),
                   label: const Text('Nhắc nợ — tạo phiếu có mã QR'),
                 ),
               ],
@@ -195,7 +196,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                 // The third empty state, and its own wording. "Chưa có khoản nợ
                 // nào" pasted in here would say the debt itself had vanished.
                 AppEmptyState(
-                  icon: Icons.payments_outlined,
+                  icon: AppIcons.payment,
                   title: 'Chưa có lần trả nào',
                   message: 'Khoản này chưa được trả đồng nào.',
                   // "đầu tiên", not the same label as the app bar action: both

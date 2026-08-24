@@ -8,6 +8,7 @@ import '../../../core/widgets/money_text.dart';
 import '../../../data/models/debt_direction.dart';
 import '../../../providers/app_providers.dart';
 import '../../../utils/number_format.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Gốc / Đã trả / Còn lại, at the top of the "ghi lần trả" sheet (REQ-1).
 ///
@@ -184,7 +185,7 @@ class _SettledNotice extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.info_outline, size: 18, color: tint),
+              Icon(AppIcons.info, size: 18, color: tint),
               const SizedBox(width: AppSpacing.sm),
               const DebtStatusBadge(status: DebtStatus.settled),
             ],

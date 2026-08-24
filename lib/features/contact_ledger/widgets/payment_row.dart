@@ -8,6 +8,7 @@ import '../../../data/models/payment.dart';
 import '../../../providers/app_providers.dart';
 import '../../../utils/date_format.dart';
 import '../../../utils/number_format.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// One repayment against a debt: when, optionally why, and how much.
 ///
@@ -35,7 +36,7 @@ class PaymentRow extends ConsumerWidget {
         child: Row(
           children: [
             Icon(
-              Icons.payments_outlined,
+              AppIcons.payment,
               color: context.colors.onSurfaceMuted,
               semanticLabel: null,
             ),

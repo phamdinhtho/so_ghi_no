@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_spacing.dart';
 import 'app_typography.dart';
 
 /// The app's two themes.
@@ -71,6 +72,24 @@ abstract final class AppTheme {
     required Color background,
     required AppSemanticColors semantic,
   }) {
+    // One border definition for every text field in the app. Call sites must
+    // NOT pass their own `border:` — an inline `OutlineInputBorder()` silently
+    // overrides this with the Material default radius and the forms stop
+    // matching each other.
+    final inputBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderSide: BorderSide(color: semantic.outline),
+    );
+
+    // Buttons share one shape and one minimum height (the tap-target floor).
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+    );
+    const buttonMinSize = Size(64, AppSpacing.minTapTarget);
+    final buttonTextStyle = AppTypography.textTheme.bodyLarge!.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -103,6 +122,98 @@ abstract final class AppTheme {
         color: semantic.outline,
         thickness: 1,
         space: 1,
+      ),
+      // The bar is a surface sitting on `background`, like the cards above it.
+      // The selected pill is `secondaryContainer` — see the scheme comment for
+      // why that role must stay pinned to the indigo container.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: scheme.secondaryContainer,
+        elevation: 0,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final base = AppTypography.textTheme.labelMedium!;
+          return states.contains(WidgetState.selected)
+              ? base.copyWith(
+                  color: scheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                )
+              : base.copyWith(color: semantic.onSurfaceMuted);
+        }),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? scheme.onSecondaryContainer
+                : semantic.onSurfaceMuted,
+          ),
+        ),
+      ),
+      // The FAB is the one action allowed a real shadow (see the design
+      // skill) — kept low so it reads as "raised", not "floating away".
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 2,
+        highlightElevation: 4,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: buttonMinSize,
+          shape: buttonShape,
+          textStyle: buttonTextStyle,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: buttonMinSize,
+          shape: buttonShape,
+          side: BorderSide(color: semantic.outline),
+          textStyle: buttonTextStyle,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(textStyle: buttonTextStyle),
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        border: inputBorder,
+        enabledBorder: inputBorder,
+        focusedBorder: inputBorder.copyWith(
+          borderSide: BorderSide(color: scheme.primary, width: 2),
+        ),
+        errorBorder: inputBorder.copyWith(
+          borderSide: BorderSide(color: scheme.error),
+        ),
+        focusedErrorBorder: inputBorder.copyWith(
+          borderSide: BorderSide(color: scheme.error, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        modalBackgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        clipBehavior: Clip.antiAlias,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.lg),
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
       ),
     );
   }

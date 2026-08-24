@@ -4,6 +4,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../data/models/debt_direction.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Every warning raised on the way to saving one payment, in **one** step.
 ///
@@ -65,7 +66,7 @@ class PaymentWarningDialog extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    Icons.warning_amber_rounded,
+                    AppIcons.warning,
                     size: 18,
                     // colors.overdue, not scheme.error: nothing here is
                     // invalid, and an error red would say the save is refused.

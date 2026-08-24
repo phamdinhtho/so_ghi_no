@@ -12,6 +12,7 @@ import 'package:so_ghi_no/features/debt_entry/debt_entry_screen.dart';
 import 'package:so_ghi_no/providers/app_providers.dart';
 
 import '../../support/money_chars.dart';
+import 'package:so_ghi_no/core/theme/app_icons.dart';
 
 class MockDebtRepository extends Mock implements DebtRepository {}
 
@@ -464,7 +465,7 @@ void main() {
         await pickDueDateBeforeToday(tester);
         expect(find.text('Không có hạn'), findsNothing);
 
-        await tester.tap(find.byIcon(Icons.close));
+        await tester.tap(find.byIcon(AppIcons.clear));
         await tester.pumpAndSettle();
 
         expect(find.text('Không có hạn'), findsOneWidget);

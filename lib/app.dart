@@ -8,6 +8,7 @@ import 'features/overview/overview_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'providers/app_providers.dart';
 import 'utils/reminder_schedule.dart';
+import 'core/theme/app_icons.dart';
 
 class SoGhiNoApp extends ConsumerWidget {
   const SoGhiNoApp({super.key});
@@ -86,18 +87,18 @@ class _RootShellState extends ConsumerState<_RootShell> {
 
   static const _items = <NavigationDestination>[
     NavigationDestination(
-      icon: Icon(Icons.pie_chart_outline),
-      selectedIcon: Icon(Icons.pie_chart),
+      icon: Icon(AppIcons.tabOverview),
+      selectedIcon: Icon(AppIcons.tabOverviewSelected),
       label: 'Tổng quan',
     ),
     NavigationDestination(
-      icon: Icon(Icons.menu_book_outlined),
-      selectedIcon: Icon(Icons.menu_book),
+      icon: Icon(AppIcons.tabLedger),
+      selectedIcon: Icon(AppIcons.tabLedgerSelected),
       label: 'Sổ nợ',
     ),
     NavigationDestination(
-      icon: Icon(Icons.settings_outlined),
-      selectedIcon: Icon(Icons.settings),
+      icon: Icon(AppIcons.tabSettings),
+      selectedIcon: Icon(AppIcons.tabSettingsSelected),
       label: 'Cài đặt',
     ),
   ];

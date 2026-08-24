@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/app_providers.dart';
 import 'backup_flows.dart';
+import '../../core/theme/app_icons.dart';
 
 /// The "Dữ liệu" section of Cài đặt, once there is something to do there.
 ///
@@ -22,7 +23,7 @@ class BackupSection extends ConsumerWidget {
     return Column(
       children: [
         ListTile(
-          leading: const Icon(Icons.upload_file_outlined),
+          leading: const Icon(AppIcons.exportFile),
           title: const Text('Xuất sổ ra file'),
           subtitle: const Text(
             'Một file bạn tự giữ. Gửi cho chính mình, lưu ổ đĩa, hoặc cắm sang '
@@ -32,7 +33,7 @@ class BackupSection extends ConsumerWidget {
           onTap: ready ? () => exportBook(context, ref) : null,
         ),
         ListTile(
-          leading: const Icon(Icons.download_outlined),
+          leading: const Icon(AppIcons.importFile),
           title: const Text('Nhập sổ từ file'),
           // Says the destructive part in the subtitle, not only in the
           // confirmation. Someone should be able to decide not to tap this

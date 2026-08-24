@@ -56,6 +56,16 @@ reference it in code or mocks until a spec adds the files.
 and a column of amounts visibly jitters — the most common polish bug in an app
 like this, and free to avoid.
 
+## Icons
+
+[Phosphor](https://phosphoricons.com) (`phosphor_flutter`), qua registry
+`lib/core/theme/app_icons.dart` — call site dùng tên **semantic**
+(`AppIcons.lend`, `AppIcons.overdue`), không bao giờ `Icons.*` của Material hay
+`PhosphorIcons*` trực tiếp. Mặc định weight **regular**; bản **fill** chỉ dành
+cho tab điều hướng đang chọn (giữ pattern outlined/filled cũ). Chiều nợ là mũi
+tên (`arrowUpRight` cho vay / `arrowDownLeft` đi vay) — glyph phải tự mang nghĩa
+vì nó đứng cạnh số tiền xanh/đỏ và màu không được là lớp mã hoá duy nhất.
+
 ## Spacing
 
 4pt base, as static consts on `AppSpacing`: `xs 4`, `sm 8`, `md 12`, `lg 16`,

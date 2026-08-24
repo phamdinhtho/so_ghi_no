@@ -18,6 +18,7 @@ import 'widgets/debt_balance_header.dart';
 import 'widgets/delete_payment_dialog.dart';
 import 'widgets/payment_history_list.dart';
 import 'widgets/payment_warning_dialog.dart';
+import '../../core/theme/app_icons.dart';
 
 /// Ghi lần trả — the whole write-and-delete path for one debt's payments
 /// (`BF-PAY-01`).
@@ -288,7 +289,7 @@ class _PaymentFormSheetState extends ConsumerState<PaymentFormSheet> {
           child: Center(child: CircularProgressIndicator()),
         ),
         error: (error, _) => AppEmptyState(
-          icon: Icons.error_outline,
+          icon: AppIcons.error,
           title: 'Không đọc được khoản nợ này',
           message: '$error',
           actionLabel: 'Đóng',
@@ -326,7 +327,7 @@ class _PaymentFormSheetState extends ConsumerState<PaymentFormSheet> {
   /// is gone, not data not yet entered (REQ-11.1).
   Widget _gone(BuildContext context) {
     return AppEmptyState(
-      icon: Icons.receipt_long_outlined,
+      icon: AppIcons.debt,
       title: 'Khoản nợ này không còn trong sổ',
       message:
           'Khoản nợ đã bị xoá ở nơi khác, nên không ghi được lần trả cho nó. '
@@ -389,10 +390,7 @@ class _PaymentFormSheetState extends ConsumerState<PaymentFormSheet> {
           controller: _note,
           maxLines: 2,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(
-            labelText: 'Ghi chú',
-            border: OutlineInputBorder(),
-          ),
+          decoration: const InputDecoration(labelText: 'Ghi chú'),
         ),
         const SizedBox(height: AppSpacing.xl),
         Row(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../data/models/debt_direction.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Chọn chiều nợ — the first field of the form, and the one that must never be
 /// pre-filled.
@@ -73,12 +74,12 @@ class DirectionPicker extends StatelessWidget {
             segments: const [
               ButtonSegment(
                 value: DebtDirection.lend,
-                icon: Icon(Icons.call_made),
+                icon: Icon(AppIcons.lend),
                 label: Text('Tôi cho vay'),
               ),
               ButtonSegment(
                 value: DebtDirection.borrow,
-                icon: Icon(Icons.call_received),
+                icon: Icon(AppIcons.borrow),
                 label: Text('Tôi đi vay'),
               ),
             ],
@@ -89,7 +90,7 @@ class DirectionPicker extends StatelessWidget {
             padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: Row(
               children: [
-                Icon(Icons.error_outline, size: 16, color: scheme.error),
+                Icon(AppIcons.error, size: 16, color: scheme.error),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(

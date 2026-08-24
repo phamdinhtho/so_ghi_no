@@ -6,6 +6,7 @@ import '../../../core/widgets/money_text.dart';
 import '../../../data/models/debt_direction.dart';
 import '../../../data/models/payment.dart';
 import '../../../utils/date_format.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Confirms deleting one payment, stating **what and how much** changes.
 ///
@@ -177,7 +178,7 @@ class _Consequence extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
-          Icons.warning_amber_rounded,
+          AppIcons.warning,
           size: 18,
           color: context.colors.overdue,
           semanticLabel: 'Cảnh báo',

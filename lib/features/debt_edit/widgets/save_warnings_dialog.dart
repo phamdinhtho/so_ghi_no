@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// One box for every warning raised on the way to saving an edit.
 ///
@@ -40,7 +41,7 @@ class SaveWarningsDialog extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    Icons.warning_amber_rounded,
+                    AppIcons.warning,
                     size: 18,
                     // colors.overdue, not scheme.error: nothing here is
                     // invalid, and an error red would say the save is refused.

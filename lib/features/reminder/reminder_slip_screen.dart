@@ -9,6 +9,7 @@ import '../../providers/app_providers.dart';
 import '../../utils/number_format.dart';
 import 'slip_export.dart';
 import 'widgets/reminder_slip_card.dart';
+import '../../core/theme/app_icons.dart';
 
 /// The preview gate of `BF-RMD-02` — step 3 of its main flow.
 ///
@@ -129,7 +130,7 @@ class _ReminderSlipScreenState extends ConsumerState<ReminderSlipScreen> {
       body: slip.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => AppEmptyState(
-          icon: Icons.error_outline,
+          icon: AppIcons.error,
           title: 'Không dựng được phiếu nhắc nợ',
           message: '$error',
         ),
@@ -137,7 +138,7 @@ class _ReminderSlipScreenState extends ConsumerState<ReminderSlipScreen> {
           if (view == null) {
             _leaveIfStale(slip);
             return const AppEmptyState(
-              icon: Icons.check_circle_outline,
+              icon: AppIcons.success,
               title: 'Khoản nợ này không còn cần nhắc',
             );
           }
@@ -214,7 +215,7 @@ class _TwoWayNotice extends ConsumerWidget {
     final scheme = context.scheme;
 
     return _Notice(
-      icon: Icons.swap_horiz,
+      icon: AppIcons.swap,
       // `scheme.error` is a distinct tone from the red used for "phải trả", so
       // this reads as a heads-up rather than as a debt figure.
       color: scheme.error,
@@ -235,7 +236,7 @@ class _NoAccountNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Notice(
-      icon: Icons.qr_code_2,
+      icon: AppIcons.qr,
       color: context.scheme.onSurfaceVariant,
       child: Text(
         'Chưa khai tài khoản nhận tiền, nên phiếu chưa có mã QR. Vào Cài đặt '
@@ -299,7 +300,7 @@ class _ShareBar extends StatelessWidget {
                       dimension: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.share_outlined),
+                  : const Icon(AppIcons.share),
               label: const Text('Chia sẻ ảnh'),
             ),
           ),

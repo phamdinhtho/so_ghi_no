@@ -9,6 +9,7 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/contact_avatar.dart';
 import '../../../data/models/contact.dart';
 import '../../../providers/app_providers.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Chọn đối tác — a bottom sheet that completes with the chosen [Contact].
 ///
@@ -126,8 +127,7 @@ class _ContactPickerSheetState extends ConsumerState<ContactPickerSheet> {
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 labelText: 'Tìm hoặc nhập tên mới',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(AppIcons.search),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -184,7 +184,7 @@ class _Results extends StatelessWidget {
         children: [
           const Flexible(
             child: AppEmptyState(
-              icon: Icons.person_add_alt_outlined,
+              icon: AppIcons.addContact,
               title: 'Chưa có ai trong sổ',
               message: 'Nhập tên vào ô trên để tạo đối tác đầu tiên.',
             ),
@@ -244,7 +244,7 @@ class _CreateContactTile extends StatelessWidget {
               height: 24,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : const Icon(Icons.person_add_alt),
+          : const Icon(AppIcons.addContact),
       // The typed name is quoted back so the user can see exactly what is about
       // to be created — including the stray space or typo they didn't notice.
       title: Text('Tạo đối tác "$name"'),

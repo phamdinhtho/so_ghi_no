@@ -12,6 +12,7 @@ import '../../../providers/app_providers.dart';
 import '../../../utils/number_format.dart';
 import '../../../utils/vietqr.dart';
 import 'payee_account_sheet.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Shows the user's receiving account, and — the part that matters — the actual
 /// QR code built from it (`BF-SET-03`, `AC-SET-03-02`).
@@ -89,13 +90,13 @@ class PayeeAccountSection extends ConsumerWidget {
 
     if (payee == null) {
       return ListTile(
-        leading: const Icon(Icons.account_balance_outlined),
+        leading: const Icon(AppIcons.bank),
         title: const Text('Chưa khai tài khoản nhận tiền'),
         subtitle: const Text(
           'Khai một lần để phiếu nhắc nợ có mã QR, người nợ quét là chuyển '
           'được.',
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(AppIcons.chevronRight),
         onTap: () => PayeeAccountSheet.show(context, settings),
       );
     }
@@ -119,7 +120,7 @@ class PayeeAccountSection extends ConsumerWidget {
     return Column(
       children: [
         ListTile(
-          leading: const Icon(Icons.account_balance),
+          leading: const Icon(AppIcons.bank),
           title: Text(bank?.shortName ?? 'Ngân hàng ${payee.bankBin}'),
           subtitle: Text(
             payee.holderName.isEmpty
@@ -132,12 +133,12 @@ class PayeeAccountSection extends ConsumerWidget {
             children: [
               IconButton(
                 onPressed: () => PayeeAccountSheet.show(context, settings),
-                icon: const Icon(Icons.edit_outlined),
+                icon: const Icon(AppIcons.edit),
                 tooltip: 'Sửa tài khoản',
               ),
               IconButton(
                 onPressed: () => _delete(context, ref),
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(AppIcons.delete),
                 tooltip: 'Xoá tài khoản',
               ),
             ],

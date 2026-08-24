@@ -9,6 +9,7 @@ import '../contacts/widgets/contact_form_sheet.dart';
 import 'debt_detail_screen.dart';
 import 'widgets/contact_balance_header.dart';
 import 'widgets/debt_line_row.dart';
+import '../../core/theme/app_icons.dart';
 
 /// One contact's ledger: their net balance, both component totals when they owe
 /// in both directions, and every debt they have — outstanding first, settled
@@ -108,7 +109,7 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
           if (contact != null)
             IconButton(
               onPressed: () => ContactFormSheet.show(context, initial: contact),
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(AppIcons.edit),
               tooltip: 'Sửa đối tác',
             ),
         ],
@@ -119,7 +120,7 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
         // has not loaded yet would report every debt as fully unpaid.
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => AppEmptyState(
-          icon: Icons.error_outline,
+          icon: AppIcons.error,
           title: 'Không đọc được sổ của người này',
           message: '$error',
         ),
@@ -127,7 +128,7 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
           if (view == null) {
             _leaveIfGone(ledger);
             return const AppEmptyState(
-              icon: Icons.person_off_outlined,
+              icon: AppIcons.contactMissing,
               title: 'Đối tác không còn trong sổ',
             );
           }
@@ -137,7 +138,7 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
             // "Chưa có ai trong sổ" here would tell someone whose contact list
             // is full that the book is empty.
             return AppEmptyState(
-              icon: Icons.note_add_outlined,
+              icon: AppIcons.addNote,
               title: 'Chưa có khoản nợ nào với ${view.contact.name}',
               message:
                   'Ghi khoản nợ đầu tiên cho ${view.contact.name} để bắt đầu '

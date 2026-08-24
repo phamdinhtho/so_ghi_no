@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../utils/date_format.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// One tappable date field, used for **both** dates on the form.
 ///
@@ -95,11 +96,10 @@ class DateField extends StatelessWidget {
           child: InputDecorator(
             decoration: InputDecoration(
               labelText: label,
-              border: const OutlineInputBorder(),
-              prefixIcon: const Icon(Icons.event_outlined),
+              prefixIcon: const Icon(AppIcons.calendar),
               suffixIcon: clearable && hasValue
                   ? IconButton(
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(AppIcons.clear),
                       tooltip: 'Bỏ hạn trả',
                       // Clears just this field — the user must never have to
                       // abandon the whole form to undo one optional date.
@@ -124,7 +124,7 @@ class DateField extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  Icons.warning_amber_rounded,
+                  AppIcons.warning,
                   size: 16,
                   // colors.overdue, not scheme.error: nothing is invalid here.
                   // The pair of dates is almost certainly swapped, but a real

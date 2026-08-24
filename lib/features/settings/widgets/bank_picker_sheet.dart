@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../data/bank_directory.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Picks a bank from the bundled catalogue (`BF-SET-03` step 3).
 ///
@@ -55,7 +56,7 @@ class _BankPickerSheetState extends State<BankPickerSheet> {
                   onChanged: _search,
                   autofocus: true,
                   decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: Icon(AppIcons.search),
                     labelText: 'Tìm theo tên hoặc mã',
                     hintText: 'Vietcombank, Ngoại thương, 970436…',
                   ),
@@ -72,7 +73,7 @@ class _BankPickerSheetState extends State<BankPickerSheet> {
                     child: Column(
                       children: [
                         Icon(
-                          Icons.search_off,
+                          AppIcons.searchEmpty,
                           size: 40,
                           color: context.scheme.onSurfaceVariant,
                         ),

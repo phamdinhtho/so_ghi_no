@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../providers/app_providers.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Search box and the filter chips, at the top of Sổ nợ (`BF-OVW-03`).
 ///
@@ -68,7 +69,7 @@ class _LedgerSearchBarState extends ConsumerState<LedgerSearchBar> {
                 ref.read(ledgerSearchProvider.notifier).state = value,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const Icon(AppIcons.search),
               hintText: 'Tìm theo tên hoặc số điện thoại',
               isDense: true,
               suffixIcon: query.isEmpty
@@ -76,10 +77,9 @@ class _LedgerSearchBarState extends ConsumerState<LedgerSearchBar> {
                   : IconButton(
                       onPressed: () =>
                           ref.read(ledgerSearchProvider.notifier).state = '',
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(AppIcons.clear),
                       tooltip: 'Xoá từ khoá',
                     ),
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

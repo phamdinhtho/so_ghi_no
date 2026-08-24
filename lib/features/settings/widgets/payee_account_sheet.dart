@@ -10,6 +10,7 @@ import '../../../data/models/app_settings.dart';
 import '../../../data/models/payee_account.dart';
 import '../../../providers/app_providers.dart';
 import 'bank_picker_sheet.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// The form behind `BF-SET-03`: which bank, which account, whose name.
 ///
@@ -149,7 +150,6 @@ class _PayeeAccountSheetState extends ConsumerState<PayeeAccountSheet> {
               decoration: InputDecoration(
                 labelText: 'Ngân hàng',
                 errorText: _bankError,
-                border: const OutlineInputBorder(),
               ),
               child: InkWell(
                 onTap: _pickBank,
@@ -165,7 +165,7 @@ class _PayeeAccountSheetState extends ConsumerState<PayeeAccountSheet> {
                             : context.text.bodyLarge,
                       ),
                     ),
-                    const Icon(Icons.arrow_drop_down),
+                    const Icon(AppIcons.dropdown),
                   ],
                 ),
               ),
@@ -197,7 +197,6 @@ class _PayeeAccountSheetState extends ConsumerState<PayeeAccountSheet> {
               decoration: const InputDecoration(
                 labelText: 'Số tài khoản',
                 helperText: 'Dán được — dấu cách và gạch sẽ tự bỏ',
-                border: OutlineInputBorder(),
               ),
             ),
 
@@ -210,7 +209,6 @@ class _PayeeAccountSheetState extends ConsumerState<PayeeAccountSheet> {
                 // `EC-04` — nobody is asked to type without diacritics. Folding
                 // for the QR happens where the QR is built.
                 helperText: 'Ghi có dấu bình thường',
-                border: OutlineInputBorder(),
               ),
             ),
 

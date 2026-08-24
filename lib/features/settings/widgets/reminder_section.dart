@@ -5,6 +5,7 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../data/models/app_settings.dart';
 import '../../../providers/app_providers.dart';
 import '../../../utils/debt_calc.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// The switch for `BF-RMD-01`, and the only place this app asks for a permission.
 ///
@@ -91,12 +92,12 @@ class _ReminderSectionState extends ConsumerState<ReminderSection> {
             'Thông báo trước ${DebtCalc.dueSoonWindowDays} ngày và đúng ngày '
             'tới hạn. Không nhắc lại sau khi đã quá hạn.',
           ),
-          secondary: const Icon(Icons.notifications_active_outlined),
+          secondary: const Icon(AppIcons.reminder),
         ),
         if (enabled && pending == 0)
           const ListTile(
             dense: true,
-            leading: Icon(Icons.info_outline),
+            leading: Icon(AppIcons.info),
             title: Text(
               'Chưa có lịch nhắc nào — sổ hiện không có khoản nợ nào còn hạn '
               'phía trước.',

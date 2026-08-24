@@ -62,7 +62,6 @@ class AmountField extends ConsumerWidget {
         // currency (`BR-04`) and saying so costs nothing.
         suffixText: ref.watch(currencySymbolProvider),
         errorText: errorText,
-        border: const OutlineInputBorder(),
       ),
     );
   }

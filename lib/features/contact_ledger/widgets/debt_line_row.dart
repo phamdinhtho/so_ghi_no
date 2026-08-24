@@ -7,6 +7,7 @@ import '../../../core/widgets/money_text.dart';
 import '../../../data/models/debt_direction.dart';
 import '../../../providers/app_providers.dart';
 import '../../../utils/date_format.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// One debt in a contact's ledger: which way it goes, when it started, what is
 /// still owed on it, and what state it is in.
@@ -43,7 +44,7 @@ class DebtLineRow extends StatelessWidget {
               // Encoding number one of four: the direction is in an icon, so it
               // survives both colour-blindness and a muted settled amount.
               Icon(
-                isLend ? Icons.call_made : Icons.call_received,
+                isLend ? AppIcons.lend : AppIcons.borrow,
                 color: isLend
                     ? context.colors.receivable
                     : context.colors.payable,
@@ -114,7 +115,7 @@ class DebtLineRow extends StatelessWidget {
                 muted: isSettled,
               ),
               Icon(
-                Icons.chevron_right,
+                AppIcons.chevronRight,
                 color: context.colors.onSurfaceMuted,
                 semanticLabel: null,
               ),

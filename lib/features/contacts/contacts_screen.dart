@@ -15,6 +15,7 @@ import '../overview/overview_state.dart';
 import 'widgets/contact_form_sheet.dart';
 import 'widgets/delete_contact_dialog.dart';
 import 'widgets/ledger_search_bar.dart';
+import '../../core/theme/app_icons.dart';
 
 /// Sổ nợ — the contact list, each row showing that person's net balance.
 ///
@@ -83,15 +84,12 @@ class ContactsScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.edit_outlined),
+              leading: const Icon(AppIcons.edit),
               title: const Text('Sửa'),
               onTap: () => Navigator.of(sheetContext).pop(_RowAction.edit),
             ),
             ListTile(
-              leading: Icon(
-                Icons.delete_outline,
-                color: sheetContext.scheme.error,
-              ),
+              leading: Icon(AppIcons.delete, color: sheetContext.scheme.error),
               title: Text(
                 'Xoá',
                 style: TextStyle(color: sheetContext.scheme.error),
@@ -125,12 +123,12 @@ class ContactsScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton(
         onPressed: () => ContactFormSheet.show(context),
         tooltip: 'Thêm đối tác',
-        child: const Icon(Icons.person_add_alt),
+        child: const Icon(AppIcons.addContact),
       ),
       body: view.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => AppEmptyState(
-          icon: Icons.error_outline,
+          icon: AppIcons.error,
           title: 'Không đọc được danh sách',
           message: '$error',
         ),
@@ -139,7 +137,7 @@ class ContactsScreen extends ConsumerWidget {
           // field over nothing is a control that cannot do anything.
           if (data.total == 0) {
             return AppEmptyState(
-              icon: Icons.person_add_alt_outlined,
+              icon: AppIcons.addContact,
               title: 'Chưa có ai trong sổ',
               message: 'Thêm người đầu tiên để bắt đầu ghi nợ.',
               actionLabel: 'Thêm người đầu tiên',
@@ -164,7 +162,7 @@ class ContactsScreen extends ConsumerWidget {
                     // state, once in the bank picker, where a confidently worded
                     // message turned a matching bug into a lie.
                     ? AppEmptyState(
-                        icon: Icons.search_off,
+                        icon: AppIcons.searchEmpty,
                         title: 'Không có đối tác nào khớp',
                         message:
                             'Sổ vẫn còn ${data.total} đối tác — đang bị thu hẹp '

@@ -6,6 +6,7 @@ import '../../../core/widgets/app_empty_state.dart';
 import '../../../data/models/payment.dart';
 import '../../../utils/date_format.dart';
 import '../../contact_ledger/widgets/payment_row.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Every payment recorded against one debt, each with a delete action (REQ-11).
 ///
@@ -45,7 +46,7 @@ class PaymentHistoryList extends StatelessWidget {
       // and sharing copy between the two would tell a user their debt had
       // vanished when in fact they simply have not paid anything yet.
       return const AppEmptyState(
-        icon: Icons.payments_outlined,
+        icon: AppIcons.payment,
         title: 'Chưa ghi lần trả nào',
         message:
             'Khoản này chưa được trả đồng nào. Ghi lần trả đầu tiên ở '
@@ -80,7 +81,7 @@ class PaymentHistoryList extends StatelessWidget {
                       'Xoá lần trả ngày '
                       '${formatDisplayDate(payment.date)}',
                   // Decorative: the tooltip above already names the action.
-                  icon: const Icon(Icons.delete_outline, semanticLabel: null),
+                  icon: const Icon(AppIcons.delete, semanticLabel: null),
                   color: context.colors.onSurfaceMuted,
                   // Stated rather than inherited: the tap target must stay
                   // ≥48×48 even if a theme shrinks the icon (docs/widgets.md).

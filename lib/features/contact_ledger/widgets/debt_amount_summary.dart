@@ -8,6 +8,7 @@ import '../../../data/models/debt.dart';
 import '../../../providers/app_providers.dart';
 import '../../../utils/debt_calc.dart';
 import '../../../utils/number_format.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Gốc / Đã trả / Còn lại for one debt.
 ///
@@ -173,7 +174,7 @@ class _OverpaidNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, color: tint, semanticLabel: null),
+          Icon(AppIcons.info, color: tint, semanticLabel: null),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

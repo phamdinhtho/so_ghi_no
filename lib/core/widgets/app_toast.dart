@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_spacing.dart';
 import '../theme/context_ext.dart';
+import '../theme/app_icons.dart';
 
 /// Transient success/error feedback.
 ///
@@ -67,7 +68,7 @@ class _ToastBody extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  isError ? Icons.error_outline : Icons.check_circle_outline,
+                  isError ? AppIcons.error : AppIcons.success,
                   size: 20,
                   color: isError ? scheme.onError : scheme.onInverseSurface,
                   semanticLabel: isError ? 'Lỗi' : 'Thành công',

@@ -178,7 +178,6 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
               helperText: _nameError == null
                   ? _duplicateNotice(existing)
                   : null,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -186,19 +185,13 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
             controller: _phone,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Số điện thoại',
-              border: OutlineInputBorder(),
-            ),
+            decoration: const InputDecoration(labelText: 'Số điện thoại'),
           ),
           const SizedBox(height: AppSpacing.md),
           TextField(
             controller: _note,
             maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'Ghi chú',
-              border: OutlineInputBorder(),
-            ),
+            decoration: const InputDecoration(labelText: 'Ghi chú'),
           ),
           const SizedBox(height: AppSpacing.xl),
           Row(
