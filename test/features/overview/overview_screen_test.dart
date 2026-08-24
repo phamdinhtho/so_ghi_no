@@ -19,6 +19,9 @@ void main() {
     required int payable,
     required int overdueCount,
     required int debtCount,
+    // Defaults to zero so every existing case keeps asserting what it always
+    // did: with nothing due soon the card does not render at all (`AF-01`).
+    int dueSoonCount = 0,
     bool dark = false,
   }) async {
     final summary = AsyncData<LedgerSummary>((
@@ -26,6 +29,7 @@ void main() {
       payable: payable,
       net: receivable - payable,
       overdueCount: overdueCount,
+      dueSoonCount: dueSoonCount,
       debtCount: debtCount,
     ));
 

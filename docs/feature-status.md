@@ -33,7 +33,9 @@ task thật.
 | `BF-RMD-02` | Phiếu nhắc nợ có mã QR | ✅ đã ship | `features/reminder/` — `reminder_slip_screen.dart`, `slip_export.dart`, `widgets/reminder_slip_card.dart` · `utils/{vietqr,ascii_fold}.dart` |
 | [BF-EXP-01](business_specs/BF-EXP-01-xuat-du-lieu.md) | Xuất toàn bộ sổ ra file | ✅ đã ship | `data/backup/backup_codec.dart` · `features/backup/{backup_section,backup_flows}.dart` |
 | [BF-EXP-02](business_specs/BF-EXP-02-nhap-du-lieu.md) | Nhập lại sổ từ file | ✅ đã ship | `data/repositories/backup_repository.dart` · `features/backup/widgets/import_confirm_dialog.dart` |
-| v1.1 còn lại | (xem roadmap) | ⬜ chưa làm | — |
+| [BF-OVW-03](business_specs/BF-OVW-03-tim-kiem-loc.md) | Tìm kiếm & lọc sổ nợ | ✅ đã ship | `utils/text_search.dart` · `providers/app_providers.dart` (`ledgerRowsProvider`) · `features/contacts/widgets/ledger_search_bar.dart` |
+| [BF-DEBT-03](business_specs/BF-DEBT-03-canh-bao-han.md) | Cảnh báo hạn trả | ✅ đã ship | `utils/debt_calc.dart` (`isDueSoon`, `daysUntilDue`, `dueSoonCount`) · `core/widgets/debt_status_badge.dart` · `features/overview/overview_screen.dart` |
+| `BF-RMD-01` | Nhắc hạn trả nợ (thông báo) | ⬜ chưa làm — **thêm quyền** | — |
 
 ### Một điều về cặp `EXP` mà code map không nói ra
 

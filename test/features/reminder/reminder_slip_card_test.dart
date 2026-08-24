@@ -59,6 +59,8 @@ void main() {
       status: DebtStatus.partial,
       isOverdue: isOverdue,
       daysOverdue: daysOverdue,
+      isDueSoon: false,
+      daysUntilDue: null,
     ),
     payee: account,
     bank: bankForBin(account?.bankBin),

@@ -472,6 +472,8 @@ class _StoredFigures extends StatelessWidget {
                 status: figures.status,
                 isOverdue: figures.isOverdue,
                 daysOverdue: figures.daysOverdue,
+                isDueSoon: figures.isDueSoon,
+                daysUntilDue: figures.daysUntilDue,
               ),
             ),
           ],

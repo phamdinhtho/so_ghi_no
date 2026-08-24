@@ -73,11 +73,11 @@ Trạng thái: `📄 có spec` = file trong folder này đã viết · `⬜ chư
 
 | Mã | Tính năng | Trạng thái |
 |---|---|---|
-| `BF-DEBT-03` | Hạn trả & cảnh báo quá hạn | ⬜ chưa có file |
+| [BF-DEBT-03](BF-DEBT-03-canh-bao-han.md) | Cảnh báo hạn trả (sắp tới hạn, quá hạn) | ✅ đã ship |
 | `BF-RMD-01` | Nhắc hạn trả nợ (thông báo) | ⬜ chưa có file |
 | [BF-RMD-02](BF-RMD-02-phieu-nhac-no.md) | Phiếu nhắc nợ có mã QR chuyển tiền | ✅ đã ship |
 | [BF-SET-03](BF-SET-03-tai-khoan-nhan-tien.md) | Tài khoản nhận tiền của tôi | ✅ đã ship |
-| [BF-OVW-03](BF-OVW-03-tim-kiem-loc.md) | Tìm kiếm & lọc sổ nợ | 📄 có spec |
+| [BF-OVW-03](BF-OVW-03-tim-kiem-loc.md) | Tìm kiếm & lọc sổ nợ | ✅ đã ship |
 
 ⚠️ `BF-RMD-01` và `BF-RMD-02` **khác tính năng**, cùng nhóm mã nên rất dễ
 nhầm. `BF-RMD-01`: hệ thống nhắc **người dùng** (thông báo trên máy, cần quyền

@@ -298,6 +298,11 @@ typedef LedgerSummary = ({
   int payable,
   int net,
   int overdueCount,
+
+  /// `BR-37` — how many debts fall due within the next week. Independent of
+  /// [overdueCount], not a subset of it: a debt is one or the other, never both
+  /// (`BR-38`).
+  int dueSoonCount,
   int debtCount,
 });
 
@@ -325,6 +330,7 @@ final ledgerSummaryProvider = Provider<AsyncValue<LedgerSummary>>((ref) {
     payable: DebtCalc.totalPayable(debtList, paymentList),
     net: DebtCalc.netBalance(debtList, paymentList),
     overdueCount: DebtCalc.overdueCount(debtList, paymentList, today),
+    dueSoonCount: DebtCalc.dueSoonCount(debtList, paymentList, today),
     // Every debt, settled included. The screen needs it to tell "no debts ever"
     // apart from "all debts settled" — two facts that must not share copy.
     debtCount: debtList.length,
@@ -467,7 +473,7 @@ final debtDetailProvider = Provider.autoDispose
 final selectedTabProvider = StateProvider<int>((ref) => 0);
 
 /// Which slice of the book the contact list is showing.
-enum LedgerFilter { all, receivable, payable, overdue }
+enum LedgerFilter { all, receivable, payable, dueSoon, overdue }
 
 final ledgerFilterProvider = StateProvider<LedgerFilter>(
   (ref) => LedgerFilter.all,
@@ -684,6 +690,12 @@ typedef LedgerRow = ({
   /// filter, and comes from `DebtCalc` — the screen never decides what "overdue"
   /// means (project rule 2).
   bool hasOverdue,
+
+  /// At least one debt inside the due-soon window (`BR-37`).
+  ///
+  /// Independent of [hasOverdue], not an else-branch of it: `EC-10` — one person
+  /// can have a late debt and a nearly-due one, and those are two separate jobs.
+  bool hasDueSoon,
 });
 
 /// The ledger list after search and filter.
@@ -729,6 +741,8 @@ final ledgerRowsProvider = Provider<AsyncValue<LedgerView>>((ref) {
     final totals = DebtCalc.contactTotals(contact.id, debtList, paymentList);
     final hasOverdue =
         DebtCalc.overdueCount(theirDebts, paymentList, today) > 0;
+    final hasDueSoon =
+        DebtCalc.dueSoonCount(theirDebts, paymentList, today) > 0;
 
     final keep = switch (filter) {
       LedgerFilter.all => true,
@@ -737,6 +751,7 @@ final ledgerRowsProvider = Provider<AsyncValue<LedgerView>>((ref) {
       // remaining and does not put anyone in `phải thu` either.
       LedgerFilter.receivable => totals.receivable > 0,
       LedgerFilter.payable => totals.payable > 0,
+      LedgerFilter.dueSoon => hasDueSoon,
       LedgerFilter.overdue => hasOverdue,
     };
     if (!keep) continue;
@@ -746,6 +761,7 @@ final ledgerRowsProvider = Provider<AsyncValue<LedgerView>>((ref) {
       totals: totals,
       debtCount: theirDebts.length,
       hasOverdue: hasOverdue,
+      hasDueSoon: hasDueSoon,
     ));
   }
 

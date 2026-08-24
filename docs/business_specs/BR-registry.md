@@ -198,3 +198,24 @@ App đã vi phạm luật này một lần ở danh mục ngân hàng (2026-08-2
 không ra Vietcombank, và empty state khi đó **khẳng định sai** rằng app không hỗ
 trợ ngân hàng đó. Bài học kèm theo: một empty state viết chắc chắn biến bug tìm
 kiếm thành **lời nói dối**.
+
+## Cảnh báo hạn
+
+**BR-37** — Một khoản là **sắp tới hạn** khi còn **≤ 7 ngày** tới hạn trả, **chưa
+quá hạn** và **chưa tất toán**. Cửa sổ này **cố định**, không phải cài đặt.
+*Vì sao 7 và không phải 3*: cảnh báo này chỉ được **nhìn thấy khi người dùng mở
+app**. Chưa có thông báo hẹn giờ nào (`BF-RMD-01`), nên với người mở app mỗi tuần
+một lần thì cửa sổ 3 ngày là **vô hình** — họ sẽ chỉ thấy khoản đó lúc nó đã quá
+hạn, tức đúng lúc cảnh báo mất hết tác dụng.
+*Vì sao cố định*: một cài đặt cho thứ mà không ai có ý kiến gì cho tới lúc bị làm
+phiền là một cài đặt không ai đổi và ai cũng phải đọc qua. Con số này sẽ **bớt
+quan trọng** khi `BF-RMD-01` có thông báo hẹn giờ — lúc đó mở lại để bàn.
+
+**BR-38** — Thứ tự ưu tiên khi nhiều trạng thái cùng thoả: **đã tất toán** →
+**quá hạn** → **sắp tới hạn** → **trả một phần** → **chưa trả**. Chỉ hiển thị
+**một** trạng thái, cái đứng trước.
+*Vì sao đã tất toán đứng đầu*: `BR-16` — khoản đã trả xong thoát khỏi mọi cảnh báo
+hạn, kể cả khi trả muộn. Đặt nó sau "quá hạn" là hiện cảnh báo cho một khoản không
+còn việc gì phải làm.
+*Vì sao quá hạn trên sắp tới hạn*: `BR-19` — người dùng cần cái phải hành động
+trước, và một khoản đã quá hạn thì "sắp tới hạn" là thông tin cũ.

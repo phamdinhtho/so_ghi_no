@@ -118,11 +118,21 @@ class OverviewScreen extends ConsumerWidget {
                   debtCount: data.debtCount,
                   onViewHistory: () => _goToLedger(ref),
                 )
-              else
+              else ...[
                 _OverdueCard(
                   count: data.overdueCount,
                   onTap: () => openLedgerFiltered(ref, LedgerFilter.overdue),
                 ),
+                // `AF-01` — nothing due soon means no row at all. A line reading
+                // "0 khoản sắp tới hạn" spends space to say there is nothing.
+                if (data.dueSoonCount > 0) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  _DueSoonCard(
+                    count: data.dueSoonCount,
+                    onTap: () => openLedgerFiltered(ref, LedgerFilter.dueSoon),
+                  ),
+                ],
+              ],
             ],
           );
         },
@@ -324,6 +334,50 @@ class _OverdueCard extends StatelessWidget {
               ),
               if (!isClear)
                 Icon(Icons.chevron_right, color: context.colors.onSurfaceMuted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "3 khoản sắp tới hạn" — `BF-DEBT-03`, and always tappable.
+///
+/// It only renders when the count is above zero, so unlike [_OverdueCard] there
+/// is no "good news" variant to guard against. That also means the tap always
+/// leads somewhere, which is the condition `BF-DEBT-03` puts on being allowed to
+/// show the count at all: this app already had one number that led nowhere for
+/// the whole of v1.0, and adding a second would repeat the mistake it just fixed.
+class _DueSoonCard extends StatelessWidget {
+  const _DueSoonCard({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            children: [
+              Icon(
+                Icons.event_outlined,
+                color: context.colors.dueSoon,
+                semanticLabel: 'Sắp tới hạn',
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  '$count khoản sắp tới hạn',
+                  style: context.text.bodyLarge,
+                ),
+              ),
+              Icon(Icons.chevron_right, color: context.colors.onSurfaceMuted),
             ],
           ),
         ),

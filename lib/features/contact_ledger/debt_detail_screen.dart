@@ -142,6 +142,8 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                           status: view.figures.status,
                           isOverdue: view.figures.isOverdue,
                           daysOverdue: view.figures.daysOverdue,
+                          isDueSoon: view.figures.isDueSoon,
+                          daysUntilDue: view.figures.daysUntilDue,
                         ),
                       ),
                       _InfoRow(

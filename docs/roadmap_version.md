@@ -58,11 +58,11 @@ tổng quan. Badge và thông báo là v1.1.
 
 | Mã | Tính năng |
 |---|---|
-| `BF-DEBT-03` | Hạn trả & cảnh báo quá hạn (badge, số ngày) |
-| `BF-RMD-01` | Nhắc hạn trả nợ (thông báo đẩy) |
-| `BF-OVW-03` | Tìm kiếm & lọc sổ nợ |
-| `BF-SET-03` | Tài khoản nhận tiền của tôi |
-| `BF-RMD-02` | Phiếu nhắc nợ có mã QR chuyển tiền |
+| `BF-DEBT-03` | ✅ Cảnh báo hạn trả — sắp tới hạn (7 ngày) + quá hạn |
+| `BF-RMD-01` | Nhắc hạn trả nợ (thông báo đẩy) — **còn lại duy nhất của v1.1** |
+| `BF-OVW-03` | ✅ Tìm kiếm & lọc sổ nợ |
+| `BF-SET-03` | ✅ Tài khoản nhận tiền của tôi |
+| `BF-RMD-02` | ✅ Phiếu nhắc nợ có mã QR chuyển tiền |
 
 `BF-RMD-01` sẽ cần `flutter_local_notifications` + `timezone` +
 `flutter_timezone`. **Chưa thêm vào `pubspec.yaml`** — dependency của một feature

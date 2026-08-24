@@ -72,6 +72,67 @@ abstract final class DebtCalc {
     return count;
   }
 
+  /// How wide the "sắp tới hạn" window is, in days — `BR-37`.
+  ///
+  /// Seven, and fixed rather than configurable. The reason is about the product,
+  /// not the number: this warning is only ever **seen when the user opens the
+  /// app**, because there is no scheduled notification yet (`BF-RMD-01`). For
+  /// somebody who opens the app weekly, a three-day window is invisible — they
+  /// would first see the debt once it was already overdue, which is exactly when
+  /// a warning has stopped being useful.
+  static const int dueSoonWindowDays = 7;
+
+  /// Days from today until [debt] falls due, or `null` when the question does
+  /// not apply.
+  ///
+  /// `null` for three different reasons, and lumping them together is correct
+  /// here because the answer is the same in all three — no deadline warning:
+  /// no due date at all (`BR-11`), already settled (`BR-16`), or already
+  /// overdue (`BR-38` — "quá hạn" outranks "sắp tới hạn", and once late the
+  /// countdown is stale information).
+  ///
+  /// `0` means **due today**, which is *not* overdue (`BR-20`). That is the
+  /// boundary this project gets wrong most often, and being a day early is the
+  /// worse direction: it accuses somebody of paying late while they are not.
+  static int? daysUntilDue(
+    Debt debt,
+    Iterable<Payment> payments,
+    DateTime today,
+  ) {
+    final dueDate = debt.dueDate;
+    if (dueDate == null) return null;
+    if (status(debt, payments) == DebtStatus.settled) return null;
+
+    final days = DateTime.parse(dueDate).difference(dateOnly(today)).inDays;
+    // Negative means the date has passed — that is `isOverdue`'s answer, not
+    // this one's.
+    return days < 0 ? null : days;
+  }
+
+  /// Whether [debt] is inside the [dueSoonWindowDays] window — `BR-37`.
+  static bool isDueSoon(Debt debt, Iterable<Payment> payments, DateTime today) {
+    final days = daysUntilDue(debt, payments, today);
+    // `<=` on purpose: `EC-02` — exactly seven days away **is** due soon.
+    return days != null && days <= dueSoonWindowDays;
+  }
+
+  /// How many of [debts] are due soon.
+  ///
+  /// Delegates rather than re-testing the conditions, for the same reason
+  /// [overdueCount] does: two places deciding what "due soon" means is two
+  /// places to disagree.
+  static int dueSoonCount(
+    Iterable<Debt> debts,
+    Iterable<Payment> payments,
+    DateTime today,
+  ) {
+    var count = 0;
+    for (final debt in debts) {
+      if (isDueSoon(debt, payments, today)) count += 1;
+    }
+    return count;
+  }
+
   /// Strips the time component so date comparisons cannot be thrown off by the
   /// hour the user happens to open the app.
   static DateTime dateOnly(DateTime value) =>
@@ -183,6 +244,14 @@ abstract final class DebtCalc {
         debtStatus != DebtStatus.settled &&
         DateTime.parse(dueDate).isBefore(dateOnly(today));
 
+    // Not overdue, not settled, has a date, and inside the window (`BR-37`).
+    // Computed here rather than by calling `daysUntilDue` so this stays the
+    // single pass the doc above promises.
+    final int? untilDue =
+        (dueDate == null || debtStatus == DebtStatus.settled || overdue)
+        ? null
+        : DateTime.parse(dueDate).difference(dateOnly(today)).inDays;
+
     return (
       paid: paidAmount,
       remaining: left,
@@ -191,6 +260,8 @@ abstract final class DebtCalc {
       daysOverdue: overdue
           ? dateOnly(today).difference(DateTime.parse(dueDate)).inDays
           : 0,
+      isDueSoon: untilDue != null && untilDue <= dueSoonWindowDays,
+      daysUntilDue: untilDue,
     );
   }
 
@@ -229,4 +300,16 @@ typedef DebtFigures = ({
 
   /// 0 when not overdue.
   int daysOverdue,
+
+  /// `BR-37` — inside the `dueSoonWindowDays` window, not yet overdue, not
+  /// settled.
+  bool isDueSoon,
+
+  /// Days until the deadline: `0` is **today**, `null` means the question does
+  /// not apply (no due date, settled, or already overdue).
+  ///
+  /// Nullable where [daysOverdue] uses `0` for "not applicable", and the
+  /// inconsistency is deliberate: here `0` is a **real answer** (due today), so
+  /// it cannot double as "no answer".
+  int? daysUntilDue,
 });

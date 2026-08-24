@@ -138,6 +138,8 @@ void main() {
         status: DebtStatus.partial,
         isOverdue: false,
         daysOverdue: 0,
+        isDueSoon: false,
+        daysUntilDue: null,
       );
       expect(canRemind(debt(), figures), isTrue);
     });
@@ -153,6 +155,8 @@ void main() {
         status: DebtStatus.open,
         isOverdue: true,
         daysOverdue: 30,
+        isDueSoon: false,
+        daysUntilDue: null,
       );
       expect(
         canRemind(debt(direction: DebtDirection.borrow), figures),
@@ -167,6 +171,8 @@ void main() {
         status: DebtStatus.settled,
         isOverdue: false,
         daysOverdue: 0,
+        isDueSoon: false,
+        daysUntilDue: null,
       );
       expect(canRemind(debt(), figures), isFalse);
     });
@@ -180,6 +186,8 @@ void main() {
         status: DebtStatus.settled,
         isOverdue: false,
         daysOverdue: 0,
+        isDueSoon: false,
+        daysUntilDue: null,
       );
       expect(canRemind(debt(), figures), isFalse);
     });

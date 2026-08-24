@@ -5,7 +5,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../providers/app_providers.dart';
 
-/// Search box and the four filters, at the top of Sổ nợ (`BF-OVW-03`).
+/// Search box and the filter chips, at the top of Sổ nợ (`BF-OVW-03`).
 ///
 /// A `StatefulWidget` for one reason: the [TextEditingController]. The query
 /// itself lives in a provider so the list can be derived from it, but the
@@ -113,6 +113,7 @@ class _LedgerSearchBarState extends ConsumerState<LedgerSearchBar> {
     LedgerFilter.all => 'Tất cả',
     LedgerFilter.receivable => 'Phải thu',
     LedgerFilter.payable => 'Phải trả',
+    LedgerFilter.dueSoon => 'Sắp tới hạn',
     LedgerFilter.overdue => 'Quá hạn',
   };
 }

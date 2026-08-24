@@ -1,6 +1,6 @@
 # BF-OVW-03 — Tìm kiếm & lọc sổ nợ
 
-> **Version**: v1.1 · **Trạng thái**: 📄 có spec
+> **Version**: v1.1 · **Trạng thái**: ✅ đã ship
 > **Liên quan mô hình**: [../domain_model.md](../domain_model.md) — `Contact`,
 > `Debt`, `Payment`. Không thêm khái niệm mới; đây là **cách xem**, không phải
 > dữ liệu mới.
@@ -34,7 +34,8 @@ có cách lọc.
 2. Hệ thống hiện **toàn bộ** đối tác, không lọc gì (`BR-35`).
 3. Người dùng gõ một phần tên vào ô tìm kiếm.
 4. Hệ thống thu hẹp danh sách **ngay khi gõ**, không cần bấm tìm.
-5. Người dùng chọn một bộ lọc: *tất cả · phải thu · phải trả · quá hạn*.
+5. Người dùng chọn một bộ lọc: *tất cả · phải thu · phải trả · sắp tới hạn ·
+   quá hạn*. (Chip *sắp tới hạn* land cùng `BF-DEBT-03` — xem mục 10.)
 6. Hệ thống thu hẹp thêm — tìm kiếm và bộ lọc áp **đồng thời**.
 7. Hệ thống cho biết đang xem **bao nhiêu trên tổng bao nhiêu**.
 8. Người dùng chạm một đối tác và vào sổ của người đó.
@@ -197,6 +198,10 @@ app.
   chú sẽ trả về một đối tác mà **tên họ không chứa từ đó**, và người dùng không
   hiểu vì sao người này có trong danh sách. Nếu cần tìm theo ghi chú thì đó là
   tìm kiếm **khoản nợ**, một danh sách khác, và là một `BF-` khác.
-- **Bộ lọc *quá hạn* có nên gộp cả *sắp tới hạn* không?** Bản này **không** — bốn
-  bộ lọc, không hơn. "Sắp tới hạn" cần chốt *sắp* là bao nhiêu ngày, và đó là câu
-  hỏi của `BF-DEBT-03`, không phải của tính năng này.
+- **Bộ lọc *quá hạn* có nên gộp cả *sắp tới hạn* không?** ✅ **Đã giải quyết
+  2026-08-24 — và câu trả lời là KHÔNG GỘP, mà THÊM một bộ lọc thứ năm.**
+  Lúc viết mục này, lý do hoãn là *"sắp" là bao nhiêu ngày chưa chốt*, không phải
+  *"bốn là con số đúng"*. `BF-DEBT-03` chốt 7 ngày (`BR-37`), nên điều kiện hoãn
+  hết hiệu lực và chip *Sắp tới hạn* land cùng nó. **Không gộp** vào *quá hạn*:
+  hai trạng thái loại trừ nhau (`BR-38`) và ứng với hai việc khác nhau — một cái
+  là nhắc trước, một cái là đòi sau.
