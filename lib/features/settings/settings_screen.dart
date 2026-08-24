@@ -8,6 +8,7 @@ import '../../providers/app_providers.dart';
 import '../backup/backup_section.dart';
 import 'widgets/currency_section.dart';
 import 'widgets/payee_account_section.dart';
+import 'widgets/reminder_section.dart';
 
 /// Cài đặt — theme, currency label, and the one thing users must understand
 /// before they trust this app with 200 debts: the data lives here and nowhere
@@ -61,6 +62,12 @@ class SettingsScreen extends ConsumerWidget {
             const Divider(),
             const _SectionHeader('Đơn vị tiền'),
             CurrencySection(settings: data),
+            const Divider(),
+            // `BF-RMD-01`. Above the payee account because it is about the
+            // ledger the user already has, not about a new piece of information
+            // they have to go and look up.
+            const _SectionHeader('Nhắc hạn'),
+            ReminderSection(settings: data),
             const Divider(),
             // `BF-SET-03`. Sits above "Dữ liệu" because it is the only setting
             // that is the user's own information rather than a preference —

@@ -219,3 +219,27 @@ hạn, kể cả khi trả muộn. Đặt nó sau "quá hạn" là hiện cảnh
 còn việc gì phải làm.
 *Vì sao quá hạn trên sắp tới hạn*: `BR-19` — người dùng cần cái phải hành động
 trước, và một khoản đã quá hạn thì "sắp tới hạn" là thông tin cũ.
+
+## Thông báo nhắc hạn
+
+**BR-39** — Thông báo là **nhắc trước**, không phải đòi sau. Chỉ hẹn ở hai mốc:
+**7 ngày trước hạn** (đúng lúc khoản vào cửa sổ `BR-37`) và **đúng ngày tới hạn**.
+Sau khi đã quá hạn thì **không** nhắc nữa.
+*Vì sao không nhắc sau*: nhắc lại một khoản đã quá hạn là nhắc người dùng một điều
+họ đã biết, mỗi ngày, về một việc họ đang tránh. Đó là cách nhanh nhất để họ tắt
+toàn bộ thông báo của app — và mất luôn cả những lời nhắc **có ích**. Cảnh báo trong
+app (`BF-DEBT-03`) vẫn hiện khoản quá hạn; nó ở đó khi người dùng sẵn sàng nhìn.
+
+**BR-40** — Thông báo đã hẹn phải bị **huỷ ngay** khi khoản nợ tất toán, bị xoá,
+hoặc đổi hạn trả.
+*Vì sao đây là luật chứ không phải chi tiết*: một thông báo nhắc trả một khoản
+**đã trả xong** không chỉ sai một lần — nó dạy người dùng rằng thông báo của app
+không đáng tin, và sau đó **mọi** thông báo đúng cũng bị bỏ qua. Một lần sai làm
+hỏng cả kênh.
+
+**BR-41** — Người dùng từ chối quyền thông báo thì tính năng **im lặng tắt**: không
+hỏi lại, không banner nhắc nhở, và **mọi cảnh báo trong app vẫn nguyên**. Bật lại
+được từ Cài đặt, do người dùng chủ động.
+*Vì sao*: xin lại một quyền đã bị từ chối là cách app đánh mất thiện chí nhanh nhất,
+và ở app này nó còn vô nghĩa — `BF-DEBT-03` đã hiển thị đủ thông tin về hạn ngay
+trong app. Thông báo là **tiện thêm**, không phải điều kiện để dùng sổ.

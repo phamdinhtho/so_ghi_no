@@ -11,6 +11,11 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Required by flutter_local_notifications (BF-RMD-01): it uses
+        // java.time, which needs backporting on the older API levels this app
+        // still supports. Without this the release build fails outright at
+        // :app:checkReleaseAarMetadata — loudly, which is the good case.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -37,6 +42,13 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+dependencies {
+    // The backport itself. Pinned rather than floating: a version bump here
+    // changes bytecode on every API level below the desugaring target, and
+    // that is not something to inherit silently from a transitive update.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
 flutter {

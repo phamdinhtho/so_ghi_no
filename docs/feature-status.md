@@ -35,7 +35,20 @@ task thật.
 | [BF-EXP-02](business_specs/BF-EXP-02-nhap-du-lieu.md) | Nhập lại sổ từ file | ✅ đã ship | `data/repositories/backup_repository.dart` · `features/backup/widgets/import_confirm_dialog.dart` |
 | [BF-OVW-03](business_specs/BF-OVW-03-tim-kiem-loc.md) | Tìm kiếm & lọc sổ nợ | ✅ đã ship | `utils/text_search.dart` · `providers/app_providers.dart` (`ledgerRowsProvider`) · `features/contacts/widgets/ledger_search_bar.dart` |
 | [BF-DEBT-03](business_specs/BF-DEBT-03-canh-bao-han.md) | Cảnh báo hạn trả | ✅ đã ship | `utils/debt_calc.dart` (`isDueSoon`, `daysUntilDue`, `dueSoonCount`) · `core/widgets/debt_status_badge.dart` · `features/overview/overview_screen.dart` |
-| `BF-RMD-01` | Nhắc hạn trả nợ (thông báo) | ⬜ chưa làm — **thêm quyền** | — |
+| [BF-RMD-01](business_specs/BF-RMD-01-thong-bao-nhac-han.md) | Nhắc hạn trả nợ | ✅ đã ship — **bản đơn giản** | `utils/reminder_schedule.dart` (thuần) · `data/notifications/reminder_service.dart` (nền tảng) · `features/settings/widgets/reminder_section.dart` |
+
+### `BF-RMD-01` — hai điều code map không nói ra
+
+**Toàn bộ quyết định nằm ở `planReminders`, một hàm thuần.** `ReminderService` chỉ
+bảo hệ điều hành làm cho thực tế khớp với danh sách đó. Đó là lý do mọi luật của
+tính năng có test thường, và cũng là lý do `sync()` **xoá sạch rồi hẹn lại** thay
+vì so sánh khác biệt: `BR-40` trở thành **cấu trúc** chứ không phải thứ phải nhớ —
+khoản đã tất toán/xoá/đổi hạn đơn giản không có trong danh sách mới.
+
+**Ba thứ cố tình cắt** trong bản đơn giản (`BF-RMD-01` §10): thông báo không
+deep-link vào bộ lọc, không gộp nhiều khoản cùng ngày, và giờ nhận cố định 8h.
+Đọc §10 trước khi "bổ sung" — cái thứ hai không phải tuỳ chọn thêm mà là bài toán
+khác (nội dung phải tính lúc NỔ, mà lịch cục bộ thì nội dung cố định lúc HẸN).
 
 ### Một điều về cặp `EXP` mà code map không nói ra
 

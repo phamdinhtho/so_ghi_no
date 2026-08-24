@@ -25,10 +25,17 @@ abstract class AppSettings with _$AppSettings {
     /// `BF-RMD-02` `AF-02` branches on exactly that, still producing a slip,
     /// just without a code.
     PayeeAccount? payee,
+
+    /// `BF-RMD-01`. Off by default, and that is the only defensible default: the
+    /// switch turning on is what triggers the permission prompt, so defaulting it
+    /// to `true` would have the app asking for a permission the user never went
+    /// looking for.
+    @Default(false) bool remindersEnabled,
   }) = _AppSettings;
 
   static const keyThemeMode = 'theme_mode';
   static const keyCurrencyCode = 'currency_code';
+  static const keyRemindersEnabled = 'reminders_enabled';
 
   /// Builds from raw `key -> value` rows. Unknown keys are ignored and missing
   /// keys fall back to the defaults, so a settings row written by a newer build
@@ -40,12 +47,16 @@ abstract class AppSettings with _$AppSettings {
       _ => ThemeMode.system,
     },
     currencyCode: rows[keyCurrencyCode] ?? 'VND',
+    // Anything other than the literal 'true' reads as off, so a corrupt or
+    // half-written row fails closed — silence rather than surprise alarms.
+    remindersEnabled: rows[keyRemindersEnabled] == 'true',
     payee: PayeeAccount.fromRows(rows),
   );
 
   Map<String, String> toRows() => {
     keyThemeMode: themeMode.name,
     keyCurrencyCode: currencyCode,
+    keyRemindersEnabled: remindersEnabled.toString(),
     // Spread rather than three lines here, so that clearing the account stays
     // one decision in one place — see `PayeeAccount.toRows` for why the empty
     // rows have to be written instead of omitted.

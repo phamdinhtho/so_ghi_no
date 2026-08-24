@@ -20,7 +20,11 @@ mixin _$AppSettings {
 /// (`BF-SET-03`). `null` means never configured or since cleared — and
 /// `BF-RMD-02` `AF-02` branches on exactly that, still producing a slip,
 /// just without a code.
- PayeeAccount? get payee;
+ PayeeAccount? get payee;/// `BF-RMD-01`. Off by default, and that is the only defensible default: the
+/// switch turning on is what triggers the permission prompt, so defaulting it
+/// to `true` would have the app asking for a permission the user never went
+/// looking for.
+ bool get remindersEnabled;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,16 +35,16 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee)&&(identical(other.remindersEnabled, remindersEnabled) || other.remindersEnabled == remindersEnabled));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee);
+int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee,remindersEnabled);
 
 @override
 String toString() {
-  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee)';
+  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee, remindersEnabled: $remindersEnabled)';
 }
 
 
@@ -51,7 +55,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- ThemeMode themeMode, String currencyCode, PayeeAccount? payee
+ ThemeMode themeMode, String currencyCode, PayeeAccount? payee, bool remindersEnabled
 });
 
 
@@ -68,12 +72,13 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,Object? remindersEnabled = null,}) {
   return _then(_self.copyWith(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
 as String,payee: freezed == payee ? _self.payee : payee // ignore: cast_nullable_to_non_nullable
-as PayeeAccount?,
+as PayeeAccount?,remindersEnabled: null == remindersEnabled ? _self.remindersEnabled : remindersEnabled // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of AppSettings
@@ -170,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee,  bool remindersEnabled)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.themeMode,_that.currencyCode,_that.payee);case _:
+return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEnabled);case _:
   return orElse();
 
 }
@@ -191,10 +196,10 @@ return $default(_that.themeMode,_that.currencyCode,_that.payee);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee,  bool remindersEnabled)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.themeMode,_that.currencyCode,_that.payee);case _:
+return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEnabled);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +216,10 @@ return $default(_that.themeMode,_that.currencyCode,_that.payee);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee,  bool remindersEnabled)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.themeMode,_that.currencyCode,_that.payee);case _:
+return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEnabled);case _:
   return null;
 
 }
@@ -226,7 +231,7 @@ return $default(_that.themeMode,_that.currencyCode,_that.payee);case _:
 
 
 class _AppSettings extends AppSettings {
-  const _AppSettings({this.themeMode = ThemeMode.system, this.currencyCode = 'VND', this.payee}): super._();
+  const _AppSettings({this.themeMode = ThemeMode.system, this.currencyCode = 'VND', this.payee, this.remindersEnabled = false}): super._();
   
 
 @override@JsonKey() final  ThemeMode themeMode;
@@ -238,6 +243,11 @@ class _AppSettings extends AppSettings {
 /// `BF-RMD-02` `AF-02` branches on exactly that, still producing a slip,
 /// just without a code.
 @override final  PayeeAccount? payee;
+/// `BF-RMD-01`. Off by default, and that is the only defensible default: the
+/// switch turning on is what triggers the permission prompt, so defaulting it
+/// to `true` would have the app asking for a permission the user never went
+/// looking for.
+@override@JsonKey() final  bool remindersEnabled;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -249,16 +259,16 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee)&&(identical(other.remindersEnabled, remindersEnabled) || other.remindersEnabled == remindersEnabled));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee);
+int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee,remindersEnabled);
 
 @override
 String toString() {
-  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee)';
+  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee, remindersEnabled: $remindersEnabled)';
 }
 
 
@@ -269,7 +279,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- ThemeMode themeMode, String currencyCode, PayeeAccount? payee
+ ThemeMode themeMode, String currencyCode, PayeeAccount? payee, bool remindersEnabled
 });
 
 
@@ -286,12 +296,13 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,Object? remindersEnabled = null,}) {
   return _then(_AppSettings(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
 as String,payee: freezed == payee ? _self.payee : payee // ignore: cast_nullable_to_non_nullable
-as PayeeAccount?,
+as PayeeAccount?,remindersEnabled: null == remindersEnabled ? _self.remindersEnabled : remindersEnabled // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

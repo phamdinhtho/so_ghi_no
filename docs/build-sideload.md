@@ -45,14 +45,35 @@ AAPT="$ANDROID_HOME/build-tools/<version>/aapt2"
 $AAPT dump badging app-arm64-v8a-release.apk | grep -E "label|uses-permission"
 ```
 
-Với app này kết quả đúng phải là:
+Với app này kết quả đúng phải là **đúng ba dòng này và không hơn** (cập nhật
+2026-08-24, khi `BF-RMD-01` land):
 
-- `application-label:'Sổ Ghi Nợ'`
-- **không có** `android.permission.INTERNET`
+```
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='com.giaothoatech.so_ghi_no.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Sổ Ghi Nợ'
+```
 
-Mục duy nhất được phép xuất hiện ở phần quyền là
-`...DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` — self-permission AndroidX tự thêm
-cho broadcast receiver nội bộ, không phải quyền người dùng.
+Từng dòng, và vì sao nó được phép ở đó:
+
+| Quyền | Ai thêm | Vì sao chấp nhận |
+|---|---|---|
+| `POST_NOTIFICATIONS` | **tôi khai** trong manifest | `BF-RMD-01`. Xin đúng một lần, lúc người dùng bật công tắc. Từ chối thì tính năng tắt và không hỏi lại (`BR-41`) |
+| `VIBRATE` | **`flutter_local_notifications` tự thêm** | Quyền *normal*: cấp lúc cài, **không** hộp thoại, không chạm dữ liệu nào. Rung khi có thông báo là hành vi đúng, nên giữ |
+| `...DYNAMIC_RECEIVER_NOT_EXPORTED` | AndroidX tự thêm | Self-permission cho broadcast receiver nội bộ, không phải quyền người dùng |
+
+⚠️ **`VIBRATE` chính là lý do mục này tồn tại.** Nó xuất hiện mà không ai viết
+dòng nào — một dependency tự thêm quyền vào manifest, và việc merge diễn ra **lúc
+build**, không lúc review diff. Lần này nó vô hại; lần sau có thể không.
+
+Hai thứ phải **KHÔNG** có, và cả hai đều là quyết định có chủ ý:
+
+- **`android.permission.INTERNET`** — [adr/0003-offline-only.md](adr/0003-offline-only.md).
+  Cả `share_plus`, `file_picker`, `qr_flutter`, `pdf` đều không cần nó.
+- **`android.permission.SCHEDULE_EXACT_ALARM`** — thông báo dùng chế độ hẹn *gần
+  đúng*, nên lệch được vài phút. Quyền kia bị Google Play hạn chế cho báo thức,
+  hẹn giờ và lịch; một lời nhắc nợ không thuộc nhóm đó.
 
 ### Và kiểm luôn cờ backup — danh sách quyền KHÔNG đủ
 
@@ -150,3 +171,19 @@ app khác qua `Intent`, còn app kia mới là bên gửi đi.
 
 Làm lại đúng bước này ở **mọi** lần thêm dependency. Một package có thể tự thêm
 quyền và cờ vào manifest, và merge diễn ra lúc build, không lúc review diff.
+
+**2026-08-24, `BF-RMD-01`** — thêm `flutter_local_notifications` + `timezone` +
+`flutter_timezone`. Kết quả: một quyền tôi khai (`POST_NOTIFICATIONS`) và **một
+quyền plugin tự thêm** (`VIBRATE`). Xem bảng ở mục trên.
+
+Lần này build còn **hỏng thẳng** trước cả bước kiểm quyền:
+
+```
+:app:checkReleaseAarMetadata
+> Dependency ':flutter_local_notifications' requires core library desugaring
+```
+
+Sửa ở [../android/app/build.gradle.kts](../android/app/build.gradle.kts):
+`isCoreLibraryDesugaringEnabled = true` + `coreLibraryDesugaring(...desugar_jdk_libs)`.
+Đây là **trường hợp tốt**: nó hỏng ồn ào lúc build. Loại đáng lo là loại build
+xong mà sai trên máy thật.

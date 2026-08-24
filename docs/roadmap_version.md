@@ -59,7 +59,7 @@ tổng quan. Badge và thông báo là v1.1.
 | Mã | Tính năng |
 |---|---|
 | `BF-DEBT-03` | ✅ Cảnh báo hạn trả — sắp tới hạn (7 ngày) + quá hạn |
-| `BF-RMD-01` | Nhắc hạn trả nợ (thông báo đẩy) — **còn lại duy nhất của v1.1** |
+| `BF-RMD-01` | ✅ Nhắc hạn trả nợ (thông báo) — bản đơn giản |
 | `BF-OVW-03` | ✅ Tìm kiếm & lọc sổ nợ |
 | `BF-SET-03` | ✅ Tài khoản nhận tiền của tôi |
 | `BF-RMD-02` | ✅ Phiếu nhắc nợ có mã QR chuyển tiền |

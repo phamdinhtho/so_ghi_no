@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/bank_directory.dart';
 import '../data/backup/backup_codec.dart';
 import '../data/db/app_database.dart';
+import '../data/notifications/reminder_service.dart';
 import '../data/models/app_settings.dart';
 import '../data/models/contact.dart';
 import '../data/models/currency.dart';
@@ -18,6 +19,7 @@ import '../data/repositories/debt_repository.dart';
 import '../data/repositories/payment_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../utils/debt_calc.dart';
+import '../utils/reminder_schedule.dart';
 import '../utils/text_search.dart';
 import '../utils/vietqr.dart';
 
@@ -804,3 +806,49 @@ void openLedgerFiltered(WidgetRef ref, LedgerFilter filter) {
   // Index 1 is Sổ nợ — see the tab list in `app.dart`.
   ref.read(selectedTabProvider.notifier).state = 1;
 }
+
+// ---------------------------------------------------------------------------
+// Reminders — BF-RMD-01
+// ---------------------------------------------------------------------------
+
+final reminderServiceProvider = Provider<ReminderService>(
+  (ref) => ReminderService(),
+);
+
+/// The reminders that **should** be pending right now.
+///
+/// Derived from the same three caches everything else reads, so it re-plans by
+/// itself on every write. That is what makes `BR-40` fall out rather than being
+/// remembered: settling a debt invalidates `paymentsProvider`, this list loses
+/// two entries, and the sync that follows cancels them. `EC-06` — importing a
+/// whole new book — is the same mechanism at a larger scale.
+///
+/// Empty when the switch is off, so "off" and "nothing to remind" take the same
+/// path through the platform layer and there is only one way to end up with no
+/// pending notifications.
+final reminderPlanProvider = Provider<List<ReminderSlot>>((ref) {
+  final settings = ref.watch(settingsProvider).valueOrNull;
+  if (settings == null || !settings.remindersEnabled) return const [];
+
+  final contacts = ref.watch(contactsProvider).valueOrNull;
+  final debts = ref.watch(debtsProvider).valueOrNull;
+  final payments = ref.watch(paymentsProvider).valueOrNull;
+  // Loading is not "an empty book": planning against a half-loaded book would
+  // schedule reminders computed as if nothing had been repaid.
+  if (contacts == null || debts == null || payments == null) return const [];
+
+  // Watched so the plan is redone after midnight. Without it, a debt whose
+  // 7-days-before moment has just become reachable would stay unscheduled until
+  // the next write.
+  final today = ref.watch(currentDateProvider);
+
+  return planReminders(
+    debts: debts,
+    payments: payments,
+    contacts: contacts,
+    // `planReminders` compares against a real instant, not just a date — it has
+    // to know whether 08:00 today has passed (`AF-03`).
+    now: DateTime.now().isAfter(today) ? DateTime.now() : today,
+    currencySymbol: ref.watch(currencySymbolProvider),
+  );
+});

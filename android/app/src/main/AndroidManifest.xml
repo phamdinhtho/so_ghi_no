@@ -1,5 +1,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!--
+      The first and only user permission this app asks for — BF-RMD-01.
+      Android 13+ requires it at runtime, and the app requests it exactly once,
+      when the user turns the reminder switch on. Refused means the feature
+      stays off and is never asked about again (BR-41).
+
+      Deliberately NOT here: SCHEDULE_EXACT_ALARM. Reminders use Android's
+      inexact scheduling, so they can land a few minutes off eight o'clock.
+      That permission is restricted by Google Play to alarm clocks, timers and
+      calendar events; a debt reminder is none of those, and being punctual to
+      the minute is not worth asking for it.
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!--
       The three backup attributes below are load-bearing, not boilerplate.
 
       Android Auto Backup is ON by default (`allowBackup` defaults to true), so

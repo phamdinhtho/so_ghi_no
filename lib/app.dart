@@ -7,6 +7,7 @@ import 'features/contacts/contacts_screen.dart';
 import 'features/overview/overview_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'providers/app_providers.dart';
+import 'utils/reminder_schedule.dart';
 
 class SoGhiNoApp extends ConsumerWidget {
   const SoGhiNoApp({super.key});
@@ -59,6 +60,16 @@ class _RootShellState extends ConsumerState<_RootShell> {
     _lifecycle = AppLifecycleListener(
       onResume: () => ref.read(currentDateProvider.notifier).refresh(),
     );
+
+    // `listenManual` rather than `ref.listen` in `build`, because only this one
+    // takes `fireImmediately` — and the **first** plan matters as much as the
+    // changes: reopening the app after a week away is exactly when a stale
+    // schedule most needs replacing.
+    ref.listenManual<List<ReminderSlot>>(
+      reminderPlanProvider,
+      (previous, next) => _syncReminders(next),
+      fireImmediately: true,
+    );
   }
 
   @override
@@ -90,6 +101,21 @@ class _RootShellState extends ConsumerState<_RootShell> {
       label: 'Cài đặt',
     ),
   ];
+
+  /// Pushes the reminder plan to the OS whenever it changes — `BF-RMD-01`.
+  ///
+  /// One listener at the root rather than a call after each write, and that is
+  /// the point: `reminderPlanProvider` is derived from the same caches every
+  /// screen reads, so recording a payment, deleting a contact, importing a whole
+  /// new book or the clock passing midnight all arrive here by themselves. A
+  /// per-write call is a list of call sites, and the one that gets forgotten is
+  /// a notification chasing money already repaid (`BR-40`).
+  void _syncReminders(List<ReminderSlot> plan) {
+    // Fire-and-forget: the UI must not wait on the platform, and a scheduling
+    // failure is not something the user can act on. The plan is recomputed from
+    // scratch next time anything changes, so a dropped sync self-heals.
+    ref.read(reminderServiceProvider).sync(plan).ignore();
+  }
 
   @override
   Widget build(BuildContext context) {
