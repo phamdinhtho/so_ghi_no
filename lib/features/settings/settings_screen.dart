@@ -5,6 +5,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_ext.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../providers/app_providers.dart';
+import '../backup/backup_section.dart';
 import 'widgets/currency_section.dart';
 import 'widgets/payee_account_section.dart';
 
@@ -75,6 +76,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               child: _OfflineNotice(),
             ),
+            const BackupSection(),
           ],
         ),
       ),
@@ -118,7 +120,8 @@ class _OfflineNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       'Toàn bộ sổ nợ chỉ nằm trên máy này. Không có tài khoản, không đồng bộ, '
-      'không gửi đi đâu — nhưng cũng có nghĩa là mất máy là mất sổ.',
+      'không gửi đi đâu — nên mất máy là mất sổ, TRỪ KHI bạn tự xuất ra file và '
+      'giữ nó ở nơi khác.',
       style: context.text.bodyMedium?.copyWith(
         color: context.colors.onSurfaceMuted,
       ),

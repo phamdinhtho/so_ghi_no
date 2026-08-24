@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/bank_directory.dart';
+import '../data/backup/backup_codec.dart';
 import '../data/db/app_database.dart';
 import '../data/models/app_settings.dart';
 import '../data/models/contact.dart';
@@ -12,6 +13,7 @@ import '../data/models/debt_direction.dart';
 import '../data/models/payee_account.dart';
 import '../data/models/payment.dart';
 import '../data/repositories/contact_repository.dart';
+import '../data/repositories/backup_repository.dart';
 import '../data/repositories/debt_repository.dart';
 import '../data/repositories/payment_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -583,3 +585,78 @@ final reminderSlipProvider = Provider.autoDispose
         alsoOwedToContact: totals.payable,
       ));
     });
+
+// ---------------------------------------------------------------------------
+// Backup — BF-EXP-01 / BF-EXP-02
+// ---------------------------------------------------------------------------
+
+final backupRepositoryProvider = Provider<BackupRepository>(
+  (ref) => BackupRepository(ref.watch(databaseProvider)),
+);
+
+/// The whole book, as the four lists a backup file is built from.
+///
+/// A derived `Provider` over the caches the screens already watch, rather than a
+/// second read straight from the database. Two read paths would be two answers
+/// to "what is in the book", and the export would be the one nobody notices
+/// drifting.
+///
+/// Loading propagates rather than resolving to empty — the difference matters
+/// more here than anywhere else in the app: an export built while `payments` is
+/// still loading would be a **backup with every payment missing**, and it would
+/// look completely normal until the day someone restored it.
+final bookSnapshotProvider = Provider<AsyncValue<BookSnapshot>>((ref) {
+  final contacts = ref.watch(contactsProvider);
+  final debts = ref.watch(debtsProvider);
+  final payments = ref.watch(paymentsProvider);
+  final settings = ref.watch(settingsProvider);
+
+  final pending = _pendingOrError<BookSnapshot>([
+    contacts,
+    debts,
+    payments,
+    settings,
+  ]);
+  if (pending != null) return pending;
+
+  return AsyncData((
+    contacts: contacts.requireValue,
+    debts: debts.requireValue,
+    payments: payments.requireValue,
+    settings: settings.requireValue,
+  ));
+});
+
+typedef BookSnapshot = ({
+  List<Contact> contacts,
+  List<Debt> debts,
+  List<Payment> payments,
+  AppSettings settings,
+});
+
+/// Serialises [snapshot] into the text of a backup file.
+///
+/// [exportedAt] is a parameter rather than a clock read inside, matching
+/// `debt_calc.dart`: the value that varies stays at the edge, so everything
+/// below it is reproducible.
+String encodeSnapshot(BookSnapshot snapshot, {required int exportedAt}) =>
+    encodeBackup(
+      contacts: snapshot.contacts,
+      debts: snapshot.debts,
+      payments: snapshot.payments,
+      settings: snapshot.settings,
+      exportedAt: exportedAt,
+    );
+
+/// Drops every cache after an import.
+///
+/// `BF-EXP-02` replaces all four tables at once, so all four caches are stale at
+/// once — this is the third and largest of the cascades in `docs/state.md`, and
+/// the only one where **every** id in the book changes. Missing one leaves a
+/// screen showing rows that no longer exist, with totals to match.
+void invalidateEverything(WidgetRef ref) {
+  ref.invalidate(contactsProvider);
+  ref.invalidate(debtsProvider);
+  ref.invalidate(paymentsProvider);
+  ref.invalidate(settingsProvider);
+}
