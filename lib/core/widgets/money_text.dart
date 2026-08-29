@@ -115,7 +115,7 @@ class MoneyText extends ConsumerWidget {
         ? formatMoney(amount, currencySymbol: symbol)
         : formatSignedMoney(_signedValue, currencySymbol: symbol);
 
-    final amountText = Text(
+    Widget amountText = Text(
       text,
       style: style.copyWith(color: color),
       maxLines: 1,
@@ -123,6 +123,23 @@ class MoneyText extends ConsumerWidget {
       textAlign: TextAlign.right,
       semanticsLabel: '$text, ${_isReceivable ? 'phải thu' : 'phải trả'}',
     );
+
+    // The headline number shrinks rather than truncates.
+    //
+    // Ellipsis on an amount is not "shortening" it, it is **losing digits**:
+    // `+1.234.567.890 đ` cut to `+1.234.56…` is a different number, silently,
+    // and it is the one number the screen exists to show. At 34px a
+    // ten-digit balance does not fit a phone's card width, so the only honest
+    // options are a smaller number or a wrong one. `scaleDown` never enlarges,
+    // so amounts that already fit are untouched. Where the constraints are
+    // unbounded this is a no-op and the ellipsis above still applies.
+    if (size == MoneySize.display) {
+      amountText = FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: amountText,
+      );
+    }
 
     if (!showLabel) return amountText;
 

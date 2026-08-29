@@ -48,6 +48,9 @@ yêu cầu, và vì `main` là nhánh duy nhất nên không có nhánh nháp n�
 - Icons: `phosphor_flutter` — qua registry `lib/core/theme/app_icons.dart`,
   **không** dùng `Icons.*` của Material hay `PhosphorIcons*` trực tiếp ở call
   site. Mặc định weight regular; bản fill chỉ cho tab đang chọn.
+- Font: **Be Vietnam Pro**, đóng gói local ở `assets/fonts/` — cùng font với
+  `so_cham_cong`. **Không** `google_fonts`: app offline-only, một font tải về ở
+  lần chạy đầu sẽ là request mạng duy nhất trong cả app.
 - Khác: `intl` (định dạng số/ngày), `path`/`path_provider`.
 - Test: `flutter_test` + `mocktail` + `sqflite_common_ffi`.
 
@@ -69,7 +72,8 @@ lib/
   core/theme/       app_colors, app_typography, app_spacing, app_theme, app_icons,
                     context_ext — NƠI DUY NHẤT được có Color()/TextStyle() literal
                     hay icon glyph (Phosphor) literal
-  core/widgets/     MoneyText, DebtStatusBadge, ContactAvatar, AppEmptyState, AppToast
+  core/widgets/     MoneyText, AppCard, AppSectionHeader, DebtStatusBadge,
+                    ContactAvatar, AppEmptyState, AppToast
   data/db/          AppDatabase — sqflite open/migrate
   data/models/      Contact, Debt, Payment, AppSettings (@freezed) + enums
   data/repositories/ một repo mỗi bảng, CRUD-only, không import Riverpod

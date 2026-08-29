@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../data/models/payment.dart';
 import '../../../providers/app_providers.dart';
@@ -30,50 +31,51 @@ class PaymentRow extends ConsumerWidget {
     final symbol = ref.watch(currencySymbolProvider);
     final note = payment.note;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            Icon(
-              AppIcons.payment,
-              color: context.colors.onSurfaceMuted,
-              semanticLabel: null,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            AppIcons.payment,
+            color: context.colors.onSurfaceMuted,
+            semanticLabel: null,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Trả ngày ${formatDisplayDate(payment.date)}',
+                  style: context.text.bodyMedium,
+                ),
+                if (note != null && note.trim().isNotEmpty)
                   Text(
-                    'Trả ngày ${formatDisplayDate(payment.date)}',
-                    style: context.text.bodyMedium,
-                  ),
-                  if (note != null && note.trim().isNotEmpty)
-                    Text(
-                      note,
-                      style: context.text.bodyMedium?.copyWith(
-                        color: context.colors.onSurfaceMuted,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    note,
+                    style: context.text.bodyMedium?.copyWith(
+                      color: context.colors.onSurfaceMuted,
                     ),
-                ],
-              ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Semantics(
-              label:
-                  'đã trả ${formatMoney(payment.amount, currencySymbol: symbol)}',
-              excludeSemantics: true,
-              child: MoneyText(
-                amount: payment.amount,
-                muted: true,
-                size: MoneySize.medium,
-              ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Semantics(
+            label:
+                'đã trả ${formatMoney(payment.amount, currencySymbol: symbol)}',
+            excludeSemantics: true,
+            child: MoneyText(
+              amount: payment.amount,
+              muted: true,
+              size: MoneySize.medium,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

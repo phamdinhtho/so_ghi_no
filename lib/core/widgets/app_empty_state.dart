@@ -36,17 +36,34 @@ class AppEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.xxxl,
+        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 56,
-              color: context.colors.onSurfaceMuted,
-              // Decorative: the title right below says the same thing, so
-              // announcing the icon too would just repeat it.
-              semanticLabel: null,
+            // The icon sits in a sunken disc rather than floating on the
+            // background. A bare glyph on an empty screen reads as something
+            // that failed to load; contained, it reads as a placeholder that is
+            // meant to be there.
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: context.colors.surfaceSunken,
+                shape: BoxShape.circle,
+                border: Border.all(color: context.colors.outlineSubtle),
+              ),
+              child: Icon(
+                icon,
+                size: 32,
+                color: context.colors.onSurfaceMuted,
+                // Decorative: the title right below says the same thing, so
+                // announcing the icon too would just repeat it.
+                semanticLabel: null,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(

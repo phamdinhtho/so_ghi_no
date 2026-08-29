@@ -73,14 +73,16 @@ class DebtStatusBadge extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
+        horizontal: AppSpacing.md,
+        vertical: 3,
       ),
       decoration: BoxDecoration(
         // Low-opacity tint of the same hue rather than a second palette entry,
         // so the badge tracks the semantic colour automatically in both themes.
-        color: color.withValues(alpha: context.isDark ? 0.20 : 0.12),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        // The alpha is a token because it decides whether the label still clears
+        // AA against its own background — see [AppSemanticColors.statusTintAlpha].
+        color: color.withValues(alpha: colors.statusTintAlpha),
+        borderRadius: BorderRadius.circular(AppRadius.full),
       ),
       child: Text(
         label,

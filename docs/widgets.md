@@ -9,14 +9,35 @@ near-duplicate.
 | Widget | Purpose | Notes |
 |---|---|---|
 | `MoneyText` | An amount, with its debt direction | The main one. See below |
-| `DebtStatusBadge` | `chưa trả` / `trả một phần` / `đã tất toán` / `quá hạn` | Overdue wins over the others (`BR-19`) |
+| `AppCard` | The app's card surface | Use instead of Material `Card`. See below |
+| `AppSectionHeader` | The label over a group of rows or cards | One widget; three screens used to each have their own |
+| `DebtStatusBadge` | `đã tất toán` / `quá hạn` / `sắp tới hạn` / `trả một phần` / `chưa trả` | One state at a time, ranked by `BR-38` — settled outranks overdue |
 | `ContactAvatar` | A contact's initial in a coloured circle | Colour is identity only, carries no meaning |
-| `AppEmptyState` | Icon + title + optional message + optional action | Copy comes from the caller, on purpose |
+| `AppEmptyState` | Icon in a disc + title + optional message + optional action | Copy comes from the caller, on purpose |
 | `AppToast` | Transient success/error feedback | `Overlay`-based, not `ScaffoldMessenger` |
 
-Cards are plain Material `Card`s driven by `cardTheme` in `app_theme.dart` —
-surface colour plus a 1px outline, no shadow. There's no `AppCard` wrapper
-because there is nothing to wrap yet.
+## `AppCard` — use this, not Material's `Card`
+
+A card here is a `surface` fill at `AppRadius.lg`, a **two-layer** shadow, and an
+`outlineSubtle` hairline. `CardTheme` can only express one blurred drop shadow,
+so the shape lives in a widget.
+
+It also owns the `Material` that ink ripples onto — **even when the card itself
+isn't tappable**. An `InkWell` above a plain coloured `Container` splashes into
+the screen behind it and is then covered by the container's own fill: the touch
+feedback silently disappears, and nothing reports an error. A card with no
+`onTap` of its own but tappable cells inside it (the Tổng quan summary) hits
+exactly that.
+
+```dart
+AppCard(child: ...)                                  // default padding: lg
+AppCard(onTap: ..., onLongPress: ..., child: ...)    // whole card is the target
+AppCard(padding: EdgeInsets.zero, child: ...)        // content runs to the edge
+AppCard(variant: AppCardVariant.sunken, child: ...)  // recessed panel, no shadow
+```
+
+A **list row** card uses `horizontal: lg, vertical: md` — dense enough for a
+list without crowding the 20px corner.
 
 ## `MoneyText` — read this before rendering any amount
 

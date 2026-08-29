@@ -58,7 +58,8 @@ class _ToastBody extends StatelessWidget {
       child: SafeArea(
         child: Material(
           elevation: 6,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          shadowColor: scheme.shadow,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           color: isError ? scheme.error : scheme.inverseSurface,
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -77,7 +78,7 @@ class _ToastBody extends StatelessWidget {
                 Expanded(
                   child: Text(
                     message,
-                    style: context.text.bodyMedium?.copyWith(
+                    style: context.text.bodyLarge?.copyWith(
                       color: isError ? scheme.onError : scheme.onInverseSurface,
                     ),
                   ),

@@ -14,6 +14,16 @@ Read [tokens.md](tokens.md) for the exact values and
 [guidelines.md](guidelines.md) for layout/component rules. Both are the source of
 truth over anything remembered.
 
+## One family with `so_cham_cong`
+
+This app and `so_cham_cong` are one product family, and the resemblance is
+deliberate: the **neutral ramp, surfaces, Be Vietnam Pro and its scale, the 4pt
+grid, the radii and the card shadows** are copied from that app rather than
+approximated. A "close enough" neutral is what makes two apps look
+related-but-not-quite, which reads worse than either extreme.
+
+The accent is the one thing **not** shared, and the rule below is why.
+
 ## The one rule that shapes everything
 
 **Green and red are data, not decoration.** In this app they carry meaning:
@@ -29,7 +39,10 @@ Consequences you must respect:
 
 1. **The brand primary is neither green nor red** — it's indigo. A green "Save"
    button next to a green "phải thu" amount makes the colour meaningless. Actions
-   are indigo; money is green/red/grey/amber and nothing else is.
+   are indigo; money is green/red/grey/amber and nothing else is. This is also
+   why the family resemblance to `so_cham_cong` stops at the accent: that app's
+   brand *is* green, and adopting it here would spend the one colour this app
+   cannot spend.
 2. **Never encode direction in colour alone.** Colour-blind users lose it
    entirely, and even for everyone else "red = bad" doesn't map cleanly onto "I
    owe" (is that bad? it's just a fact). Always pair with a sign (`+`/`−`), a
@@ -47,6 +60,17 @@ Tokens live in `lib/core/theme/`. Read colours and type through the
 `TextStyle` outside `core/theme/`. If a value you need
 isn't in the theme, add it to the theme rather than inlining it, and update
 [tokens.md](tokens.md) in the same change.
+
+Two silent failure modes, both of which have already happened here:
+
+- **An undefined `ColorScheme` role** gets Material's own baseline — teal. The
+  nav bar shipped with a teal pill because `secondaryContainer` was never set.
+  `test/core/theme/app_theme_test.dart` guards this now.
+- **An undefined `TextTheme` slot** gets Material's own size. `bodySmall`,
+  `titleSmall` and `displaySmall` sat outside the design system across 25 call
+  sites until a scale change made an undefined `titleSmall` render *smaller* than
+  a defined `bodyLarge`. Every slot the app uses must be in
+  `AppTypography.textTheme`.
 
 ## Working on mockups / throwaway prototypes
 

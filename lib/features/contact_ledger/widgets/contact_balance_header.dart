@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_card.dart';
+
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../core/widgets/contact_avatar.dart';
@@ -72,61 +74,58 @@ class ContactBalanceHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    // No name here: the AppBar already carries it, and printing
-                    // it twice only gives a long name a second chance to push
-                    // the balance around.
-                    ContactAvatar(
-                      name: contact.name,
-                      colorIndex: contact.colorIndex,
-                      size: 44,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            caption,
-                            style: context.text.bodyMedium?.copyWith(
-                              color: context.colors.onSurfaceMuted,
-                            ),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  // No name here: the AppBar already carries it, and printing
+                  // it twice only gives a long name a second chance to push
+                  // the balance around.
+                  ContactAvatar(
+                    name: contact.name,
+                    colorIndex: contact.colorIndex,
+                    size: 44,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          caption,
+                          style: context.text.bodyMedium?.copyWith(
+                            color: context.colors.onSurfaceMuted,
                           ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: MoneyText(
-                              amount: totals.net,
-                              // `signed`, not `direction`: this is a netted
-                              // figure, so the sign itself is the direction.
-                              signed: true,
-                              size: MoneySize.display,
-                              muted: state == OverviewState.allSettled,
-                            ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: MoneyText(
+                            amount: totals.net,
+                            // `signed`, not `direction`: this is a netted
+                            // figure, so the sign itself is the direction.
+                            signed: true,
+                            size: MoneySize.display,
+                            muted: state == OverviewState.allSettled,
                           ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                if (state == OverviewState.allSettled) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    '$settledCount khoản đã tất toán vẫn còn trong sổ',
-                    style: context.text.bodyMedium?.copyWith(
-                      color: context.colors.onSurfaceMuted,
+                        ),
+                      ],
                     ),
                   ),
                 ],
+              ),
+              if (state == OverviewState.allSettled) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  '$settledCount khoản đã tất toán vẫn còn trong sổ',
+                  style: context.text.bodyMedium?.copyWith(
+                    color: context.colors.onSurfaceMuted,
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
         ),
         if (showComponents) ...[
@@ -169,33 +168,30 @@ class _ComponentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: context.text.labelMedium?.copyWith(
-                color: context.colors.onSurfaceMuted,
-              ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: context.text.labelMedium?.copyWith(
+              color: context.colors.onSurfaceMuted,
             ),
-            const SizedBox(height: AppSpacing.xs),
-            // The direction is passed even though the total is always positive:
-            // deriving the colour from the sign alone painted the "Phải trả"
-            // card receivable-green on the overview, the colour contradicting
-            // the label right above it.
-            Align(
-              alignment: Alignment.centerLeft,
-              child: MoneyText(
-                amount: amount,
-                direction: direction,
-                size: MoneySize.large,
-              ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          // The direction is passed even though the total is always positive:
+          // deriving the colour from the sign alone painted the "Phải trả"
+          // card receivable-green on the overview, the colour contradicting
+          // the label right above it.
+          Align(
+            alignment: Alignment.centerLeft,
+            child: MoneyText(
+              amount: amount,
+              direction: direction,
+              size: MoneySize.large,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

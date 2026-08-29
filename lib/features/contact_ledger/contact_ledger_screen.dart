@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/context_ext.dart';
+import '../../core/widgets/app_section_header.dart';
 import '../../core/widgets/app_empty_state.dart';
 import '../../providers/app_providers.dart';
 import '../contacts/widgets/contact_form_sheet.dart';
@@ -161,12 +161,14 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
                   settledCount: data.settled.length,
                 ),
               ),
-              _SectionItem(:final label) => Padding(
+              _SectionItem(:final label) => AppSectionHeader(
+                label,
+                // The list already supplies the horizontal gutter, so this one
+                // only contributes the vertical rhythm.
                 padding: const EdgeInsets.only(
-                  top: AppSpacing.sm,
+                  top: AppSpacing.md,
                   bottom: AppSpacing.sm,
                 ),
-                child: Text(label, style: context.text.titleMedium),
               ),
               _DebtItem(:final line) => Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),

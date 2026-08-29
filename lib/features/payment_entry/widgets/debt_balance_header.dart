@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/widgets/app_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
@@ -61,58 +63,55 @@ class DebtBalanceHeader extends ConsumerWidget {
     final symbol = ref.watch(currencySymbolProvider);
     final isSettled = status == DebtStatus.settled;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Line(
-              label: 'Gốc',
-              amount: MoneyText(
-                amount: principal,
-                direction: direction,
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Line(
+            label: 'Gốc',
+            amount: MoneyText(
+              amount: principal,
+              direction: direction,
+              size: MoneySize.medium,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          _Line(
+            label: 'Đã trả',
+            // Neutral: money already repaid is history, so it gets neither a
+            // sign nor a direction colour. The spoken label is set here
+            // because `MoneyText` announces an unsigned positive amount as
+            // "phải thu", and a repayment is not a new receivable.
+            amount: Semantics(
+              label: 'đã trả ${formatMoney(paid, currencySymbol: symbol)}',
+              excludeSemantics: true,
+              child: MoneyText(
+                amount: paid,
+                muted: true,
                 size: MoneySize.medium,
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            _Line(
-              label: 'Đã trả',
-              // Neutral: money already repaid is history, so it gets neither a
-              // sign nor a direction colour. The spoken label is set here
-              // because `MoneyText` announces an unsigned positive amount as
-              // "phải thu", and a repayment is not a new receivable.
-              amount: Semantics(
-                label: 'đã trả ${formatMoney(paid, currencySymbol: symbol)}',
-                excludeSemantics: true,
-                child: MoneyText(
-                  amount: paid,
-                  muted: true,
-                  size: MoneySize.medium,
-                ),
-              ),
+          ),
+          const Divider(height: AppSpacing.xl),
+          _Line(
+            label: 'Còn lại',
+            // One `MoneyText` for all three cases, and the direction is
+            // rendered three ways at once — sign, word, colour (Rule 4).
+            // A negative remaining stays negative: an overpaid receivable
+            // reads `−200.000 đ, phải trả`, because you now owe them.
+            amount: MoneyText(
+              amount: remaining,
+              direction: direction,
+              size: MoneySize.large,
+              showLabel: true,
+              muted: remaining <= 0,
             ),
-            const Divider(height: AppSpacing.xl),
-            _Line(
-              label: 'Còn lại',
-              // One `MoneyText` for all three cases, and the direction is
-              // rendered three ways at once — sign, word, colour (Rule 4).
-              // A negative remaining stays negative: an overpaid receivable
-              // reads `−200.000 đ, phải trả`, because you now owe them.
-              amount: MoneyText(
-                amount: remaining,
-                direction: direction,
-                size: MoneySize.large,
-                showLabel: true,
-                muted: remaining <= 0,
-              ),
-            ),
-            if (isSettled) ...[
-              const SizedBox(height: AppSpacing.lg),
-              _SettledNotice(overpaidBy: overpaidBy, symbol: symbol),
-            ],
+          ),
+          if (isSettled) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _SettledNotice(overpaidBy: overpaidBy, symbol: symbol),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -177,7 +176,7 @@ class _SettledNotice extends StatelessWidget {
       decoration: BoxDecoration(
         // Low-opacity tint of a palette colour rather than a new one, the same
         // way `DebtStatusBadge` does it, so this tracks both themes.
-        color: tint.withValues(alpha: context.isDark ? 0.20 : 0.12),
+        color: tint.withValues(alpha: context.colors.statusTintAlpha),
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(

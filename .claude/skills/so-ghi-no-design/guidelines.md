@@ -43,13 +43,39 @@ The second line under the amount repeats the direction as a word. Redundant with
 the sign and the colour on purpose — three encodings, so losing any one still
 leaves the meaning intact.
 
+## Surfaces — what a card is
+
+Everything that is not a full-bleed list lives on an `AppCard`: a `surface` fill,
+`radiusLg`, a two-layer `shadowCard`, and an `outlineSubtle` hairline. Three weak
+cues rather than one strong one — a single heavy border turns a list of cards
+into a grid of boxes.
+
+- Use **`AppCard`**, never Material's `Card`. The two-layer shadow needs a
+  `BoxDecoration`, and `AppCard` also owns the `Material` that any ink inside it
+  ripples onto. An `InkWell` over a plain coloured `Container` splashes into the
+  screen behind it and the feedback disappears with no error anywhere.
+- A card whose content runs to its edge (cells split by a full-bleed `Divider`)
+  passes `padding: EdgeInsets.zero` and pads its own parts.
+- A **list row** card uses `horizontal: lg, vertical: md`, not a uniform `lg` —
+  dense enough for a list, but not crowding a 20px corner.
+- Groups of settings rows are cards too. Every screen in this app is built from
+  the same surface; a screen of bare rows separated by full-bleed dividers reads
+  as a different app.
+
 ## Status badges
 
-`label` type, `radiusSm`, tinted background from the semantic colour at low
-opacity with the full-strength colour as text. Four states only —
-*chưa trả* / *trả một phần* / *đã tất toán* / *quá hạn*. "Quá hạn" wins over the
-others when both apply: an overdue partially-paid debt shows *quá hạn*, because
-that's the one the user needs to act on.
+`labelMedium` type, `radiusFull`, tinted background from the semantic colour at
+`statusTintAlpha` with the full-strength colour as text. Five states, ranked by
+`BR-38` — *đã tất toán* → *quá hạn* → *sắp tới hạn* → *trả một phần* →
+*chưa trả* — and exactly one shows at a time.
+
+Settled ranks **above** overdue, which looks like a detail and is not: a debt
+that has been paid escapes every deadline warning even when it was paid late
+(`BR-16`), so *quá hạn* on it would be a warning about nothing left to do.
+
+Don't hand-pick the tint opacity. It is a token because the label is the same hue
+at full strength, so raising it pushes label and background together until the
+text stops clearing AA.
 
 ## Forms
 
@@ -90,4 +116,18 @@ confirm too.
 Not an afterthought — check every screen. The specific things that break:
 semantic colours (see `tokens.md` — they're tone-shifted per theme), tinted badge
 backgrounds (low-opacity light-theme green on a dark surface goes muddy), and
-anything relying on a shadow for separation.
+anything relying on a shadow for separation — dark leans on the surface steps
+(`background` → `surface` → `surfaceContainerHighest`) instead, because a shadow
+on a near-black ground is invisible.
+
+## Using a type slot that isn't in the scale
+
+Don't. Material fills an omitted `TextTheme` slot with **its own** baseline and
+says nothing, so the text renders — just at the wrong size, in the wrong system.
+That is how `bodySmall`, `titleSmall` and `displaySmall` sat outside the design
+system across 25 call sites until a scale change made an undefined `titleSmall`
+smaller than a defined `bodyLarge`.
+
+If a size is missing, add it to `AppTypography.textTheme` and to `tokens.md` in
+the same change — never reach for a slot the scale doesn't define, and never
+inline a `TextStyle` at the call site.

@@ -147,9 +147,9 @@ class PayeeAccountSection extends ConsumerWidget {
         if (payload != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
+              AppSpacing.lg,
               0,
-              AppSpacing.screenH,
+              AppSpacing.lg,
               AppSpacing.lg,
             ),
             child: _ScanCheck(payload: payload),

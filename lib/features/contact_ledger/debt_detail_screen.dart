@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_ext.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_empty_state.dart';
+import '../../core/widgets/app_section_header.dart';
 import '../../core/widgets/debt_status_badge.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/date_format.dart';
@@ -129,66 +131,63 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
               ],
 
               const SizedBox(height: AppSpacing.lg),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Overdue wins here exactly as it does on the list row:
-                      // same figures, same badge, no second ranking.
-                      _InfoRow(
-                        label: 'Trạng thái',
-                        value: DebtStatusBadge(
-                          status: view.figures.status,
-                          isOverdue: view.figures.isOverdue,
-                          daysOverdue: view.figures.daysOverdue,
-                          isDueSoon: view.figures.isDueSoon,
-                          daysUntilDue: view.figures.daysUntilDue,
-                        ),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Overdue wins here exactly as it does on the list row:
+                    // same figures, same badge, no second ranking.
+                    _InfoRow(
+                      label: 'Trạng thái',
+                      value: DebtStatusBadge(
+                        status: view.figures.status,
+                        isOverdue: view.figures.isOverdue,
+                        daysOverdue: view.figures.daysOverdue,
+                        isDueSoon: view.figures.isDueSoon,
+                        daysUntilDue: view.figures.daysUntilDue,
                       ),
+                    ),
+                    _InfoRow(
+                      label: 'Đối tác',
+                      value: Text(
+                        view.contact.name,
+                        style: context.text.bodyMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                      ),
+                    ),
+                    _InfoRow(
+                      label: 'Ngày phát sinh',
+                      value: Text(
+                        formatDisplayDate(debt.date),
+                        style: context.text.bodyMedium,
+                        textAlign: TextAlign.right,
+                      ),
+                    ),
+                    // Having no deadline is a valid, common state (`BR-11`),
+                    // so it is said out loud. A blank here would read as data
+                    // that failed to load.
+                    _InfoRow(
+                      label: 'Hạn trả',
+                      value: Text(
+                        dueDate == null
+                            ? 'Không có hạn'
+                            : formatDisplayDate(dueDate),
+                        style: context.text.bodyMedium,
+                        textAlign: TextAlign.right,
+                      ),
+                    ),
+                    if (note != null && note.trim().isNotEmpty)
                       _InfoRow(
-                        label: 'Đối tác',
+                        label: 'Ghi chú',
                         value: Text(
-                          view.contact.name,
+                          note,
                           style: context.text.bodyMedium,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.right,
                         ),
                       ),
-                      _InfoRow(
-                        label: 'Ngày phát sinh',
-                        value: Text(
-                          formatDisplayDate(debt.date),
-                          style: context.text.bodyMedium,
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                      // Having no deadline is a valid, common state (`BR-11`),
-                      // so it is said out loud. A blank here would read as data
-                      // that failed to load.
-                      _InfoRow(
-                        label: 'Hạn trả',
-                        value: Text(
-                          dueDate == null
-                              ? 'Không có hạn'
-                              : formatDisplayDate(dueDate),
-                          style: context.text.bodyMedium,
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                      if (note != null && note.trim().isNotEmpty)
-                        _InfoRow(
-                          label: 'Ghi chú',
-                          value: Text(
-                            note,
-                            style: context.text.bodyMedium,
-                            textAlign: TextAlign.right,
-                          ),
-                        ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -206,11 +205,12 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                   onAction: () => openPaymentFormSheet(context, widget.debtId),
                 )
               else ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: Text(
-                    'Các lần trả · ${payments.length} lần',
-                    style: context.text.titleMedium,
+                AppSectionHeader(
+                  'Các lần trả · ${payments.length} lần',
+                  // The list already supplies the horizontal gutter.
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.md,
+                    bottom: AppSpacing.sm,
                   ),
                 ),
                 // Already ordered `date DESC` by the provider — the newest

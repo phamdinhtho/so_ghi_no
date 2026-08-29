@@ -93,7 +93,7 @@ class CurrencySection extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screenH,
+            horizontal: AppSpacing.lg,
             vertical: AppSpacing.sm,
           ),
           // Standing note, not only the confirm dialog. Someone who has already

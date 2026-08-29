@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_ext.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_empty_state.dart';
+import '../../core/widgets/app_section_header.dart';
 import '../../core/widgets/money_text.dart';
 import '../../data/models/debt_direction.dart';
 import '../../providers/app_providers.dart';
@@ -112,8 +114,15 @@ class OverviewScreen extends ConsumerWidget {
                   onViewHistory: () => _goToLedger(ref),
                 )
               else ...[
-                const _SectionLabel('Cần chú ý'),
-                const SizedBox(height: AppSpacing.sm),
+                const AppSectionHeader(
+                  'Cần chú ý',
+                  // The list already pads the gutter; this only sets the gap
+                  // above the group.
+                  padding: EdgeInsets.only(
+                    left: AppSpacing.xs,
+                    bottom: AppSpacing.sm,
+                  ),
+                ),
                 _OverdueCard(
                   count: data.overdueCount,
                   onTap: () => openLedgerFiltered(ref, LedgerFilter.overdue),
@@ -174,10 +183,8 @@ class _SummaryCard extends StatelessWidget {
       OverviewState.outstanding => net > 0 ? 'Bạn đang được nợ' : 'Bạn đang nợ',
     };
 
-    return Card(
-      // `InkWell` inside the Card rather than `Card.onTap`, so the ripple is
-      // clipped to the card's own rounded shape.
-      clipBehavior: Clip.antiAlias,
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -288,26 +295,6 @@ class _SubtotalCell extends StatelessWidget {
   }
 }
 
-/// Muted little heading over a group of cards — hierarchy without a border.
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      child: Text(
-        label,
-        style: context.text.labelMedium?.copyWith(
-          color: context.colors.onSurfaceMuted,
-        ),
-      ),
-    );
-  }
-}
-
 /// Shown instead of the overdue card when nothing is outstanding.
 ///
 /// A settled book still has history, and reaching it is the whole point of
@@ -321,38 +308,35 @@ class _SettledCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  AppIcons.success,
-                  color: context.colors.settled,
-                  semanticLabel: null,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    '$debtCount khoản nợ đã tất toán, lịch sử vẫn còn',
-                    style: context.text.bodyLarge,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: onViewHistory,
-                child: const Text('Xem lịch sử sổ nợ'),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                AppIcons.success,
+                color: context.colors.settled,
+                semanticLabel: null,
               ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  '$debtCount khoản nợ đã tất toán, lịch sử vẫn còn',
+                  style: context.text.bodyLarge,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: onViewHistory,
+              child: const Text('Xem lịch sử sổ nợ'),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -372,41 +356,27 @@ class _OverdueCard extends StatelessWidget {
     // "no data" placeholder — that reads as something went missing.
     final isClear = count == 0;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        // No tap when there is nothing overdue: the filtered list would be
-        // empty, and an empty list is a worse answer than the good news already
-        // on the card.
-        onTap: isClear ? null : onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            children: [
-              Icon(
-                isClear ? AppIcons.success : AppIcons.overdue,
-                color: isClear
-                    ? context.colors.settled
-                    : context.colors.overdue,
-                semanticLabel: isClear ? null : 'Cảnh báo quá hạn',
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  isClear
-                      ? 'Không có khoản nào quá hạn'
-                      : '$count khoản đã quá hạn',
-                  style: context.text.bodyLarge,
-                ),
-              ),
-              if (!isClear)
-                Icon(
-                  AppIcons.chevronRight,
-                  color: context.colors.onSurfaceMuted,
-                ),
-            ],
+    return AppCard(
+      onTap: isClear ? null : onTap,
+      child: Row(
+        children: [
+          Icon(
+            isClear ? AppIcons.success : AppIcons.overdue,
+            color: isClear ? context.colors.settled : context.colors.overdue,
+            semanticLabel: isClear ? null : 'Cảnh báo quá hạn',
           ),
-        ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              isClear
+                  ? 'Không có khoản nào quá hạn'
+                  : '$count khoản đã quá hạn',
+              style: context.text.bodyLarge,
+            ),
+          ),
+          if (!isClear)
+            Icon(AppIcons.chevronRight, color: context.colors.onSurfaceMuted),
+        ],
       ),
     );
   }
@@ -427,30 +397,24 @@ class _DueSoonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            children: [
-              Icon(
-                AppIcons.calendar,
-                color: context.colors.dueSoon,
-                semanticLabel: 'Sắp tới hạn',
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  '$count khoản sắp tới hạn',
-                  style: context.text.bodyLarge,
-                ),
-              ),
-              Icon(AppIcons.chevronRight, color: context.colors.onSurfaceMuted),
-            ],
+    return AppCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(
+            AppIcons.calendar,
+            color: context.colors.dueSoon,
+            semanticLabel: 'Sắp tới hạn',
           ),
-        ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              '$count khoản sắp tới hạn',
+              style: context.text.bodyLarge,
+            ),
+          ),
+          Icon(AppIcons.chevronRight, color: context.colors.onSurfaceMuted),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_ext.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_empty_state.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/contact_avatar.dart';
@@ -240,65 +241,63 @@ class _ContactRow extends StatelessWidget {
       payable: totals.payable,
     );
 
-    return Card(
-      child: InkWell(
-        onLongPress: onLongPress,
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              ContactAvatar(name: contact.name, colorIndex: contact.colorIndex),
-              const SizedBox(width: AppSpacing.md),
-              // The name yields space to the amount: a long name must never push
-              // the number off the row, because the number is the point.
-              Expanded(
-                child: Text(
-                  contact.name,
-                  style: context.text.titleMedium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    return AppCard(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          ContactAvatar(name: contact.name, colorIndex: contact.colorIndex),
+          const SizedBox(width: AppSpacing.md),
+          // The name yields space to the amount: a long name must never push
+          // the number off the row, because the number is the point.
+          Expanded(
+            child: Text(
+              contact.name,
+              style: context.text.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          switch (state) {
+            // No debts ever, or every one settled: genuinely clear.
+            OverviewState.emptyBook || OverviewState.allSettled => Text(
+              'sạch nợ',
+              style: context.text.labelMedium?.copyWith(
+                color: context.colors.settled,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              switch (state) {
-                // No debts ever, or every one settled: genuinely clear.
-                OverviewState.emptyBook || OverviewState.allSettled => Text(
-                  'sạch nợ',
+            ),
+            // Net is zero but both sides are live. Show the gross so the
+            // scale isn't hidden, unsigned because neither direction wins,
+            // and label it so it can't be read as settled.
+            OverviewState.nettedToZero => Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MoneyText(
+                  amount: totals.receivable,
+                  muted: true,
+                  size: MoneySize.medium,
+                ),
+                Text(
+                  'bù trừ',
                   style: context.text.labelMedium?.copyWith(
-                    color: context.colors.settled,
+                    color: context.colors.onSurfaceMuted,
                   ),
                 ),
-                // Net is zero but both sides are live. Show the gross so the
-                // scale isn't hidden, unsigned because neither direction wins,
-                // and label it so it can't be read as settled.
-                OverviewState.nettedToZero => Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    MoneyText(
-                      amount: totals.receivable,
-                      muted: true,
-                      size: MoneySize.medium,
-                    ),
-                    Text(
-                      'bù trừ',
-                      style: context.text.labelMedium?.copyWith(
-                        color: context.colors.onSurfaceMuted,
-                      ),
-                    ),
-                  ],
-                ),
-                OverviewState.outstanding => MoneyText(
-                  amount: totals.net,
-                  signed: true,
-                  showLabel: true,
-                ),
-              },
-            ],
-          ),
-        ),
+              ],
+            ),
+            OverviewState.outstanding => MoneyText(
+              amount: totals.net,
+              signed: true,
+              showLabel: true,
+            ),
+          },
+        ],
       ),
     );
   }

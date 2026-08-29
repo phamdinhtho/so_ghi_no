@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/theme/context_ext.dart';
 import 'features/contacts/contacts_screen.dart';
 import 'features/overview/overview_screen.dart';
 import 'features/settings/settings_screen.dart';
@@ -129,11 +130,20 @@ class _RootShellState extends ConsumerState<_RootShell> {
       // IndexedStack, not a rebuild per tab: switching tabs keeps each screen's
       // scroll position, which matters most on the contact list.
       body: IndexedStack(index: index, children: _screens),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        destinations: _items,
-        onDestinationSelected: (next) =>
-            ref.read(selectedTabProvider.notifier).state = next,
+      // The hairline is drawn here rather than configured on the bar, because
+      // `NavigationBarThemeData` has no border slot and the bar's own surface
+      // colour is the same as the cards scrolling underneath it — without an
+      // edge, a card that stops behind the bar looks like it merges into it.
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.colors.outlineSubtle)),
+        ),
+        child: NavigationBar(
+          selectedIndex: index,
+          destinations: _items,
+          onDestinationSelected: (next) =>
+              ref.read(selectedTabProvider.notifier).state = next,
+        ),
       ),
     );
   }

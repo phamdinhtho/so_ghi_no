@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/widgets/app_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
@@ -39,74 +41,71 @@ class DebtAmountSummary extends ConsumerWidget {
     final symbol = ref.watch(currencySymbolProvider);
     final isOverpaid = figures.remaining < 0;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _AmountLine(
-              label: 'Gốc',
-              amount: MoneyText(
-                amount: debt.principal,
-                direction: debt.direction,
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _AmountLine(
+            label: 'Gốc',
+            amount: MoneyText(
+              amount: debt.principal,
+              direction: debt.direction,
+              size: MoneySize.large,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _AmountLine(
+            label: 'Đã trả',
+            // Neutral: money already repaid is history, not something
+            // outstanding, so it gets neither a sign nor a direction colour.
+            // The spoken label is set here because `MoneyText` would otherwise
+            // announce a positive neutral amount as "phải thu", and a
+            // repayment is not a new receivable.
+            amount: Semantics(
+              label:
+                  'đã trả ${formatMoney(figures.paid, currencySymbol: symbol)}',
+              excludeSemantics: true,
+              child: MoneyText(
+                amount: figures.paid,
+                muted: true,
                 size: MoneySize.large,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            _AmountLine(
-              label: 'Đã trả',
-              // Neutral: money already repaid is history, not something
-              // outstanding, so it gets neither a sign nor a direction colour.
-              // The spoken label is set here because `MoneyText` would otherwise
-              // announce a positive neutral amount as "phải thu", and a
-              // repayment is not a new receivable.
-              amount: Semantics(
-                label:
-                    'đã trả ${formatMoney(figures.paid, currencySymbol: symbol)}',
-                excludeSemantics: true,
-                child: MoneyText(
-                  amount: figures.paid,
-                  muted: true,
-                  size: MoneySize.large,
-                ),
-              ),
+          ),
+          const Divider(height: AppSpacing.xl),
+          // Stacked, not beside its label like the two rows above — and that
+          // difference is the fix for a real defect.
+          //
+          // At `MoneySize.display` (32px) this figure does not fit next to a
+          // label at phone width: the first version squeezed it into half the
+          // row and ellipsised the headline number of the screen
+          // (`+1.000.00…`), and simply giving the number layout priority
+          // instead overflowed the row by 67px. Neither is acceptable, because
+          // the font size is the thing that does not fit — so the number gets
+          // its own line, exactly as the net balance does on Tổng quan.
+          Text(
+            'Còn lại',
+            style: context.text.bodyMedium?.copyWith(
+              color: context.colors.onSurfaceMuted,
             ),
-            const Divider(height: AppSpacing.xl),
-            // Stacked, not beside its label like the two rows above — and that
-            // difference is the fix for a real defect.
-            //
-            // At `MoneySize.display` (32px) this figure does not fit next to a
-            // label at phone width: the first version squeezed it into half the
-            // row and ellipsised the headline number of the screen
-            // (`+1.000.00…`), and simply giving the number layout priority
-            // instead overflowed the row by 67px. Neither is acceptable, because
-            // the font size is the thing that does not fit — so the number gets
-            // its own line, exactly as the net balance does on Tổng quan.
-            Text(
-              'Còn lại',
-              style: context.text.bodyMedium?.copyWith(
-                color: context.colors.onSurfaceMuted,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            // One `MoneyText` for all three cases. Negative stays negative
-            // (`BR-15`): clamping an overpaid remaining to 0 is losing the
-            // user's money silently. `muted` once nothing is outstanding, and
-            // the direction still decides the sign — an overpaid receivable
-            // renders `−200.000 đ` because you now owe them.
-            MoneyText(
-              amount: figures.remaining,
-              direction: debt.direction,
-              size: MoneySize.display,
-              muted: figures.remaining <= 0,
-            ),
-            if (isOverpaid) ...[
-              const SizedBox(height: AppSpacing.lg),
-              _OverpaidNote(contactName: contactName),
-            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          // One `MoneyText` for all three cases. Negative stays negative
+          // (`BR-15`): clamping an overpaid remaining to 0 is losing the
+          // user's money silently. `muted` once nothing is outstanding, and
+          // the direction still decides the sign — an overpaid receivable
+          // renders `−200.000 đ` because you now owe them.
+          MoneyText(
+            amount: figures.remaining,
+            direction: debt.direction,
+            size: MoneySize.display,
+            muted: figures.remaining <= 0,
+          ),
+          if (isOverpaid) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _OverpaidNote(contactName: contactName),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -168,7 +167,7 @@ class _OverpaidNote extends StatelessWidget {
       decoration: BoxDecoration(
         // Low-opacity tint of a palette colour rather than a new one, the same
         // way `DebtStatusBadge` does it, so this tracks both themes.
-        color: tint.withValues(alpha: context.isDark ? 0.20 : 0.12),
+        color: tint.withValues(alpha: context.colors.statusTintAlpha),
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
