@@ -235,17 +235,41 @@ cho cả ba. Giữ câu trả lời nhất quán; Console đối chiếu chúng 
 
 #### ⚠️ `Financial features` — chỗ duy nhất phải nghĩ
 
-Trả lời **Không**, nhưng biết lý do phòng khi Google hỏi lại:
+**Chọn: "Ứng dụng của tôi không cung cấp tính năng tài chính nào."**
+Không tick ô con nào.
 
-App **không** cho vay, **không** giữ tiền, **không** thực hiện hay trung gian
-một giao dịch nào. `BF-RMD-02` chỉ **vẽ một mã VietQR tĩnh** từ số tài khoản
-mà chính người dùng tự gõ vào Cài đặt (`BF-SET-03`). Thanh toán, nếu có, xảy ra
-hoàn toàn trong app ngân hàng của người khác. App này là **sổ ghi chép**, không
-phải công cụ tài chính.
+Đây là khai báo Google có thể soi lại, nên lý do cần sẵn — và lý do mạnh nhất
+**không phải lập luận mà là bằng chứng kỹ thuật**, kiểm trong merged manifest
+của chính bản `1.0.0+2` sắp upload:
+
+```
+android.permission.POST_NOTIFICATIONS
+android.permission.VIBRATE
+com.soghino.so_ghi_no.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+```
+
+**Không có `android.permission.INTERNET`.** Một app không có quyền INTERNET
+thì **về mặt kỹ thuật không thể** là bên cho vay, ví điện tử, cổng thanh toán,
+sàn giao dịch hay dịch vụ chuyển tiền — nó không liên lạc được với máy chủ nào.
+`pubspec.yaml` cũng không có thư viện thanh toán hay mạng nào.
+
+Bốn ô dễ bị tick nhầm nhất, và vì sao **không** tick:
+
+| Ô | Vì sao không |
+|---|---|
+| **Thanh toán bằng điện thoại và ví điện tử** | `BF-RMD-02` chỉ **vẽ một ảnh QR tĩnh** theo chuẩn EMVCo/NAPAS từ số tài khoản người dùng tự gõ (`BF-SET-03`). App không giữ tiền, không khởi tạo giao dịch, không tích hợp cổng thanh toán nào. Thanh toán — nếu xảy ra — diễn ra **hoàn toàn trong app ngân hàng của người quét**. Về chức năng, nó tương đương viết số tài khoản ra giấy |
+| **Bên trực tiếp cho cá nhân vay** / **Bên hỗ trợ khoản vay** | App **ghi lại** những khoản vay đã xảy ra ngoài đời giữa người dùng và người quen. Nó không tạo ra khoản vay, không môi giới, không tính lãi, không kết nối người lạ với nhau |
+| **Huy động vốn cộng đồng và tổ chức hụi/họ** | Ô này đáng đọc kỹ vì hụi/họ là khái niệm Việt Nam. Nhưng mô hình dữ liệu của app là **nợ song phương** giữa hai người (`Contact` · `Debt` · `Payment`) — không có khái niệm quỹ chung, vòng, hay thành viên góp. Xem [domain_model.md](domain_model.md) |
+| **Theo dõi và báo cáo tín dụng** | Ô này nói về điểm tín dụng và tổ chức thông tin tín dụng (CIC, credit bureau). App không kết nối tới bất kỳ tổ chức nào và không chấm điểm ai — nó chỉ ghi sổ riêng của một người |
 
 📌 Danh mục **Tài chính** là nơi người dùng thật sự đi tìm một app ghi nợ, nên
 chọn nó dù nó nằm gần các chính sách tài chính hơn. `so_cham_cong` chọn "Năng
 suất" vì nó là app chấm công — hoàn cảnh khác, đừng bắt chước ở điểm này.
+
+🔁 **Nếu sau này thêm bất cứ thứ gì chạm mạng hoặc chạm giao dịch thật**, phải
+quay lại khai lại mục này **trước khi** upload bản đó. Sự vắng mặt của quyền
+INTERNET đang là chỗ dựa của cả khai báo này — xem
+[build-sideload.md](build-sideload.md) § kiểm quyền sau khi thêm dependency.
 
 ### A5. Ảnh & chữ cho store listing
 
