@@ -59,32 +59,35 @@ phân vân bây giờ.
       (đăng ký 2026-07-20, xác minh 2026-07-23). **Không tốn thêm $25**; phí
       $25 là một lần cho mỗi tài khoản nhà phát triển, không phải mỗi app.
 
-- [ ] **❓ CÂU HỎI QUYẾT ĐỊNH CẢ TIMELINE — kiểm tra đầu tiên, trước khi làm gì khác.**
+- [x] **❓ ĐÃ TRẢ LỜI 2026-08-29: yêu cầu tính THEO TỪNG APP, không theo tài
+      khoản.** Chủ dự án xác nhận trên Console sau khi tạo app.
 
-      `so_cham_cong` đã phải chạy **closed testing 12 tester × 14 ngày × 2
-      vòng** rồi mới được cấp quyền Production (nộp lần 1 trượt 10/08, lần 2
-      duyệt 24/08). Câu hỏi: yêu cầu đó tính **theo tài khoản** hay **theo
-      từng app**?
+      Nghĩa là quyền Production mà `so_cham_cong` giành được **không dùng lại
+      cho Sổ Ghi Nợ**. App này phải chạy lại từ đầu: **closed testing, ≥12
+      tester opt-in, ≥14 ngày liên tục**, rồi mới nộp đơn xin Production.
 
-      | Nếu theo tài khoản | Nếu theo từng app |
-      |---|---|
-      | Sổ Ghi Nợ lên thẳng Production được | Phải chạy lại 12 tester × 14 ngày |
-      | Timeline: vài ngày | Timeline: **≥ 3 tuần** |
+      **Timeline thực tế: ≥ 3 tuần** kể từ ngày bản closed testing đầu tiên
+      được Google duyệt (không phải từ ngày upload). Cộng thời gian tuyển đủ
+      12 người và thời gian xét đơn.
 
-      **Cách kiểm tra** — tạo app mới trong Console rồi vào **Test and release
-      → Production**. Nếu nút *Create new release* bật sẵn thì là theo tài
-      khoản; nếu Console lại hiện 3 điều kiện gạch đầu dòng (*xuất bản bản
-      closed testing · đủ 12 tester opt-in · chạy ≥14 ngày*) thì là theo app.
+      🔴 **Bài học đắt nhất của `so_cham_cong`, và nó áp thẳng vào đây:**
+      Google **không chấm bộ đếm 14 ngày** — bộ đếm chỉ là điều kiện để được
+      bấm nút. Thứ họ chấm là **vòng lặp phản hồi → cập nhật**: trong 14 ngày
+      đó có nhận feedback không, và có **đẩy bản cập nhật để giải quyết nó
+      không**. Vòng 1 của app kia trượt vì đẩy **0** bản; vòng 2 đậu ngay
+      trong ngày nộp vì đẩy **4** bản.
 
-      🔴 **Đừng đoán và đừng lên kế hoạch trước khi biết.** Ghi kết quả vào
-      đây ngay khi thấy — nó quyết định mọi mốc thời gian còn lại.
+      ⚠️ **Hệ quả trực tiếp cho Sổ Ghi Nợ: đừng ship hết mọi thứ vào bản đầu.**
+      App hiện đã xong toàn bộ scope v1.0 + v1.1 + v1.2. Nếu upload một bản
+      hoàn chỉnh rồi ngồi im 14 ngày thì đó **đúng là kịch bản đã trượt**.
+      Phải **cố ý giữ lại việc để phát hành trong lúc test** — xem
+      [play-production-application.md](play-production-application.md)
+      § Kế hoạch nhịp phát hành.
 
-      Nếu hoá ra **theo từng app**: bộ câu trả lời **đã được Google duyệt**
-      cho `so_cham_cong` nằm ở
+      Bộ câu trả lời **đã được Google duyệt** của `so_cham_cong` nằm ở
       `../../so_cham_cong/so_cham_cong_app/docs/play-production-application.md`
-      — dùng làm mẫu, đừng viết lại từ đầu. Bài học đắt nhất trong đó:
-      Google **không chấm bộ đếm 14 ngày**, họ chấm **vòng lặp phản hồi →
-      cập nhật**. Vòng 1 trượt vì suốt 14 ngày không đẩy bản cập nhật nào.
+      — bản chuyển sang app này ở
+      [play-production-application.md](play-production-application.md).
 
 ### A2. ✅ Keystore release — XONG 2026-08-29
 
@@ -263,19 +266,25 @@ gradle, kể cả debug — đặt `throw` trong đó thì clone mới không `f
 | | |
 |---|---|
 | Ngày | 2026-08-29 |
-| Đã lên Play? | ❌ Chưa — chưa tạo app trong Console |
+| Đã lên Play? | ❌ Chưa — chưa upload bản nào lên track nào |
 | `pubspec.yaml` | `1.0.0+1` |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
-| Quyền Production | ❓ **chưa biết theo tài khoản hay theo app** — xem A1 |
+| Quyền Production | 🔴 **theo TỪNG APP** — phải chạy lại 12 tester × 14 ngày (xác nhận 2026-08-29) |
+| App trong Console | ❓ chưa xác nhận — xem A3 |
 | Privacy policy URL | 🟡 nội dung xong, **chưa có chỗ host** — xem A4 |
 | Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship (xem [feature-status.md](feature-status.md)) |
 
-**Thứ tự làm hợp lý nhất:** ~~A2~~ ✅ → **A1** (biết timeline) → A3 → A4
-(cần chỗ host privacy policy) → A5 (cần chụp lại ảnh) → Phần B.
+**Thứ tự làm hợp lý nhất:** ~~A2~~ ✅ → A3 (tạo app) → **tuyển 12 tester** (dài nhất,
+bắt đầu ngay) ‖ song song: A4 (host privacy policy) + A5 (chụp lại ảnh) →
+upload bản closed testing đầu tiên → 14 ngày CÓ phát hành cập nhật → nộp đơn.
 
-✅ Backup keystore đã xong (2026-08-29, ổ đám mây) — A2 giờ đóng hoàn toàn.
+🔴 **Đường găng là 12 tester × 14 ngày, và nó đã bắt đầu tính từ lúc bạn có
+bản đầu trên track — không phải từ lúc bạn viết xong listing.** Mọi việc còn
+lại (ảnh, chữ, privacy policy) làm song song được, nên đừng để chúng chặn việc
+upload bản đầu tiên.
 
-🔴 Việc chặn duy nhất còn lại là **A1**: chưa biết yêu cầu 12 tester × 14 ngày
-tính theo tài khoản hay theo từng app. Không lên được lịch gì trước khi biết.
+📌 Kế hoạch nhịp phát hành trong 14 ngày ở
+[play-production-application.md](play-production-application.md) — đọc trước
+khi upload, vì nó quyết định đậu hay trượt.
