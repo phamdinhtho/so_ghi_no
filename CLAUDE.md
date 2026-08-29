@@ -7,9 +7,10 @@ tài khoản, không đồng bộ, không web — vì không gửi gì đi đâu
 
 📌 Dòng trên **từng ghi thêm "không privacy policy"**; bỏ đi 2026-08-29. App
 đúng là không thu thập gì, nhưng **Play Console vẫn bắt điền một URL chính
-sách cho mọi app** — hai chuyện khác nhau. Nội dung đã soạn (rất ngắn, vì
-thật sự không có gì để khai):
-[docs/play-store-listing/privacy-policy.md](docs/play-store-listing/privacy-policy.md).
+sách cho mọi app** — hai chuyện khác nhau. Trang đã có thật:
+<https://so-ghi-no-lyart.vercel.app>, nội dung ở
+[docs/privacy-site/index.html](docs/privacy-site/index.html) (**nguồn sự thật
+duy nhất** — thêm gì chạm mạng là phải sửa trang đó trước).
 
 Ba khái niệm: `Contact` (đối tác) · `Debt` (khoản nợ, có **chiều**) · `Payment`
 (lần trả). Mọi giá trị dẫn xuất — số còn lại, trạng thái, quá hạn, các tổng — là

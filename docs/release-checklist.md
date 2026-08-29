@@ -159,21 +159,25 @@ gradle, kể cả debug — đặt `throw` trong đó thì clone mới không `f
       - **Ngôn ngữ mặc định** của listing.
       - **Miễn phí → trả phí** (một chiều: free không đổi sang paid được).
 
-### A4. Chính sách quyền riêng tư — 🟡 vướng cần xử lý
+### A4. ✅ Chính sách quyền riêng tư — URL đã có 2026-08-29
 
-- [ ] Có **URL công khai** cho chính sách quyền riêng tư.
+- [x] ✅ **XONG 2026-08-29 — URL công khai:**
+      <https://so-ghi-no-lyart.vercel.app>
 
-      ⚠️ `CLAUDE.md` của repo ghi *"không privacy policy — vì không gửi gì đi
-      đâu cả"*. Câu đó đúng về **bản chất app**, nhưng Play Console vẫn **bắt
-      điền một URL** cho mọi app, kể cả app không thu thập gì. Hai chuyện khác
-      nhau: app không cần chính sách để hoạt động, nhưng Play cần một trang để
-      trỏ tới.
+      Đã kiểm bằng cách mở thật: đọc được, **không cần đăng nhập**, có cả
+      tiếng Việt lẫn tiếng Anh trên một trang, footer đúng
+      `com.soghino.so_ghi_no`.
 
-      Nội dung đã soạn sẵn (rất ngắn, vì thật sự không có gì để khai):
-      [play-store-listing/privacy-policy.md](play-store-listing/privacy-policy.md).
-      Còn thiếu **chỗ host**. Rẻ nhất: GitHub Pages trên chính repo
-      `phamdinhtho/so_ghi_no` (bật Pages cho nhánh `main`, thư mục `/docs`) →
-      URL dạng `https://phamdinhtho.github.io/so_ghi_no/privacy-policy`.
+      Nội dung: [privacy-site/index.html](privacy-site/index.html) — **nguồn
+      sự thật duy nhất**. Deploy: [privacy-site/README.md](privacy-site/README.md).
+
+      ⚠️ `CLAUDE.md` từng ghi *"không privacy policy — vì không gửi gì đi đâu
+      cả"*. Câu đó đúng về **bản chất app**, nhưng Play Console vẫn **bắt điền
+      một URL** cho mọi app, kể cả app không thu thập gì. Đã sửa lại câu đó
+      trong `CLAUDE.md`.
+
+- [ ] Dán URL trên vào **Play Console → Grow users → Store presence → Store
+      settings → Privacy policy**.
 
 - [ ] Điền **Data safety form**. Với app này câu trả lời là **"Không thu thập,
       không chia sẻ dữ liệu nào"** cho mọi mục — và đó là sự thật kiểm chứng
@@ -273,11 +277,11 @@ gradle, kể cả debug — đặt `throw` trong đó thì clone mới không `f
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
 | Quyền Production | 🔴 **theo TỪNG APP** — phải chạy lại 12 tester × 14 ngày (xác nhận 2026-08-29) |
 | App trong Console | ❓ chưa xác nhận — xem A3 |
-| Privacy policy URL | 🟡 nội dung xong, **chưa có chỗ host** — xem A4 |
+| Privacy policy URL | ✅ https://so-ghi-no-lyart.vercel.app (Vercel, 2026-08-29) |
 | Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship (xem [feature-status.md](feature-status.md)) |
 
 **Thứ tự làm hợp lý nhất:** ~~A2~~ ✅ → A3 (tạo app) → **tuyển 12 tester** (dài nhất,
-bắt đầu ngay) ‖ song song: A4 (host privacy policy) + A5 (chụp lại ảnh) →
+bắt đầu ngay) ‖ song song: ~~A4~~ ✅ + A5 (chụp lại ảnh) →
 upload bản closed testing đầu tiên → 14 ngày CÓ phát hành cập nhật → nộp đơn.
 
 🔴 **Đường găng là 12 tester × 14 ngày, và nó đã bắt đầu tính từ lúc bạn có
