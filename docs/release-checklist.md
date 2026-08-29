@@ -104,10 +104,22 @@ phân vân bây giờ.
       📌 Cảnh báo `certificate chain is invalid (PKIX path building failed)`
       là **bình thường** với keystore tự ký, không phải dấu hiệu sai key.
 
-- [ ] 🔴 **CHƯA LÀM — backup `.jks` + mật khẩu ra ngoài máy này** (ổ đám mây
-      riêng + password manager). Mật khẩu hiện **chỉ tồn tại trong
-      `android/key.properties` trên đúng máy này**, và file đó không được
-      commit. Format ổ là mất.
+- [x] **Backup `.jks` + `key.properties` ra ngoài máy này — XONG 2026-08-29.**
+      Chủ dự án sao lưu cả hai file lên **ổ đĩa đám mây**, tức đã tách khỏi máy
+      này thật sự: hỏng ổ, format, hay mất máy đều không mất khoá.
+
+      📌 Sao lưu **cả hai** file là đúng, không thừa. `.jks` không có
+      `key.properties` thì vẫn thiếu mật khẩu để mở, mà mật khẩu là chuỗi ngẫu
+      nhiên 32 ký tự không ai nhớ được. Chúng chỉ có giá trị khi đi cùng nhau.
+
+      ⚠️ Đổi lại: `key.properties` là **plaintext**, nên giờ mật khẩu ký app
+      nằm trên ổ đám mây ở dạng đọc được. Chấp nhận được với tài khoản cá nhân
+      có 2FA. Nếu muốn chặt hơn, `so_cham_cong` gộp hai file thành **một archive
+      mã hoá AES-256** rồi mới upload, và giữ passphrase ở password manager —
+      tách nơi giữ *file* khỏi nơi giữ *chìa*.
+
+      🔁 **Sao lưu là ảnh chụp một thời điểm.** Nếu sau này đổi mật khẩu hoặc
+      tạo khoá mới thì phải upload lại — không có gì tự đồng bộ.
 
       ℹ️ Bật **Play App Signing** lúc tạo release (mặc định bật) thì mất
       `upload-keystore.jks` **không** mất app — xin Google cấp lại khoá upload
@@ -253,7 +265,7 @@ gradle, kể cả debug — đặt `throw` trong đó thì clone mới không `f
 | Ngày | 2026-08-29 |
 | Đã lên Play? | ❌ Chưa — chưa tạo app trong Console |
 | `pubspec.yaml` | `1.0.0+1` |
-| Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29) |
+| Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
 | Quyền Production | ❓ **chưa biết theo tài khoản hay theo app** — xem A1 |
@@ -263,5 +275,7 @@ gradle, kể cả debug — đặt `throw` trong đó thì clone mới không `f
 **Thứ tự làm hợp lý nhất:** ~~A2~~ ✅ → **A1** (biết timeline) → A3 → A4
 (cần chỗ host privacy policy) → A5 (cần chụp lại ảnh) → Phần B.
 
-🔴 Việc gấp nhất còn lại không nằm trong danh sách trên: **backup keystore**
-(A2, gạch cuối). Mật khẩu đang chỉ có một bản, trên một máy.
+✅ Backup keystore đã xong (2026-08-29, ổ đám mây) — A2 giờ đóng hoàn toàn.
+
+🔴 Việc chặn duy nhất còn lại là **A1**: chưa biết yêu cầu 12 tester × 14 ngày
+tính theo tài khoản hay theo từng app. Không lên được lịch gì trước khi biết.

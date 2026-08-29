@@ -153,10 +153,9 @@ Những thứ foundation còn thiếu và **sẽ chặn** một feature cụ th�
    `com.giaothoatech.so_ghi_no` → **`com.soghino.so_ghi_no`**.
    Xem [release-checklist.md](release-checklist.md) § A2.
 
-   ⚠️ Rủi ro còn lại đã **đổi chỗ**: không còn là `~/.android/debug.keystore`,
-   mà là mật khẩu trong `android/key.properties` — hiện chỉ có **một bản, trên
-   một máy**, chưa sao lưu. Bật Play App Signing thì mất khoá upload vẫn xin
-   cấp lại được, nên đây là "phiền", không phải "chết"; nhưng vẫn phải làm.
+   ✅ Cả `.jks` lẫn `key.properties` đã sao lưu lên **ổ đám mây** cùng ngày,
+   tức đã tách khỏi máy này — hỏng ổ hay mất máy không mất khoá. Đây là mục
+   cuối của A2 và giờ nó đóng hẳn.
 
    📌 Hai thay đổi trên khiến APK phát tay **trước** ngày đó không nâng cấp
    được sang bản mới bằng bất kỳ cách nào (khác cả chữ ký lẫn package). Đường
