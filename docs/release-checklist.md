@@ -149,7 +149,7 @@ gradle, kể cả debug — đặt `throw` trong đó thì clone mới không `f
 
 ### A3. Tạo app trong Console
 
-- [ ] Tạo app mới: tên **Sổ Ghi Nợ**, ngôn ngữ mặc định **Tiếng Việt (vi-VN)**,
+- [x] ✅ **XONG 2026-08-29.** Tạo app mới: tên **Sổ Ghi Nợ**, ngôn ngữ mặc định **Tiếng Việt (vi-VN)**,
       loại **Ứng dụng**, **Miễn phí**.
 
       🔴 Ba thứ **không đổi được sau khi tạo/phát hành**:
@@ -193,6 +193,59 @@ gradle, kể cả debug — đặt `throw` trong đó thì clone mới không `f
       có camera/GPS theo ca, phải khai `Location → App activity → thu thập`.
       Ở đây form gần như trống — và **"không thu thập gì" là lợi thế
       marketing**, nên nói thẳng trong mô tả.
+
+### A6. App content — bộ khai báo bắt buộc
+
+🔴 **Phải điền đủ trước khi tạo được BẤT KỲ release nào**, kể cả Internal /
+Closed testing. Không phải việc "làm sau khi upload".
+
+Cột bên phải là câu trả lời của `so_cham_cong` — app đó đã qua review thật,
+nên nó là mốc đối chiếu, **không phải bản để copy mù**: hai app khác nhau ở
+đúng những chỗ đáng chú ý nhất.
+
+| Mục | Sổ Ghi Nợ | so_cham_cong (để đối chiếu) |
+|---|---|---|
+| **Độ tuổi mục tiêu** | **Chỉ `18 tuổi trở lên`** | Giống |
+| **Quảng cáo** | **Không chứa quảng cáo** | Giống |
+| **Chính sách quyền riêng tư** | `https://so-ghi-no-lyart.vercel.app` | Vercel, tương tự |
+| **Data safety** | **Không thu thập, không chia sẻ gì cả** | ⚠️ Khác hẳn — app đó khai 5/5 nhóm thông tin cá nhân |
+| **App access** (quyền truy cập) | **Mọi chức năng đều dùng được, không cần đăng nhập** | ⚠️ Khác — app đó phải khai tài khoản demo cho reviewer |
+| **Content rating** (IARC) | "Mọi loại ứng dụng khác" → mức thấp nhất | Giống |
+| **Financial features** | **Không** — xem lưu ý dưới | Không |
+| Government / News / COVID-19 / Sức khoẻ | **Không** cho tất cả | Giống |
+| **Danh mục** (Store settings) | **Tài chính** | Năng suất |
+
+#### Vì sao chọn `18 tuổi trở lên` và KHÔNG tick gì khác
+
+Tick bất kỳ ô nào **từ 12 tuổi trở xuống** sẽ kéo app vào **Families Policy**
+của Google Play: luật riêng về quảng cáo, về dữ liệu, phải qua chương trình
+*Designed for Families*, và bộ câu hỏi xếp hạng nội dung khắt khe hơn. Rất
+nhiều việc, đổi lại **không được gì** — app ghi nợ không dành cho trẻ em.
+
+Ô `13-17` cũng thêm một lớp bảo vệ trẻ vị thành niên, cũng không cần.
+
+⚠️ Console cảnh báo chọn 18+ "có thể hạn chế phạm vi cung cấp". Điều đó đúng
+nhưng nhỏ: nghĩa là app không hiện với tài khoản trẻ em / tài khoản bị quản lý
+bởi Family Link. Đây là đối tượng app này vốn không nhắm tới.
+
+Ba bước sau của trình hướng dẫn (**Chi tiết ứng dụng**, **Quảng cáo**, **Sự
+hiện diện trong Cửa hàng Play**) đều hỏi cùng một ý theo ba cách: *nội dung /
+hình ảnh / mô tả của app có nhắm tới hoặc thu hút trẻ em không?* → **Không**
+cho cả ba. Giữ câu trả lời nhất quán; Console đối chiếu chúng với nhau.
+
+#### ⚠️ `Financial features` — chỗ duy nhất phải nghĩ
+
+Trả lời **Không**, nhưng biết lý do phòng khi Google hỏi lại:
+
+App **không** cho vay, **không** giữ tiền, **không** thực hiện hay trung gian
+một giao dịch nào. `BF-RMD-02` chỉ **vẽ một mã VietQR tĩnh** từ số tài khoản
+mà chính người dùng tự gõ vào Cài đặt (`BF-SET-03`). Thanh toán, nếu có, xảy ra
+hoàn toàn trong app ngân hàng của người khác. App này là **sổ ghi chép**, không
+phải công cụ tài chính.
+
+📌 Danh mục **Tài chính** là nơi người dùng thật sự đi tìm một app ghi nợ, nên
+chọn nó dù nó nằm gần các chính sách tài chính hơn. `so_cham_cong` chọn "Năng
+suất" vì nó là app chấm công — hoàn cảnh khác, đừng bắt chước ở điểm này.
 
 ### A5. Ảnh & chữ cho store listing
 
@@ -276,11 +329,11 @@ gradle, kể cả debug — đặt `throw` trong đó thì clone mới không `f
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
 | Quyền Production | 🔴 **theo TỪNG APP** — phải chạy lại 12 tester × 14 ngày (xác nhận 2026-08-29) |
-| App trong Console | ❓ chưa xác nhận — xem A3 |
+| App trong Console | ✅ đã tạo 2026-08-29 |
 | Privacy policy URL | ✅ https://so-ghi-no-lyart.vercel.app (Vercel, 2026-08-29) |
 | Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship (xem [feature-status.md](feature-status.md)) |
 
-**Thứ tự làm hợp lý nhất:** ~~A2~~ ✅ → A3 (tạo app) → **tuyển 12 tester** (dài nhất,
+**Thứ tự làm hợp lý nhất:** ~~A2~~ ✅ ~~A3~~ ✅ ~~A4~~ ✅ → **tuyển 12 tester** (dài nhất,
 bắt đầu ngay) ‖ song song: ~~A4~~ ✅ + A5 (chụp lại ảnh) →
 upload bản closed testing đầu tiên → 14 ngày CÓ phát hành cập nhật → nộp đơn.
 

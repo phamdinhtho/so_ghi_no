@@ -74,18 +74,25 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-### `1.0.0+1` — bản đầu tiên lên Play, **chưa upload**
+### `1.0.0+2` — bản đầu tiên lên Play, đã build, **chưa upload**
 
-`pubspec.yaml` đang ở đúng số này. Không cần bump trước lần upload đầu.
+`pubspec.yaml` đã bump 2026-08-29. Bundle đã build và verify:
 
-⚠️ Nhưng **versionCode 1 đã bị "tiêu" ở ngoài Play**: các APK sideload
-debug-signed phát tay từ 2026-08-24 → 2026-08-29 đều mang `versionCode 1`.
-Play không biết và không quan tâm (nó đếm riêng trên track của nó), nhưng
-**bạn** sẽ nhầm khi đối chiếu về sau. Cân nhắc lên Play bằng `1.0.0+2` để số
-trên Play không đụng số đã phát tay.
+| | |
+|---|---|
+| File | `play-store-assets/v1.0.0/so_ghi_no-1.0.0+2.aab` (49.8 MB) |
+| Chữ ký | ✅ `jar verified` · `CN=So Ghi No` |
+| Trong manifest | `package=com.soghino.so_ghi_no` · `versionCode=2` · `versionName=1.0.0` |
+| Track dự kiến | **Closed testing** (bắt buộc — xem [release-checklist.md](release-checklist.md) § A1) |
 
-📌 Chữ ký của các bản sideload đó **khác** chữ ký Play — xem cảnh báo đầu
-[release-checklist.md](release-checklist.md).
+📌 **Vì sao bắt đầu từ `+2` chứ không `+1`.** Các APK sideload debug-signed
+phát tay 2026-08-24 → 2026-08-29 đều mang `versionCode 1`. Play đếm riêng trên
+track của nó nên `+1` vẫn upload được — nhưng khi đối chiếu về sau sẽ có hai
+thứ khác hẳn nhau cùng mang số 1. Bỏ `+1` đi là cách rẻ nhất để số trên Play
+luôn có nghĩa duy nhất.
+
+📌 Các bản sideload đó khác Play **cả chữ ký lẫn `applicationId`** — xem cảnh
+báo đầu [release-checklist.md](release-checklist.md).
 
 ## Changelog / lịch sử release
 
@@ -94,7 +101,7 @@ Bảng này là **bản ghi có thẩm quyền** về việc `versionCode` nào 
 
 | versionName | versionCode | Track | Ngày Google duyệt | Nội dung |
 |---|---|---|---|---|
-| — | — | — | — | *chưa có bản nào trên Play* |
+| `1.0.0` | `2` | Closed testing | *(chưa upload)* | Bản đầu tiên — toàn bộ scope v1.0 + v1.1 + v1.2 |
 
 ## Liên quan
 
