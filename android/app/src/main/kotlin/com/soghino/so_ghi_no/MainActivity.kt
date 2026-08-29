@@ -1,4 +1,4 @@
-package com.giaothoatech.so_ghi_no
+package com.soghino.so_ghi_no
 
 import io.flutter.embedding.android.FlutterActivity
 

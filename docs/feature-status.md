@@ -146,17 +146,24 @@ Những thứ foundation còn thiếu và **sẽ chặn** một feature cụ th�
    indigo, sinh bằng code ở `tool/generate_app_icon.dart` →
    `flutter_launcher_icons` trải ra mọi mật độ (không PNG nào sửa bằng tay).
 
-   Về chữ ký: bản release đang ký bằng **debug key**, và với **sideload thì đúng
-   là đủ** — cert hạn đến 2056, chữ ký ổn định giữa các lần build nên nâng cấp vá
-   tại chỗ và dữ liệu không mất (đã kiểm thật). Chỉ khi phát hành lên Play mới cần
-   keystore riêng. Xem [build-sideload.md](build-sideload.md).
+   ✅ **Signing đóng hẳn 2026-08-29** — không còn debug key. Keystore thật ở
+   `android/upload-keystore.jks` (`CN=So Ghi No`), wire qua
+   `android/key.properties` (gitignored), và build release **fail** nếu thiếu
+   file đó thay vì âm thầm rơi về debug key. `applicationId` cũng đổi cùng ngày:
+   `com.giaothoatech.so_ghi_no` → **`com.soghino.so_ghi_no`**.
+   Xem [release-checklist.md](release-checklist.md) § A2.
 
-   ⚠️ Rủi ro còn lại **không** phải chữ ký mà là **file** `~/.android/debug.keystore`
-   (2.6 KB, cục bộ máy này): mất nó hoặc build trên máy khác → chữ ký đổi → không
-   nâng cấp được → phải gỡ app → mất sổ, vì `BF-EXP-01` chưa có. Cách chặn là
-   sao lưu đúng một file đó.
-5. **Chưa có đường sao lưu** (`BF-EXP-01`) — xem cảnh báo ở
-   [roadmap_version.md](roadmap_version.md) v1.2.
+   ⚠️ Rủi ro còn lại đã **đổi chỗ**: không còn là `~/.android/debug.keystore`,
+   mà là mật khẩu trong `android/key.properties` — hiện chỉ có **một bản, trên
+   một máy**, chưa sao lưu. Bật Play App Signing thì mất khoá upload vẫn xin
+   cấp lại được, nên đây là "phiền", không phải "chết"; nhưng vẫn phải làm.
+
+   📌 Hai thay đổi trên khiến APK phát tay **trước** ngày đó không nâng cấp
+   được sang bản mới bằng bất kỳ cách nào (khác cả chữ ký lẫn package). Đường
+   đi: xuất sổ ra file rồi nhập lại — xem [build-sideload.md](build-sideload.md).
+5. ~~**Chưa có đường sao lưu** (`BF-EXP-01`).~~ **Đã ship** — `BF-EXP-01` +
+   `BF-EXP-02` (xuất/nhập toàn bộ sổ bằng file). Đó cũng là thứ cứu được tình
+   huống đổi package ở mục 4.
 
 ~~Ba bug foundation phát hiện lúc viết `specs/overview/`~~ — **đã sửa hết** ở
 `BF-OVW-01`, mỗi cái kèm test hồi quy: màu thẻ "Phải trả" (truyền

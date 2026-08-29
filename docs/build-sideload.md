@@ -1,19 +1,16 @@
 # Build APK để cài trực tiếp lên máy (sideload)
 
-Cho việc dùng riêng, **không** qua Google Play. Nếu sau này phát hành lên Play
-thì đọc mục "Khi nào cần keystore thật" ở cuối — nhưng ở trạng thái hiện tại
-(2026-08-22) app **không** cần nó.
+Cho việc dùng riêng, **không** qua Google Play. Quy trình lên Play ở
+[release-checklist.md](release-checklist.md).
 
-> 🔴 **Cập nhật 2026-08-29 — câu trên không còn đủ.** Đã quyết định đưa app lên
-> Play ([release-checklist.md](release-checklist.md)). Từ lúc đó, mọi APK
-> sideload ký bằng **debug key** trở thành một cái bẫy: bản trên Play sẽ ký
-> bằng khoá khác, Android **không cho cập nhật đè khi chữ ký khác nhau**, nên
-> người đang cài bản sideload phải **gỡ rồi cài lại** — và gỡ là **mất sạch
-> sổ** (offline-only, `allowBackup="false"`, không có bản sao ở đâu).
+> 🔴 **Cập nhật 2026-08-29.** File này từng nói app *"không cần keystore thật"*
+> — đúng khi chỉ sideload, sai từ lúc quyết định lên Play. Đã xử lý: keystore
+> thật đã tạo và wire xong, `applicationId` đã đổi sang `com.soghino.so_ghi_no`.
 >
-> **Tạo keystore release trước khi phát tay thêm APK nào** — mục A2 của
-> checklist. Với người đã cài bản debug-signed: bảo họ **Cài đặt → Dữ liệu →
-> Xuất sổ ra file** trước khi gỡ.
+> Hệ quả cho **APK phát tay trước ngày đó**: chúng vừa khác chữ ký vừa khác
+> package, nên không nâng cấp lên bản mới được bằng bất kỳ cách nào. Đường đi
+> duy nhất là xuất sổ ra file rồi nhập lại — xem mục *Hai thay đổi 2026-08-29*
+> ở dưới.
 
 ## Lệnh
 
@@ -41,7 +38,7 @@ Cài: copy sang máy rồi bật *"Cài ứng dụng không rõ nguồn"*, hoặ
 ```bash
 flutter build apk --release --split-per-abi
 adb install -r build/app/outputs/flutter-apk/app-x86_64-release.apk   # emulator
-adb logcat -c && adb shell am start -n com.giaothoatech.so_ghi_no/.MainActivity
+adb logcat -c && adb shell am start -n com.soghino.so_ghi_no/.MainActivity
 adb logcat -d | grep -iE "FATAL|AndroidRuntime|Exception"
 ```
 
@@ -62,7 +59,7 @@ Với app này kết quả đúng phải là **đúng ba dòng này và không h
 ```
 uses-permission: name='android.permission.POST_NOTIFICATIONS'
 uses-permission: name='android.permission.VIBRATE'
-uses-permission: name='com.giaothoatech.so_ghi_no.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+uses-permission: name='com.soghino.so_ghi_no.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
 application-label:'Sổ Ghi Nợ'
 ```
 
@@ -90,7 +87,7 @@ Hai thứ phải **KHÔNG** có, và cả hai đều là quyết định có ch�
 
 ```bash
 $AAPT dump xmltree app-arm64-v8a-release.apk --file AndroidManifest.xml | grep -i backup
-adb shell dumpsys package com.giaothoatech.so_ghi_no | grep -i "flags=["
+adb shell dumpsys package com.soghino.so_ghi_no | grep -i "flags=["
 ```
 
 Phải thấy `allowBackup=false`, và trong flags của hệ thống **không** có
@@ -106,64 +103,70 @@ bằng artifact chứ không bằng lời: app không chỉ *chọn* không gọ
 thể** gọi. Nếu một ngày `INTERNET` xuất hiện ở đây thì có thứ gì đã kéo một
 dependency mạng vào — kiểm trước khi phát hành.
 
-## Chữ ký: hiện đang dùng debug key, và với sideload thì **không sao**
+## Chữ ký: từ 2026-08-29 là keystore thật, KHÔNG còn debug key
 
-`android/app/build.gradle.kts` vẫn giữ `TODO` mặc định của Flutter:
+Bốn mục ở đây trước kia mô tả một thế giới không còn tồn tại — chúng nói app
+đang ký bằng debug key và `BF-EXP-01` chưa có. Cả hai đều đã sai. Thay bằng:
 
 ```kotlin
-release {
-    signingConfig = signingConfigs.getByName("debug")
-}
+// android/app/build.gradle.kts — rút gọn
+signingConfigs { create("release") { /* đọc từ android/key.properties */ } }
+buildTypes { release { signingConfig = signingConfigs.getByName("release") } }
 ```
 
-Nghe như một chỗ chưa làm xong, nhưng với sideload thì nó ổn:
+- Keystore: `android/upload-keystore.jks`, `CN=So Ghi No`, hạn ≈2053.
+- `android/key.properties` chứa mật khẩu, **đã gitignore**, không commit.
+- **Build release thiếu `key.properties` sẽ fail** — không có fallback về debug
+  key. Debug build (`flutter run`) vẫn chạy bình thường không cần file đó.
+- Chi tiết + lý do: [release-checklist.md](release-checklist.md) § A2.
 
-- Debug cert trên máy này hạn đến **2056**, nên không có chuyện hết hạn.
-- Chữ ký **ổn định** giữa các lần build, nên nâng cấp vá tại chỗ và **dữ liệu
-  không mất**. Đã kiểm thật: cài bản release lên trên bản debug, sổ nợ còn nguyên.
+Kiểm nhanh một bản build bất kỳ:
 
-## ⚠️ Một rủi ro thật, và cách chặn tốn 2.6 KB
-
-Debug keystore là **file cục bộ của máy này**:
-
-```
-C:\Users\Admin\.android\debug.keystore
+```bash
+jarsigner -verify -certs <file.apk hoặc .aab> | grep -E "jar verified|CN="
 ```
 
-Nếu file đó bị xoá, hoặc bạn build trên **máy khác**, Android SDK sinh một key
-mới → chữ ký khác → hệ thống **từ chối nâng cấp** → phải gỡ app để cài lại → và
-vì `BF-EXP-01` (xuất dữ liệu) chưa có, **gỡ là mất toàn bộ sổ nợ**.
+Phải ra `CN=So Ghi No`. **Ra `CN=Android Debug` là còn sai.**
 
-**Cách chặn: sao lưu đúng một file đó.** 2.6 KB. Mật khẩu là `android` (mặc định
-công khai của debug keystore, không phải bí mật). Giữ nó cùng chỗ bạn giữ các bản
-sao lưu khác, và mọi lần build sau — trên máy nào — vẫn ra cùng một chữ ký.
+## ⚠️ Hai thay đổi 2026-08-29 cắt đứt đường nâng cấp từ bản cũ
+
+Ngoài chữ ký, `applicationId` cũng đổi:
+`com.giaothoatech.so_ghi_no` → **`com.soghino.so_ghi_no`**.
+
+Với Android, package khác nghĩa là **app khác hẳn** — bản mới cài **song song**
+với bản cũ, không phải đè lên, và **không đọc được dữ liệu của bản cũ**.
+
+Nên với ai đã cài APK phát tay **trước 2026-08-29**, đường duy nhất là đi vòng
+qua file:
+
+1. Mở app **cũ** → **Cài đặt → Dữ liệu → Xuất sổ ra file**, giữ file lại.
+2. Cài bản mới → **Nhập sổ từ file**.
+3. Gỡ app cũ **sau khi** đã xác nhận sổ hiện đủ, không phải trước.
+
+`BF-EXP-01`/`BF-EXP-02` **đã ship** (xem [feature-status.md](feature-status.md))
+— đây đúng là tình huống chúng sinh ra để cứu.
 
 ## Rủi ro lớn hơn, và nó không liên quan tới chữ ký
 
-Ngay cả khi chữ ký ổn định: **mất máy là mất sổ.** Không có bản nào trên server,
-và `BF-EXP-01` chưa tồn tại nên chưa có đường tự xuất dữ liệu ra file.
+**Mất máy là mất sổ.** Không có bản nào trên server, `allowBackup=false` nên
+Android Auto Backup cũng không giữ hộ. App đã nói câu này với người dùng ở màn
+Cài đặt từ v1.0.
 
-App **đã nói câu này với người dùng** ở màn Cài đặt từ v1.0. Cho tới khi
-`BF-EXP-01` xong, đó là một lời cảnh báo **không kèm giải pháp** — xem
-[roadmap_version.md](roadmap_version.md) v1.2. Nếu bạn định ghi nợ thật vào app
-ngay, đây là việc nên làm trước tính năng nào khác.
+Khác với trước: giờ lời cảnh báo đó **có kèm giải pháp** — *Cài đặt → Dữ liệu →
+Xuất sổ ra file*. Nói với mọi người nhận APK rằng họ phải tự làm việc đó; app
+không tự sao lưu hộ ai, và đó là chủ ý.
 
-## Khi nào cần keystore thật
+## Sideload vs Play — dùng lệnh nào
 
-Chỉ khi phát hành lên Google Play. Lúc đó:
+| | Sideload | Play |
+|---|---|---|
+| Lệnh | `flutter build apk --release --split-per-abi` | `flutter build appbundle --release` |
+| File | 3 × `.apk` (~17–21 MB) | 1 × `.aab` (~50 MB, Google tự tách) |
+| Chữ ký | keystore thật (giống nhau) | keystore thật, rồi Google ký lại bằng khoá của họ |
 
-1. `keytool -genkey -v -keystore <đường-dẫn>.jks -keyalg RSA -keysize 2048 -validity 10000 -alias <alias>`
-2. `android/key.properties` trỏ tới nó, và **gitignore file đó** — nó chứa mật khẩu.
-3. Sửa `buildTypes.release.signingConfig` trỏ sang config mới.
-4. Build `appbundle` (`.aab`) thay vì `apk` — Play yêu cầu vậy.
-
-⚠️ Chuyển sang keystore thật **đổi chữ ký**, nên máy nào đang cài bản debug-key
-sẽ không nâng cấp được. Làm việc này **trước khi** có người dùng thật, hoặc sau
-khi `BF-EXP-01` đã cho họ đường sao lưu.
-
-Mất mật khẩu keystore thật = vĩnh viễn không cập nhật được app đó trên Play.
-Không có đường khôi phục.
-
+Cả hai giờ dùng **cùng một** keystore, nên bản sideload mới và bản Play có cùng
+`applicationId` nhưng **khác chữ ký cuối** (Play App Signing ký lại). Vẫn không
+cập nhật chéo được — đừng trộn hai đường phân phối cho cùng một người.
 ## Kiểm lại sau khi thêm dependency — đã làm cho `BF-RMD-02`
 
 2026-08-24, `BF-RMD-02` thêm `share_plus` (kéo theo cả họ `url_launcher`), `pdf`
@@ -171,7 +174,7 @@ và `qr_flutter`. Đây đúng là tình huống mục trên nói tới, nên đ
 kiểm APK:
 
 ```
-uses-permission: name='com.giaothoatech.so_ghi_no.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+uses-permission: name='com.soghino.so_ghi_no.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
 application-label:'Sổ Ghi Nợ'
 allowBackup=false · fullBackupContent=false
 ```

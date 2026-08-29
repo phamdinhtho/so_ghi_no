@@ -17,32 +17,37 @@ Liên quan: [versioning.md](versioning.md) · [roadmap_version.md](roadmap_versi
 
 ---
 
-## 🔴 Đọc trước: bản sideload đang phát tay là một cái bẫy
+## 🔴 Đọc trước: bản sideload đã phát tay không còn đường nâng cấp
 
-Trạng thái **2026-08-29**: `android/app/build.gradle.kts` vẫn ký release bằng
-**debug key** (`signingConfigs.getByName("debug")` — TODO nguyên bản của
-template Flutter). Mọi APK đã build tới giờ mang cert
-`89e1826c1c9a6ac223baffdb2895a59684105cc899d56770abe5329afc25b19e`, lấy từ
-`C:\Users\Admin\.android\debug.keystore`.
+Ngày **2026-08-29** có **hai** thay đổi, và mỗi thay đổi tự nó đã đủ cắt đứt
+đường cập nhật từ bản sideload cũ sang bản Play:
 
-Hệ quả khi lên Play: bản trên Play sẽ ký bằng **khoá khác**. Android **không
-cho cập nhật đè khi chữ ký khác nhau**. Ai đang cài bản sideload sẽ:
+| | Trước | Sau |
+|---|---|---|
+| Chữ ký release | debug key, cert `89e1826c…` | keystore thật, `CN=So Ghi No` |
+| `applicationId` | `com.giaothoatech.so_ghi_no` | **`com.soghino.so_ghi_no`** |
 
-1. không nhận được bản Play như một bản cập nhật;
-2. phải **gỡ rồi cài lại** — mà gỡ là **mất sạch sổ**, vì app này offline-only
-   (`adr/0003-offline-only.md`), `android:allowBackup="false"`, không có bản
-   nào ở đâu khác.
+Chữ ký khác → Android từ chối cập nhật đè. `applicationId` khác → với hệ điều
+hành đó là **một app hoàn toàn khác**: bản Play sẽ cài **song song**, biểu
+tượng thứ hai trên màn hình, và dữ liệu trong app cũ **app mới không đọc được**
+(mỗi package có vùng nhớ riêng).
 
-**Việc phải làm theo thứ tự này:**
+Nên với ai đã cài APK phát tay trước 2026-08-29:
 
-- [ ] Tạo keystore release thật (mục A2 dưới) **trước khi phát tay thêm một
-      APK nào nữa**.
-- [ ] Với người đã cài bản debug-signed: bảo họ vào **Cài đặt → Dữ liệu →
-      Xuất sổ ra file** và giữ file đó, **trước** khi gỡ để cài bản Play. Rồi
-      **Nhập sổ từ file** sau khi cài lại. Đây đúng là tình huống `BF-EXP-01`
-      sinh ra để cứu.
+- [ ] Bảo họ mở app **cũ** → **Cài đặt → Dữ liệu → Xuất sổ ra file**, giữ file
+      đó lại.
+- [ ] Cài bản mới (Play hoặc APK mới) → **Nhập sổ từ file**.
+- [ ] Gỡ app cũ **sau khi** đã xác nhận sổ hiện đủ trong app mới, không phải
+      trước.
 
-📌 Nếu chưa đưa APK cho ai thì mục này miễn phí — chỉ cần làm A2 trước.
+Đây đúng là tình huống `BF-EXP-01`/`BF-EXP-02` sinh ra để cứu — và là lần đầu
+chúng thật sự được dùng đúng mục đích.
+
+📌 Nếu chưa đưa APK cho ai thì mục này miễn phí, bỏ qua.
+
+⏳ **Cửa sổ đổi `applicationId` đóng lại ngay khi upload bản đầu tiên lên
+Play.** Sau đó nó vĩnh viễn không đổi được. Nếu còn phân vân về tên package,
+phân vân bây giờ.
 
 ---
 
@@ -81,34 +86,51 @@ cho cập nhật đè khi chữ ký khác nhau**. Ai đang cài bản sideload s
       Google **không chấm bộ đếm 14 ngày**, họ chấm **vòng lặp phản hồi →
       cập nhật**. Vòng 1 trượt vì suốt 14 ngày không đẩy bản cập nhật nào.
 
-### A2. 🔴 Keystore release — việc chặn mọi việc khác
+### A2. ✅ Keystore release — XONG 2026-08-29
 
-- [ ] Tạo keystore:
-      ```bash
-      keytool -genkey -v -keystore android/upload-keystore.jks \
-        -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-      ```
-- [ ] Tạo `android/key.properties` (**phải nằm trong `.gitignore`**):
-      ```properties
-      storePassword=...
-      keyPassword=...
-      keyAlias=upload
-      storeFile=upload-keystore.jks
-      ```
-- [ ] Sửa `android/app/build.gradle.kts`: `signingConfigs` đọc từ
-      `key.properties`, và `buildTypes.release` đổi từ
-      `getByName("debug")` → `getByName("release")`.
-- [ ] Verify: `jarsigner -verify -verbose -certs <file>` phải ra `CN=...` của
-      bạn. **Dấu hiệu còn sai là `CN=Android Debug`.**
+- [x] Keystore tạo tại `android/upload-keystore.jks`, alias `upload`, RSA 2048,
+      hạn 10000 ngày (≈ 2053).
+      `CN=So Ghi No, OU=Development, O=So Ghi No, L=HoChiMinh, ST=HoChiMinh, C=VN`.
+      Mật khẩu **sinh ngẫu nhiên 32 ký tự**, ghi thẳng vào `key.properties`
+      mà không đi qua màn hình — nên nó **không nằm trong lịch sử hội thoại
+      hay log nào**.
+- [x] `android/key.properties` đã tạo, `storeFile=../upload-keystore.jks`
+      (đường dẫn tương đối từ `android/app/`, giống `so_cham_cong`).
+      Cả `key.properties` lẫn `*.jks` đã nằm trong `.gitignore`.
+- [x] `android/app/build.gradle.kts` đã wire `signingConfigs.release` đọc từ
+      `key.properties`, và bỏ `getByName("debug")`.
+- [x] Verify: `jarsigner -verify` trên `.aab` ra `jar verified` +
+      `CN=So Ghi No`. **Dấu hiệu còn sai là `CN=Android Debug`.**
       📌 Cảnh báo `certificate chain is invalid (PKIX path building failed)`
       là **bình thường** với keystore tự ký, không phải dấu hiệu sai key.
-- [ ] **Backup `.jks` + mật khẩu** ra ngoài máy này (ổ đám mây riêng, password
-      manager), **không commit vào git**.
+
+- [ ] 🔴 **CHƯA LÀM — backup `.jks` + mật khẩu ra ngoài máy này** (ổ đám mây
+      riêng + password manager). Mật khẩu hiện **chỉ tồn tại trong
+      `android/key.properties` trên đúng máy này**, và file đó không được
+      commit. Format ổ là mất.
 
       ℹ️ Bật **Play App Signing** lúc tạo release (mặc định bật) thì mất
       `upload-keystore.jks` **không** mất app — xin Google cấp lại khoá upload
       được, phiền nhưng không chết. Khoá ký thật do Google giữ. Chỉ khi **tắt**
       Play App Signing thì mất `.jks` mới là mất khả năng cập nhật vĩnh viễn.
+
+#### Build release giờ **fail** nếu thiếu `key.properties`
+
+Cố tình, và đã kiểm cả hai nhánh:
+
+| Lệnh | Không có `key.properties` |
+|---|---|
+| `flutter build appbundle --release` | ❌ fail sau 3s, kèm câu chỉ đúng mục này |
+| `flutter build apk --debug`, `flutter run` | ✅ vẫn chạy bình thường |
+
+Không có fallback về debug key, vì một bản release ký nhầm debug key **cài và
+chạy hoàn hảo** — nó chỉ không bao giờ cập nhật được từ Play. Lỗi đó sẽ nổ ra
+vài tháng sau, trên máy người khác, dưới dạng mất dữ liệu.
+
+⚠️ Kiểm tra nằm ở `gradle.startParameter`, **không** đặt trong
+`buildTypes.release { }`. Block đó chạy ở **configuration phase** của mọi lệnh
+gradle, kể cả debug — đặt `throw` trong đó thì clone mới không `flutter run`
+được. Bản đầu tiên viết đúng sai chỗ này.
 
 ### A3. Tạo app trong Console
 
@@ -116,8 +138,8 @@ cho cập nhật đè khi chữ ký khác nhau**. Ai đang cài bản sideload s
       loại **Ứng dụng**, **Miễn phí**.
 
       🔴 Ba thứ **không đổi được sau khi tạo/phát hành**:
-      - **`applicationId`** — hiện là `com.giaothoatech.so_ghi_no`
-        (`android/app/build.gradle.kts:29`). Xác nhận đây là tên muốn giữ
+      - **`applicationId`** — hiện là `com.soghino.so_ghi_no`
+        (`android/app/build.gradle.kts:71`). Xác nhận đây là tên muốn giữ
         **vĩnh viễn** trước khi upload bản đầu tiên.
       - **Ngôn ngữ mặc định** của listing.
       - **Miễn phí → trả phí** (một chiều: free không đổi sang paid được).
@@ -231,11 +253,15 @@ cho cập nhật đè khi chữ ký khác nhau**. Ai đang cài bản sideload s
 | Ngày | 2026-08-29 |
 | Đã lên Play? | ❌ Chưa — chưa tạo app trong Console |
 | `pubspec.yaml` | `1.0.0+1` |
-| Ký release bằng | 🔴 **debug key** — chặn mọi thứ, xem A2 |
+| Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29) |
+| `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
 | Quyền Production | ❓ **chưa biết theo tài khoản hay theo app** — xem A1 |
 | Privacy policy URL | 🟡 nội dung xong, **chưa có chỗ host** — xem A4 |
 | Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship (xem [feature-status.md](feature-status.md)) |
 
-**Thứ tự làm hợp lý nhất:** A1 (biết timeline) → A2 (mở khoá mọi thứ) →
-A3 → A4 → A5 → Phần B.
+**Thứ tự làm hợp lý nhất:** ~~A2~~ ✅ → **A1** (biết timeline) → A3 → A4
+(cần chỗ host privacy policy) → A5 (cần chụp lại ảnh) → Phần B.
+
+🔴 Việc gấp nhất còn lại không nằm trong danh sách trên: **backup keystore**
+(A2, gạch cuối). Mật khẩu đang chỉ có một bản, trên một máy.

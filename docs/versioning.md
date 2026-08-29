@@ -26,7 +26,7 @@ trong app, đọc thẳng từ bundle (`package_info_plus`) chứ đừng hardco
 3. **`versionName` được phép lặp** — Play không kiểm tra. Đó là lý do tên file
    `.aab` lưu trữ **bắt buộc** có `versionCode`.
 4. **`applicationId` không đổi được sau khi phát hành.** Hiện là
-   `com.giaothoatech.so_ghi_no`.
+   `com.soghino.so_ghi_no`.
 
 ## Quy tắc semver cho app này
 
