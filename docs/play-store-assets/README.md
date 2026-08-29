@@ -19,7 +19,8 @@ năng nào nhưng làm mọi ảnh cũ lỗi thời).
 docs/play-store-assets/
   README.md                ← file này
   v1.0.0/
-    candidates/            ← ảnh dev, CHƯA dùng được (xem dưới)
+    phone/                        ← 1080×2400, chụp trên AVD Pixel 7
+    tablet/                       ← 1440×2560, chụp trên AVD Pixel Tablet
     icon-512.png                  ← sinh bằng tool/generate_store_assets.dart
     feature-graphic-1024x500.png  ← sinh bằng tool/generate_store_assets.dart
 ```
@@ -28,7 +29,7 @@ docs/play-store-assets/
 
 | Version | Trạng thái | Ngày | Ghi chú |
 |---|---|---|---|
-| [`v1.0.0/`](v1.0.0/) | 🟡 Có icon + feature graphic; **thiếu screenshot** | 2026-08-29 | Hai ảnh bắt buộc đã sinh bằng `tool/generate_store_assets.dart`; screenshot vẫn là ảnh nháp trong `candidates/` |
+| [`v1.0.0/`](v1.0.0/) | ✅ **Đủ để upload** | 2026-08-29 | Icon + feature graphic + 6 ảnh [`phone/`](v1.0.0/phone/) + 6 ảnh [`tablet/`](v1.0.0/tablet/) |
 
 ### Đã có
 
@@ -50,35 +51,97 @@ thứ Play Console cần, và tool tự ghi PNG ở dạng đó chứ không nh�
 node -e "const b=require('fs').readFileSync('docs/play-store-assets/v1.0.0/icon-512.png'); console.log('colourType', b[25], '— phải là 2')"
 ```
 
-## 🟡 `v1.0.0/candidates/` — ảnh nháp, đừng upload
+## ✅ `v1.0.0/tablet/` — 6 ảnh tablet, dùng được
 
-6 ảnh chụp từ emulator trong lúc kiểm tra đợt redesign 2026-08-29
-(`emulator-5554`, 1080×2400). Dùng để **đối chiếu giao diện**, chưa dùng được
-cho store vì hai lý do:
+Chụp 2026-08-29 trên AVD `Pixel_Tablet` (Android 15), **1440×2560 portrait**,
+bản release `com.soghino.so_ghi_no`.
 
-1. **Dữ liệu quá nghèo.** Sổ chỉ có 2 đối tác (`Chị Tư`, `Chú Năm`) và 2 khoản
-   nợ. Ảnh store nên cho thấy app lúc **đang được dùng thật**: 6–8 đối tác,
-   nhiều trạng thái khác nhau (chưa trả / trả một phần / đã tất toán / quá hạn
-   / sắp tới hạn) để badge và màu có gì để thể hiện.
-2. **Tỉ lệ khung hình cần kiểm tra.** 1080×2400 là **9:20**, cao hơn 9:16.
-   Play Console nêu yêu cầu tỉ lệ cho screenshot điện thoại — **thử upload một
-   ảnh trước**; nếu bị từ chối thì chụp lại trên emulator 1080×1920, hoặc chèn
-   nền cho đủ 1080×1920. Ghi kết quả thật vào đây khi biết, đừng để phải thử
-   lại lần sau.
+🔴 **1440×2560, KHÔNG phải 1600×2560.** Đây là chỗ tài liệu này từng ghi sai.
+Độ phân giải mặc định của Pixel Tablet là 2560×1600 — tỉ lệ **16:10**, xoay dọc
+ra 5:8, mà Play Console chỉ nhận **16:9 hoặc 9:16**. Ảnh chụp thẳng từ máy sẽ bị
+từ chối. Phải ép display trước khi chụp:
 
-| File | Màn | Build |
+```bash
+ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
+"$ADB" -s emulator-5554 shell wm size 1440x2560     # 9:16 chuẩn
+"$ADB" -s emulator-5554 shell wm density 420        # ≈549×975 dp
+# accelerometer_rotation phải tắt TRƯỚC, nếu không máy tự quay lại ngang
+"$ADB" -s emulator-5554 shell settings put system accelerometer_rotation 0
+"$ADB" -s emulator-5554 shell settings put system user_rotation 0
+```
+
+📌 `wm size` đặt lại chiều **tự nhiên** của màn. Sau lệnh đó `user_rotation 0`
+mới là dọc — trước đó thì `0` là ngang. Đây là lý do dễ mất 10 phút nhất.
+
+Một bộ này nộp được cho **cả ô 7" lẫn ô 10"**: mọi cạnh nằm trong 320–3840 (7")
+và 1080–7680 (10").
+
+| File | Màn | Cho thấy điều gì |
 |---|---|---|
-| `01-tong-quan-light.png` | Tổng quan, sáng | trước khi đổi chip |
-| `02-so-no-light.png` | Sổ nợ + chip lọc dạng viên, sáng | bản cuối |
-| `03-chi-tiet-khoan-no-light.png` | Chi tiết khoản nợ + badge quá hạn | bản cuối |
-| `04-phieu-nhac-no-light.png` | Phiếu nhắc nợ (chưa khai tài khoản → chưa có QR) | bản cuối |
-| `05-cai-dat-light.png` | Cài đặt, các nhóm trong thẻ | bản cuối |
-| `06-tong-quan-dark.png` | Tổng quan, tối | bản cuối |
+| `01-tong-quan-light.png` | Tổng quan | Hero +9.900.000 đ, tách phải thu / phải trả, 2 khoản quá hạn + 2 sắp tới hạn |
+| `02-so-no-light.png` | Sổ nợ | 7 đối tác, chip lọc, cả hai chiều nợ, một dòng "sạch nợ" |
+| `03-so-doi-tac-light.png` | Sổ một đối tác | 2 khoản quá hạn kèm số ngày |
+| `04-chi-tiet-khoan-no-light.png` | Chi tiết khoản nợ | **Trả một phần**: gốc / đã trả / còn lại + 2 lần trả + badge quá hạn |
+| `05-phieu-nhac-no-light.png` | Phiếu nhắc nợ | **Có mã QR** — đúng thứ ảnh nháp `04` còn thiếu |
+| `06-cai-dat-light.png` | Cài đặt | Tài khoản nhận tiền + QR "quét thử một lần" |
 
-📌 `04` chụp lúc **chưa khai tài khoản nhận tiền** nên phiếu **không có mã
-QR** — mà QR chính là thứ đáng khoe nhất của màn đó. Khai một tài khoản demo
-trong Cài đặt rồi chụp lại.
+⚠️ **Còn thiếu ảnh dark mode.** Chưa chụp được vì một phiên khác đang chạy
+`flutter run` lên cùng `emulator-5554` và ghi đè dữ liệu giữa chừng.
 
+### Dựng lại dữ liệu demo
+
+Dữ liệu trong 6 ảnh trên sinh bằng [`demo-data.gen.js`](demo-data.gen.js) —
+7 đối tác, 9 khoản nợ, 4 lần trả, phủ đủ 5 trạng thái (chưa trả / trả một phần /
+tất toán / quá hạn / sắp tới hạn) và **cả hai chiều nợ**. Tên người là tên bịa.
+
+```bash
+node docs/play-store-assets/demo-data.gen.js > demo.json
+"$ADB" -s emulator-5554 push demo.json /sdcard/Download/demo.json
+# rồi trong app: Cài đặt → Nhập sổ từ file → chọn file
+```
+
+📌 Ngày trong file là **tuyệt đối** (mốc "hôm nay" = 2026-08-29). Chạy lại sau
+này thì "quá hạn 9 ngày" sẽ thành số khác — sửa ngày trong script trước khi
+chụp lại.
+
+📌 Dùng chính đường nhập/xuất của app chứ không ghi thẳng vào sqflite: schema
+luôn đúng, và `BackupRepository.restore` chạy trong **một transaction**.
+Bơm DB bằng tay chỉ làm được khi máy cài bản **debug** (`run-as`); bản release
+thì `adb root` bị chặn.
+
+## ✅ `v1.0.0/phone/` — 6 ảnh điện thoại, dùng được
+
+Chụp 2026-08-29 trên AVD **Pixel 7** (`emulator-5556`, `sdk_gphone16k_x86_64`),
+**1080×2400 gốc máy, density 420, không override**.
+
+| File | Màn | Cho thấy điều gì |
+|---|---|---|
+| `01-tong-quan-light.png` | Tổng quan | Hero +9.900.000 đ, tách phải thu / phải trả, 2 quá hạn + 2 sắp tới hạn |
+| `02-so-no-light.png` | Sổ nợ | 7 đối tác, cả hai chiều, một người `sạch nợ`, đủ chip lọc |
+| `03-so-doi-tac-light.png` | Sổ của một đối tác | 2 khoản cùng người, cả hai quá hạn với số ngày khác nhau |
+| `04-chi-tiet-khoan-no-light.png` | Chi tiết khoản nợ | Gốc / đã trả / còn lại, badge quá hạn, lịch sử 2 lần trả |
+| `05-phieu-nhac-no-light.png` | Phiếu nhắc nợ | **Mã QR chuyển khoản thật** + tên ngân hàng + nội dung — thứ khác biệt nhất của app |
+| `06-so-no-dark.png` | Sổ nợ, chế độ tối | Cho thấy app có dark mode |
+
+### 🟡 Tỉ lệ 9:20 — quyết định có chủ ý, chưa được Console xác nhận
+
+Ảnh giữ nguyên **1080×2400 (9:20)**, tức **không** ép về 9:16 như bộ `tablet/`.
+Chốt bởi chủ dự án 2026-08-29 sau khi so hai bản:
+
+| | 9:20 (đang dùng) | 9:16 ép bằng `wm size 1080x1920` |
+|---|---|---|
+| Danh sách Sổ nợ | đủ **7 đối tác**, gọn | chỉ ~5,5 dòng, **dòng cuối bị cắt ngang** |
+| FAB | nằm ở vùng trống | **đè lên số tiền** của một dòng |
+
+Lý do tin là 9:20 vẫn được nhận: lỗi Console **đã xác nhận** ở ô tablet là
+**16:10** — tỉ lệ **RỘNG hơn** 9:16. Còn 9:20 **CAO hơn** 9:16, tức lệch theo
+hướng ngược lại, và gần như mọi ảnh store của app Android hiện nay đều cỡ
+9:19.5–9:21.
+
+⚠️ **Vẫn là suy luận, không phải bằng chứng.** Nếu Console từ chối ô screenshot
+điện thoại: chụp lại ở **1080×1920** bằng đúng cách của mục `tablet/`
+(`wm size` + `wm density`, nhớ `wm size reset` sau khi xong), rồi **ghi kết quả
+thật vào đây** để lần sau khỏi phải đoán lại.
 ## Cách chụp lại
 
 ```bash
@@ -99,7 +162,7 @@ là công khai vĩnh viễn.
 | Icon | 512×512 px | 🔴 **Không được có alpha channel.** PNG có alpha làm Console báo lỗi mơ hồ *"một số ngôn ngữ gặp lỗi"* — `so_cham_cong` mất thời gian vì đúng lỗi này. ✅ Tool ở đây ghi thẳng colour type 2 nên không thể tái diễn. Khác với launcher icon trong `android/app/src/main/res/` |
 | Feature graphic | 1024×500 px | Cũng không alpha — cùng tool, cùng đảm bảo |
 | Screenshot điện thoại | tối thiểu 2, nên 4–8 | Xem cảnh báo tỉ lệ ở trên |
-| Screenshot tablet | 7" + 10" | Chỉ cần nếu khai hỗ trợ tablet. Một bộ Pixel Tablet 1600×2560 portrait dùng chung được cho cả hai ô |
+| Screenshot tablet | 7" + 10", **bắt buộc** | Console đánh dấu `*` cho cả hai ô — không bỏ qua được. Tỉ lệ phải **16:9 hoặc 9:16**, và cạnh phải nằm trong 320–3840 px (7") / 1080–7680 px (10"). |
 
 ## Lưu trữ file `.aab`
 

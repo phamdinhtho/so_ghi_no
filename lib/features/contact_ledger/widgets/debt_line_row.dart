@@ -55,7 +55,24 @@ class DebtLineRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                // `Wrap`, not `Row`, and the difference is a bug this shipped
+                // with until store screenshots caught it.
+                //
+                // A `Row` of two unconstrained `Text`s has no give: at a real
+                // ledger's widths — an 8-digit amount beside it, both dates
+                // present — it overflowed and Flutter painted its yellow
+                // "RIGHT OVERFLOWED BY" stripe across the row. Test data with
+                // smaller numbers never reached that width, so nothing failed.
+                //
+                // Wrapping rather than ellipsising, on purpose: `hạn 05/0…` is
+                // a truncated date, and a date the reader has to guess at is
+                // the same class of harm as a truncated amount — the value is
+                // gone, not shortened. Dropping "hạn …" onto a second line
+                // costs a few pixels of height and keeps both dates whole.
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       formatDisplayDate(debt.date),
@@ -64,15 +81,13 @@ class DebtLineRow extends StatelessWidget {
                     // No due date means no deadline (`BR-11`), which is a
                     // valid and common state — so nothing is rendered, not
                     // an em dash standing in for a missing value.
-                    if (dueDate != null) ...[
-                      const SizedBox(width: AppSpacing.sm),
+                    if (dueDate != null)
                       Text(
                         'hạn ${formatDisplayDateShort(dueDate)}',
                         style: context.text.labelMedium?.copyWith(
                           color: context.colors.onSurfaceMuted,
                         ),
                       ),
-                    ],
                   ],
                 ),
                 if (note != null && note.trim().isNotEmpty)
