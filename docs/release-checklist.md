@@ -266,6 +266,37 @@ Bốn ô dễ bị tick nhầm nhất, và vì sao **không** tick:
 chọn nó dù nó nằm gần các chính sách tài chính hơn. `so_cham_cong` chọn "Năng
 suất" vì nó là app chấm công — hoàn cảnh khác, đừng bắt chước ở điểm này.
 
+#### Thẻ (tags) — chọn 3, không phải 5
+
+Console cho tối đa 5 và nói rõ thẻ ảnh hưởng tới **nhóm app ngang hàng dùng để
+so sánh**. Thẻ thừa không phải miễn phí: nó kéo app vào một nhóm nó không thuộc
+về, rồi bị đo bằng thước của nhóm đó.
+
+| Thẻ | Danh mục | Vì sao |
+|---|---|---|
+| **Tài chính cá nhân** | Tài chính | Chính xác nhất. Đây đúng là thứ app làm |
+| **Sổ tay** | Năng suất | Cũng đúng theo nghĩa đen — app là một cuốn sổ. Và nó đặt app cạnh thứ người dùng **đang dùng thay thế**: mô tả trong listing viết thẳng *"currently track it in a notes app or not at all"* |
+| **Tài chính** | Tài chính | Thẻ cha, khớp danh mục đã chọn |
+
+🔴 **TUYỆT ĐỐI KHÔNG chọn thẻ `Khoản vay`.**
+
+Nó nằm ngay trong danh sách, thuộc nhóm Tài chính, và nghe rất hợp với một app
+ghi nợ. Nhưng chọn nó là **tự mâu thuẫn với khai báo vừa gửi** ở mục Financial
+features ("không cung cấp tính năng tài chính nào"), và có thể đẩy app vào diện
+xét theo **chính sách app cho vay cá nhân** của Google — bộ chính sách có yêu
+cầu công bố thông tin riêng, và ở một số nước còn đòi giấy phép.
+
+App **ghi lại** khoản vay đã xảy ra ngoài đời; nó **không cho vay**. Thẻ này mô
+tả cái thứ hai.
+
+Cùng lý do, tránh: `Ngân hàng trên thiết bị di động` · `Thanh toán qua thiết bị
+di động` · `Đầu tư` · `Tiền mã hóa`.
+
+📌 **Đã cân nhắc và loại: `Quyền riêng tư và bảo mật`.** Hấp dẫn vì "không thu
+thập gì" là điểm bán mạnh nhất của app. Nhưng thẻ đó dành cho **công cụ** bảo
+mật (VPN, trình quản lý mật khẩu) — app này *riêng tư*, chứ không *bán sự riêng
+tư*. Chọn nó là tự đặt mình cạnh một nhóm app nó không cạnh tranh.
+
 🔁 **Nếu sau này thêm bất cứ thứ gì chạm mạng hoặc chạm giao dịch thật**, phải
 quay lại khai lại mục này **trước khi** upload bản đó. Sự vắng mặt của quyền
 INTERNET đang là chỗ dựa của cả khai báo này — xem
