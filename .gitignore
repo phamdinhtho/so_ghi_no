@@ -46,3 +46,16 @@ app.*.map.json
 
 # Claude Code — cai dat rieng theo may, khong chia se
 .claude/settings.local.json
+
+# Artifact build gửi đi / lưu trữ — hàng chục MB mỗi bản, và commit rồi thì
+# không xoá khỏi git history được nếu không viết lại history. Bản có thẩm
+# quyền nằm ở Play Console → Release → App bundle explorer.
+# Xem docs/play-store-assets/README.md.
+*.aab
+*.apk
+
+# Khoá ký release. Mất thì xin Google cấp lại được (Play App Signing), nhưng
+# LỘ thì bất kỳ ai cũng ký được bản giả mạo mang tên app này.
+android/key.properties
+android/*.jks
+android/*.keystore

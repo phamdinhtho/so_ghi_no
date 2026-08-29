@@ -2,8 +2,14 @@
 
 App quản lý **tiền mình cho người khác nợ** và **tiền mình đang nợ**, chạy hoàn
 toàn offline. sqflite trên máy là nguồn sự thật duy nhất: không backend, không
-tài khoản, không đồng bộ, không web, không privacy policy — vì không gửi gì đi
-đâu cả. Xem [docs/adr/0003-offline-only.md](docs/adr/0003-offline-only.md).
+tài khoản, không đồng bộ, không web — vì không gửi gì đi đâu cả. Xem
+[docs/adr/0003-offline-only.md](docs/adr/0003-offline-only.md).
+
+📌 Dòng trên **từng ghi thêm "không privacy policy"**; bỏ đi 2026-08-29. App
+đúng là không thu thập gì, nhưng **Play Console vẫn bắt điền một URL chính
+sách cho mọi app** — hai chuyện khác nhau. Nội dung đã soạn (rất ngắn, vì
+thật sự không có gì để khai):
+[docs/play-store-listing/privacy-policy.md](docs/play-store-listing/privacy-policy.md).
 
 Ba khái niệm: `Contact` (đối tác) · `Debt` (khoản nợ, có **chiều**) · `Payment`
 (lần trả). Mọi giá trị dẫn xuất — số còn lại, trạng thái, quá hạn, các tổng — là
@@ -153,6 +159,12 @@ node scripts/spec-status.js     # đếm tiến độ task từ specs/*/tasks.md
 - [docs/testing.md](docs/testing.md) — 5 case biên bắt buộc cho mọi thay đổi
   chạm tiền
 - [docs/widgets.md](docs/widgets.md) — inventory `core/widgets` + `MoneyText`
+- **Phát hành lên CH Play** — [release-checklist.md](docs/release-checklist.md)
+  (setup 1 lần + mỗi lần release) · [versioning.md](docs/versioning.md) ·
+  [play-store-listing/](docs/play-store-listing/README.md) (chữ) ·
+  [play-store-assets/](docs/play-store-assets/README.md) (ảnh + `.aab`).
+  Cấu trúc chuyển từ `so_cham_cong`; chỗ nào khác thì file ghi rõ vì sao —
+  app đó có backend, app này không, nên **đừng copy thêm bước từ nó sang**
 - [docs/adr/](docs/adr/) — 3 quyết định kiến trúc: 2 bảng debts+payments · tiền
   là int · offline-only
 - [.claude/skills/so-ghi-no-design/](.claude/skills/so-ghi-no-design/SKILL.md) —

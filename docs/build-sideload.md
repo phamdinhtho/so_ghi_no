@@ -4,6 +4,17 @@ Cho việc dùng riêng, **không** qua Google Play. Nếu sau này phát hành 
 thì đọc mục "Khi nào cần keystore thật" ở cuối — nhưng ở trạng thái hiện tại
 (2026-08-22) app **không** cần nó.
 
+> 🔴 **Cập nhật 2026-08-29 — câu trên không còn đủ.** Đã quyết định đưa app lên
+> Play ([release-checklist.md](release-checklist.md)). Từ lúc đó, mọi APK
+> sideload ký bằng **debug key** trở thành một cái bẫy: bản trên Play sẽ ký
+> bằng khoá khác, Android **không cho cập nhật đè khi chữ ký khác nhau**, nên
+> người đang cài bản sideload phải **gỡ rồi cài lại** — và gỡ là **mất sạch
+> sổ** (offline-only, `allowBackup="false"`, không có bản sao ở đâu).
+>
+> **Tạo keystore release trước khi phát tay thêm APK nào** — mục A2 của
+> checklist. Với người đã cài bản debug-signed: bảo họ **Cài đặt → Dữ liệu →
+> Xuất sổ ra file** trước khi gỡ.
+
 ## Lệnh
 
 ```bash
