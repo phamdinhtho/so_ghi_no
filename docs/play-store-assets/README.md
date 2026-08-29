@@ -20,15 +20,35 @@ docs/play-store-assets/
   README.md                ← file này
   v1.0.0/
     candidates/            ← ảnh dev, CHƯA dùng được (xem dưới)
-    icon-512.png           ← chưa có
-    feature-graphic-1024x500.png  ← chưa có
+    icon-512.png                  ← sinh bằng tool/generate_store_assets.dart
+    feature-graphic-1024x500.png  ← sinh bằng tool/generate_store_assets.dart
 ```
 
 ## Bộ ảnh theo version
 
 | Version | Trạng thái | Ngày | Ghi chú |
 |---|---|---|---|
-| [`v1.0.0/`](v1.0.0/) | ⚪ **Chưa đủ** — mới có ảnh nháp | 2026-08-29 | Thiếu icon 512 + feature graphic; screenshot cần chụp lại |
+| [`v1.0.0/`](v1.0.0/) | 🟡 Có icon + feature graphic; **thiếu screenshot** | 2026-08-29 | Hai ảnh bắt buộc đã sinh bằng `tool/generate_store_assets.dart`; screenshot vẫn là ảnh nháp trong `candidates/` |
+
+### Đã có
+
+| File | Kích thước | Sinh bằng |
+|---|---|---|
+| `v1.0.0/icon-512.png` | 512×512, 6 KB | `flutter test tool/generate_store_assets.dart` |
+| `v1.0.0/feature-graphic-1024x500.png` | 1024×500, 124 KB | cùng lệnh trên |
+
+🔴 **Không sửa tay hai file này.** Chúng được vẽ bằng code, cùng nguyên tắc với
+launcher icon (`tool/generate_app_icon.dart`). Muốn đổi thì sửa tool rồi chạy
+lại — sửa PNG bằng tay là làm mất khả năng tái tạo, và lần sau sẽ không ai biết
+ảnh đang chạy trên store được tạo ra thế nào.
+
+**Cả hai đã là PNG colour type 2 (truecolour, KHÔNG có alpha channel)** — đúng
+thứ Play Console cần, và tool tự ghi PNG ở dạng đó chứ không nhờ
+`toByteData(png)` của Flutter (luôn ra RGBA). Kiểm lại bất cứ lúc nào:
+
+```bash
+node -e "const b=require('fs').readFileSync('docs/play-store-assets/v1.0.0/icon-512.png'); console.log('colourType', b[25], '— phải là 2')"
+```
 
 ## 🟡 `v1.0.0/candidates/` — ảnh nháp, đừng upload
 
@@ -76,8 +96,8 @@ là công khai vĩnh viễn.
 
 | Ảnh | Kích thước | Ghi chú |
 |---|---|---|
-| Icon | 512×512 px | 🔴 **Phải flatten bỏ alpha channel.** PNG có alpha làm Console báo lỗi mơ hồ *"một số ngôn ngữ gặp lỗi"* — `so_cham_cong` mất thời gian vì đúng lỗi này. Khác với launcher icon trong `android/app/src/main/res/`. |
-| Feature graphic | 1024×500 px | Cũng phải flatten bỏ alpha |
+| Icon | 512×512 px | 🔴 **Không được có alpha channel.** PNG có alpha làm Console báo lỗi mơ hồ *"một số ngôn ngữ gặp lỗi"* — `so_cham_cong` mất thời gian vì đúng lỗi này. ✅ Tool ở đây ghi thẳng colour type 2 nên không thể tái diễn. Khác với launcher icon trong `android/app/src/main/res/` |
+| Feature graphic | 1024×500 px | Cũng không alpha — cùng tool, cùng đảm bảo |
 | Screenshot điện thoại | tối thiểu 2, nên 4–8 | Xem cảnh báo tỉ lệ ở trên |
 | Screenshot tablet | 7" + 10" | Chỉ cần nếu khai hỗ trợ tablet. Một bộ Pixel Tablet 1600×2560 portrait dùng chung được cho cả hai ô |
 
