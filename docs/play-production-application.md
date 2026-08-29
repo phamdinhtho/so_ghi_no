@@ -13,7 +13,7 @@ Là mục cuối của [release-checklist.md](release-checklist.md) § A1.
 | | |
 |---|---|
 | Ngày | 2026-08-29 |
-| Bản trên Closed testing | ⚪ **chưa có** — chưa upload bản nào |
+| Bản trên Closed testing | ✅ **`1.0.0+2`** — upload 2026-08-29 |
 | Số tester đã opt-in | 0 / 12 |
 | Ngày bắt đầu đếm 14 ngày | — |
 | Ngày nộp đơn dự kiến | — |
@@ -43,8 +43,8 @@ chỉnh rồi chờ. Đó là kịch bản đã trượt.
 
 | Bản | Thời điểm | Nội dung dự kiến | Ghi chú |
 |---|---|---|---|
-| `1.0.0+2` | Ngày 0 | Toàn bộ tính năng hiện có | Bản mở màn, bắt đầu đếm 14 ngày |
-| `1.0.1+3` | ~Ngày 3–5 | **Sửa theo phản hồi thật đầu tiên** | Để trống có chủ ý — không đoán trước tester sẽ nói gì |
+| ✅ `1.0.0+2` | **Đã upload 2026-08-29** | Toàn bộ tính năng hiện có | Bản mở màn. Đồng hồ 14 ngày tính từ khi **đủ tester opt-in**, không phải từ lúc upload |
+| `1.0.1+3` | ~Ngày 3–5 | **Sửa lỗi tràn dòng khoản nợ** (`3c8d284`, đã có trong repo) **+ phản hồi thật đầu tiên** | Xem cảnh báo ngay dưới |
 | `1.1.0+4` | ~Ngày 7–9 | `BF-OVW-02` đóng nốt `AF-03` (ghi nợ / ghi lần trả **từ** màn sổ đối tác) | Đang `🟡` với 18/18 task; hai đường vào còn thiếu — xem [feature-status.md](feature-status.md) |
 | `1.2.0+5` | ~Ngày 11–13 | `BF-SET-02` khoá app bằng PIN / sinh trắc học | Roadmap v1.3. Sổ nợ là dữ liệu nhạy cảm về mặt xã hội nên đây là tính năng riêng tư thật |
 
@@ -53,10 +53,21 @@ thừa `FlutterFragmentActivity`** — thay đổi phía Android, lỗi chỉ hi
 thật. **Đừng để nó rơi vào bản cuối của đợt test.** Nếu thấy rủi ro, đảo chỗ
 với `1.1.0+4`.
 
-📌 **Ô trống ngày 3–5 là cố ý.** Nó tồn tại để bạn *phải* đi hỏi tester và
-*phải* sửa gì đó. Nếu tới ngày 5 mà không có gì để sửa thì vấn đề không phải
-app hoàn hảo — vấn đề là chưa ai dùng thật, và đó chính là lý do từ chối số
-một của Google.
+⚠️ **Lỗi tràn KHÔNG thay thế được phản hồi của tester** — và đây là chỗ dễ tự
+lừa mình nhất.
+
+Nó là lỗi **tự tìm ra** (bằng cách chụp ảnh store với dữ liệu thật, không phải
+bằng test — 696 test vẫn xanh trong lúc lỗi hiện ngay trên màn hình). Có nó là
+tốt: ô **3.2** của đơn hỏi vì sao app sẵn sàng, và mẫu đã đậu của `so_cham_cong`
+có đúng nhịp *"two pay-calculation bugs I found myself"*.
+
+Nhưng ô **3.1** hỏi thẳng *"đã sửa gì **dựa trên feedback**"*, và một lỗi tự tìm
+không trả lời được câu đó. Nên bản `1.0.1+3` phải chứa **cả hai**: lỗi tràn +
+ít nhất một thứ tester nói ra. Đi hỏi họ trước khi build.
+
+📌 Nếu tới ngày 5 mà tester không có gì để nói thì vấn đề không phải app hoàn
+hảo — vấn đề là chưa ai dùng thật, và đó chính là lý do từ chối số một của
+Google (*"Testers were not engaged"*).
 
 ### Migration DB — rủi ro đã đánh trượt app kia, xử lý luôn ở đây
 

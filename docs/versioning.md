@@ -74,7 +74,23 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-### `1.0.0+2` — bản đầu tiên lên Play, đã build, **chưa upload**
+### `1.0.1+3` — đề xuất PATCH, `pubspec.yaml` **chưa** bump
+
+Sửa lỗi tràn dòng khoản nợ (`3c8d284`) — **đã nằm trong repo**, chưa có trong
+bản đang chạy trên Closed testing.
+
+`DebtLineRow` đặt hai ngày trong một `Row` không có `Flexible` nào, nên với số 8
+chữ số bên cạnh và đủ cả ngày phát sinh lẫn hạn trả, Flutter vẽ sọc
+`RIGHT OVERFLOWED BY` ngang dòng. Người dùng thấy được, nhưng theo bảng semver ở
+trên đây vẫn là **PATCH**: không màn nào mới, không thao tác nào đổi.
+
+📌 Đúng là thứ để đẩy vào **ô ngày 3–5** của bảng nhịp phát hành
+([play-production-application.md](play-production-application.md)) — nhưng nó là
+lỗi **tự tìm ra**, không phải phản hồi của tester. Google chấm hai thứ đó khác
+nhau: ô 3.1 của đơn hỏi thẳng *"đã sửa gì theo feedback"*. Nên vẫn phải hỏi
+tester và gộp cái họ nói vào cùng bản này.
+
+### ~~`1.0.0+2`~~ — ✅ ĐÃ UPLOAD lên **Closed testing** 2026-08-29
 
 `pubspec.yaml` đã bump 2026-08-29. Bundle đã build và verify:
 
@@ -101,7 +117,7 @@ Bảng này là **bản ghi có thẩm quyền** về việc `versionCode` nào 
 
 | versionName | versionCode | Track | Ngày Google duyệt | Nội dung |
 |---|---|---|---|---|
-| `1.0.0` | `2` | Closed testing | *(chưa upload)* | Bản đầu tiên — toàn bộ scope v1.0 + v1.1 + v1.2 |
+| `1.0.0` | `2` | **Closed testing** | đã upload 2026-08-29 | Bản đầu tiên — toàn bộ scope v1.0 + v1.1 + v1.2. ⚠️ Còn lỗi tràn dòng khoản nợ, sửa ở `1.0.1+3` |
 
 ## Liên quan
 

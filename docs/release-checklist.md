@@ -378,8 +378,8 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 | | |
 |---|---|
 | Ngày | 2026-08-29 |
-| Đã lên Play? | ❌ Chưa — chưa upload bản nào lên track nào |
-| `pubspec.yaml` | `1.0.0+1` |
+| Đã lên Play? | 🟡 **Closed testing** — `1.0.0+2` upload 2026-08-29. Chưa có Production |
+| `pubspec.yaml` | `1.0.0+2` — chờ bump `1.0.1+3` (sửa lỗi tràn) |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
@@ -388,14 +388,14 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 | Privacy policy URL | ✅ https://so-ghi-no-lyart.vercel.app (Vercel, 2026-08-29) |
 | Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship (xem [feature-status.md](feature-status.md)) |
 
-**Thứ tự làm hợp lý nhất:** ~~A2~~ ✅ ~~A3~~ ✅ ~~A4~~ ✅ → **tuyển 12 tester** (dài nhất,
-bắt đầu ngay) ‖ song song: ~~A4~~ ✅ + A5 (chụp lại ảnh) →
-upload bản closed testing đầu tiên → 14 ngày CÓ phát hành cập nhật → nộp đơn.
+**Phần A xong hết.** Bản `1.0.0+2` đã ở Closed testing từ 2026-08-29.
 
-🔴 **Đường găng là 12 tester × 14 ngày, và nó đã bắt đầu tính từ lúc bạn có
-bản đầu trên track — không phải từ lúc bạn viết xong listing.** Mọi việc còn
-lại (ảnh, chữ, privacy policy) làm song song được, nên đừng để chúng chặn việc
-upload bản đầu tiên.
+🔴 **Đường găng bây giờ là 12 tester.** Đồng hồ 14 ngày **chưa chạy** chỉ vì có
+bản trên track — nó tính từ khi đủ tester opt-in và giữ liên tục. Bản upload
+xong mà chưa ai vào thì chưa tính ngày nào.
+
+⚠️ **Và đừng ngồi im trong 14 ngày đó.** Đó đúng là thứ đánh trượt `so_cham_cong`
+vòng 1. Bản kế tiếp (`1.0.1+3`) đã có sẵn nội dung: sửa lỗi tràn dòng khoản nợ.
 
 📌 Kế hoạch nhịp phát hành trong 14 ngày ở
 [play-production-application.md](play-production-application.md) — đọc trước
