@@ -53,6 +53,14 @@ abstract final class AppIcons {
   static const IconData search = PhosphorIconsRegular.magnifyingGlass;
   static const IconData share = PhosphorIconsRegular.shareNetwork;
   static const IconData swap = PhosphorIconsRegular.arrowsLeftRight;
+
+  /// Bật chế độ chọn nhiều khoản để tất toán (`BF-PAY-02`).
+  ///
+  /// A square, not [success]'s circle: circle-check is the *đã tất toán* status
+  /// glyph, and reusing it for "bắt đầu chọn" would make one drawing mean two
+  /// things on the same screen. The square echoes the checkboxes the mode turns
+  /// on, so the button looks like what it does.
+  static const IconData selectMultiple = PhosphorIconsRegular.checkSquare;
   static const IconData locked = PhosphorIconsRegular.lockSimple;
 
   // ---- Domain objects ----

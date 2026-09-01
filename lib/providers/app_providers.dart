@@ -482,6 +482,81 @@ final ledgerFilterProvider = StateProvider<LedgerFilter>(
 );
 
 // ---------------------------------------------------------------------------
+// Settle-all mode — BF-PAY-02
+// ---------------------------------------------------------------------------
+
+/// Whether the current ledger screen is in "select debts to settle at once" mode
+/// (`BF-PAY-02`). Watched by both `ContactsScreen` and
+/// `ContactLedgerScreen`; each holds its own `Set<int>` of selected debt ids locally
+/// since the two views have different shapes (one per contact-row, one per
+/// debt-row).
+final settleSelectionModeProvider = StateProvider<bool>((ref) => false);
+
+/// The debts ticked in settle mode, by id.
+///
+/// **Debt ids on both screens**, including Sổ nợ where the checkbox sits on a
+/// *contact* row: ticking a person means ticking every debt of theirs that is
+/// still outstanding. The design first called for two separate sets — contact
+/// ids here, debt ids there — but the thing being settled is always a debt
+/// (`AC-PAY-02-04`: one payment per debt, never one spread across debts), so two
+/// selection models would have had to be converted into this one at the point of
+/// writing anyway, and [settleTotalsProvider] would have needed two versions of
+/// the same sum.
+final settleSelectionProvider = StateProvider<Set<int>>((ref) => const <int>{});
+
+/// What the ticked debts add up to. See [settleTotalsProvider].
+typedef SettleTotals = ({int count, int receivable, int payable, int net});
+
+/// The running total of the current selection.
+///
+/// A `Provider`, not arithmetic in a `build()` — the totals shown while ticking
+/// and the amounts actually written must be the same numbers, from the same
+/// call into `DebtCalc` (`Rule 2`).
+///
+/// Ticked-but-no-longer-outstanding debts drop out on their own: a debt deleted
+/// or settled in another screen stops being counted the moment `debtsProvider`
+/// or `paymentsProvider` changes, so a stale tick can never inflate the total or
+/// the count (`EC-07`).
+final settleTotalsProvider = Provider<SettleTotals>((ref) {
+  final ids = ref.watch(settleSelectionProvider);
+  final debts = ref.watch(debtsProvider).valueOrNull ?? const <Debt>[];
+  final payments = ref.watch(paymentsProvider).valueOrNull ?? const <Payment>[];
+
+  final chosen = debts
+      .where(
+        (d) =>
+            ids.contains(d.id) &&
+            DebtCalc.status(d, payments) != DebtStatus.settled,
+      )
+      .toList();
+
+  return (
+    count: chosen.length,
+    receivable: DebtCalc.totalReceivable(chosen, payments),
+    payable: DebtCalc.totalPayable(chosen, payments),
+    net: DebtCalc.netBalance(chosen, payments),
+  );
+});
+
+/// Which debts are still outstanding, grouped by contact — what a contact row's
+/// checkbox ticks and unticks (`REQ-1`).
+///
+/// Settled debts are absent by construction, which is `AC-PAY-02-03` for the Sổ
+/// nợ screen: a contact whose debts are all finished gets an empty list and
+/// therefore no checkbox at all.
+final outstandingDebtIdsProvider = Provider<Map<int, List<int>>>((ref) {
+  final debts = ref.watch(debtsProvider).valueOrNull ?? const <Debt>[];
+  final payments = ref.watch(paymentsProvider).valueOrNull ?? const <Payment>[];
+
+  final byContact = <int, List<int>>{};
+  for (final debt in debts) {
+    if (DebtCalc.status(debt, payments) == DebtStatus.settled) continue;
+    (byContact[debt.contactId] ??= <int>[]).add(debt.id);
+  }
+  return byContact;
+});
+
+// ---------------------------------------------------------------------------
 // Reminder slip — BF-RMD-02
 // ---------------------------------------------------------------------------
 

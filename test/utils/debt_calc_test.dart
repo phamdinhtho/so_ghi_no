@@ -237,4 +237,86 @@ void main() {
       expect(DebtCalc.contactBalance(1, debts, const []), 1000000);
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // BF-PAY-02 — tất toán nhiều khoản cùng lúc
+  // ---------------------------------------------------------------------------
+
+  group('tất toán hàng loạt — amount = remaining (BF-PAY-02)', () {
+    test('khoản đã trả một phần: payment bằng remaining -> settled, còn 0', () {
+      // AC-PAY-02-02. Đây là phép tính mà cả tính năng dựa vào: số ghi vào
+      // payment là `remaining` TẠI THỜI ĐIỂM đó, không phải `principal` —
+      // dùng nhầm principal ở đây là trả 1.000.000 cho khoản chỉ còn nợ
+      // 600.000, và người dùng mất 400.000 mà không có lỗi nào báo.
+      final d = debt(principal: 1000000);
+      final before = [payment(id: 1, amount: 400000)];
+
+      final owed = DebtCalc.remaining(d, before);
+      expect(owed, 600000);
+      expect(DebtCalc.status(d, before), DebtStatus.partial);
+
+      final after = [...before, payment(id: 2, amount: owed)];
+      expect(DebtCalc.remaining(d, after), 0);
+      expect(DebtCalc.status(d, after), DebtStatus.settled);
+    });
+
+    test('khoản chưa trả gì: payment bằng remaining = nguyên gốc', () {
+      final d = debt(principal: 750000);
+      final owed = DebtCalc.remaining(d, const []);
+      expect(owed, 750000);
+
+      final after = [payment(amount: owed)];
+      expect(DebtCalc.remaining(d, after), 0);
+      expect(DebtCalc.status(d, after), DebtStatus.settled);
+    });
+
+    test('mỗi khoản lấy remaining của riêng nó, không dùng chung', () {
+      // AC-PAY-02-04. Ba khoản, ba số khác nhau — một payment "trải" trên
+      // nhiều khoản sẽ hiện ra ở đây thành cùng một số cho cả ba.
+      final a = debt(id: 1, principal: 300000);
+      final b = debt(id: 2, principal: 500000);
+      final c = debt(id: 3, principal: 200000);
+      final paid = [payment(id: 9, debtId: 2, amount: 100000)];
+
+      expect(DebtCalc.remaining(a, paid), 300000);
+      expect(DebtCalc.remaining(b, paid), 400000);
+      expect(DebtCalc.remaining(c, paid), 200000);
+    });
+
+    test('tổng tạm tính bỏ qua khoản đã tất toán (AC-PAY-02-05, BR-22)', () {
+      final open = debt(id: 1, principal: 1000000);
+      final done = debt(id: 2, principal: 800000);
+      final paid = [
+        payment(id: 1, debtId: 1, amount: 600000),
+        payment(id: 2, debtId: 2, amount: 800000),
+      ];
+
+      // Khoản đã tất toán đóng góp 0, nên tổng đúng bằng phần còn nợ.
+      expect(DebtCalc.totalReceivable([open, done], paid), 400000);
+      expect(DebtCalc.status(done, paid), DebtStatus.settled);
+    });
+
+    test('hai chiều: tổng tách ra chứ không cộng dồn (BR-21)', () {
+      // Vì sao dialog xác nhận hiện HAI figure chứ không một số net: net = 0
+      // ở đây không có nghĩa là không có gì để tất toán — vẫn là 2 khoản.
+      final chosen = [
+        debt(id: 1, direction: DebtDirection.lend, principal: 300000),
+        debt(id: 2, direction: DebtDirection.borrow, principal: 300000),
+      ];
+
+      expect(DebtCalc.totalReceivable(chosen, const []), 300000);
+      expect(DebtCalc.totalPayable(chosen, const []), 300000);
+      expect(DebtCalc.netBalance(chosen, const []), 0);
+    });
+
+    test('khoản trả dư không đóng góp vào tổng (EC-02, BR-15)', () {
+      final d = debt(principal: 500000);
+      final over = [payment(amount: 700000)];
+
+      // remaining âm là sự thật của riêng khoản đó, không được kẹp về 0...
+      expect(DebtCalc.remaining(d, over), -200000);
+      // ...và cũng không được trừ vào tổng của những khoản khác.
+      expect(DebtCalc.totalReceivable([d], over), 0);
+    });
+  });
 }

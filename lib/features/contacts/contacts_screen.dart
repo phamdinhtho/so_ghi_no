@@ -11,6 +11,9 @@ import '../../core/widgets/money_text.dart';
 import '../../data/models/contact.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/debt_calc.dart';
+import '../all_settle/settle_action.dart';
+import '../all_settle/settle_bar.dart';
+import '../all_settle/settle_selection_bar.dart';
 import '../contact_ledger/contact_ledger_screen.dart';
 import '../overview/overview_state.dart';
 import 'widgets/contact_form_sheet.dart';
@@ -119,13 +122,42 @@ class ContactsScreen extends ConsumerWidget {
     // testable in a provider, not in a `build`.
     final view = ref.watch(ledgerRowsProvider);
 
+    final selecting = ref.watch(settleSelectionModeProvider);
+    final selection = ref.watch(settleSelectionProvider);
+    final totals = ref.watch(settleTotalsProvider);
+    // Debt ids, grouped by contact: what a row's checkbox ticks. Ticking a
+    // person means ticking every debt of theirs that is still open — the
+    // payments written are still one per debt (`AC-PAY-02-04`).
+    final outstandingByContact = ref.watch(outstandingDebtIdsProvider);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Sổ nợ')),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => ContactFormSheet.show(context),
-        tooltip: 'Thêm đối tác',
-        child: const Icon(AppIcons.addContact),
+      appBar: AppBar(
+        title: const Text('Sổ nợ'),
+        actions: [
+          if (outstandingByContact.isNotEmpty)
+            SettleBar(
+              selectedCount: totals.count,
+              onToggleMode: () => toggleSettleMode(ref),
+              onSettle: () => runSettleSelected(context, ref),
+            ),
+        ],
       ),
+      bottomNavigationBar: selecting
+          ? SettleSelectionBar(
+              selectedCount: totals.count,
+              total: totals.net,
+              onSettle: () => runSettleSelected(context, ref),
+            )
+          : null,
+      // The FAB would sit on top of the settle bar, and adding a new person is
+      // not something anyone does halfway through picking debts to settle.
+      floatingActionButton: selecting
+          ? null
+          : FloatingActionButton(
+              onPressed: () => ContactFormSheet.show(context),
+              tooltip: 'Thêm đối tác',
+              child: const Icon(AppIcons.addContact),
+            ),
       body: view.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => AppEmptyState(
@@ -176,26 +208,51 @@ class ContactsScreen extends ConsumerWidget {
                         itemCount: data.rows.length,
                         separatorBuilder: (_, _) =>
                             const SizedBox(height: AppSpacing.sm),
-                        itemBuilder: (context, index) => _ContactRow(
-                          contact: data.rows[index].contact,
-                          totals: data.rows[index].totals,
-                          debtCount: data.rows[index].debtCount,
-                          // onLongPress, not onTap: tapping a row opens that
-                          // person's ledger (BF-OVW-02).
-                          onLongPress: () => _showRowActions(
-                            context,
-                            ref,
-                            data.rows[index].contact,
-                          ),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ContactLedgerScreen(
-                                contactId: data.rows[index].contact.id,
-                              ),
-                            ),
-                          ),
-                        ),
+                        itemBuilder: (context, index) {
+                          final row = data.rows[index];
+                          final theirDebts =
+                              outstandingByContact[row.contact.id] ??
+                              const <int>[];
+                          // No open debts, no checkbox — the same rule the debt
+                          // rows follow, one level up (`REQ-6`).
+                          final selectable = selecting && theirDebts.isNotEmpty;
+
+                          return _ContactRow(
+                            contact: row.contact,
+                            totals: row.totals,
+                            debtCount: row.debtCount,
+                            showCheckbox: selectable,
+                            // Ticked only when *all* of their open debts are in
+                            // the selection, so a row ticked here and then
+                            // partly unticked inside the ledger stops claiming
+                            // the whole person is selected.
+                            isChecked:
+                                theirDebts.isNotEmpty &&
+                                theirDebts.every(selection.contains),
+                            onCheck: selectable
+                                ? (_) => toggleSettleSelection(ref, theirDebts)
+                                : null,
+                            // onLongPress, not onTap: tapping a row opens that
+                            // person's ledger (BF-OVW-02).
+                            onLongPress: selecting
+                                ? null
+                                : () => _showRowActions(
+                                    context,
+                                    ref,
+                                    row.contact,
+                                  ),
+                            onTap: selectable
+                                ? () => toggleSettleSelection(ref, theirDebts)
+                                : () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ContactLedgerScreen(
+                                        contactId: row.contact.id,
+                                      ),
+                                    ),
+                                  ),
+                          );
+                        },
                       ),
               ),
             ],
@@ -213,6 +270,9 @@ class _ContactRow extends StatelessWidget {
     required this.contact,
     required this.totals,
     required this.debtCount,
+    this.showCheckbox = false,
+    this.isChecked = false,
+    this.onCheck,
     this.onLongPress,
     this.onTap,
   });
@@ -222,6 +282,16 @@ class _ContactRow extends StatelessWidget {
 
   /// Every debt of this contact, settled ones included.
   final int debtCount;
+
+  /// Settle mode is on and this person has at least one open debt
+  /// (`BF-PAY-02`, REQ-1).
+  final bool showCheckbox;
+
+  /// True only when every one of their open debts is selected.
+  final bool isChecked;
+
+  /// Null when [showCheckbox] is false.
+  final ValueChanged<bool?>? onCheck;
 
   final VoidCallback? onLongPress;
 
@@ -250,6 +320,10 @@ class _ContactRow extends StatelessWidget {
       ),
       child: Row(
         children: [
+          if (showCheckbox) ...[
+            Checkbox(value: isChecked, onChanged: onCheck),
+            const SizedBox(width: AppSpacing.xs),
+          ],
           ContactAvatar(name: contact.name, colorIndex: contact.colorIndex),
           const SizedBox(width: AppSpacing.md),
           // The name yields space to the amount: a long name must never push

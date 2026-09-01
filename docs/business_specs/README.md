@@ -102,6 +102,7 @@ là **bắt buộc** của v1.x, không phải "làm nếu còn thời gian".
 |---|---|---|
 | `BF-SET-02` | Khoá ứng dụng (PIN / sinh trắc học) | ⬜ chưa có file |
 | `BF-CT-02` | Nhắc nợ qua gọi điện / SMS | ⬜ chưa có file |
+| [BF-PAY-02](BF-PAY-02-tat-toan-nhieu-khoan-cung-luc.md) | Tất toán nhiều khoản cùng lúc | ✅ đã ship (app `1.1.0`) |
 
 ### v2.0+ — cần bàn lại mô hình trước khi làm
 

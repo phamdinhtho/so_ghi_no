@@ -19,10 +19,35 @@ import '../../../core/theme/app_icons.dart';
 /// app and its `build()` would have to call `DebtCalc` five times, which is one
 /// review away from someone writing `principal - paid` right here instead.
 class DebtLineRow extends StatelessWidget {
-  const DebtLineRow({super.key, required this.line, required this.onTap});
+  const DebtLineRow({
+    super.key,
+    required this.line,
+    required this.onTap,
+    this.showCheckbox = false,
+    this.isChecked = false,
+    this.onCheck,
+  });
 
   final DebtLine line;
+
+  /// Opens the debt normally; in settle mode the screen passes a callback that
+  /// ticks the row instead. A row that navigated away mid-selection would lose
+  /// every tick made so far.
   final VoidCallback onTap;
+
+  /// Show the settle-mode checkbox (`BF-PAY-02`, REQ-1).
+  ///
+  /// The caller passes `false` for a settled debt, so a finished debt has no
+  /// checkbox to tick (`REQ-6`, `AC-PAY-02-03`). No placeholder is drawn in its
+  /// place: the ledger lists outstanding and settled debts in two separate
+  /// sections, so the two kinds of row never sit next to each other and there is
+  /// no column to keep aligned.
+  final bool showCheckbox;
+
+  final bool isChecked;
+
+  /// Null when [showCheckbox] is false.
+  final ValueChanged<bool?>? onCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +68,13 @@ class DebtLineRow extends StatelessWidget {
       ),
       child: Row(
         children: [
+          // Before the direction icon, so the tick column is the first thing
+          // the eye lands on while picking — and so the icon keeps its place
+          // relative to the text when the mode turns off.
+          if (showCheckbox) ...[
+            Checkbox(value: isChecked, onChanged: onCheck),
+            const SizedBox(width: AppSpacing.xs),
+          ],
           // Encoding number one of four: the direction is in an icon, so it
           // survives both colour-blindness and a muted settled amount.
           Icon(

@@ -138,7 +138,11 @@ void main() {
       expect(find.text('Hai chiều đang bù trừ vừa khít'), findsOneWidget);
       expect(find.text(money('0')), findsOneWidget);
       expect(find.text('sạch nợ'), findsNothing);
-      expect(find.textContaining('tất toán'), findsNothing);
+      // `đã tất toán`, không phải `tất toán` trần: từ khi `BF-PAY-02` ship,
+      // AppBar luôn có nút "Chọn để tất toán" trên một sổ còn khoản nợ — đó là
+      // lối vào tính năng, không phải một tuyên bố về trạng thái. Thứ test này
+      // canh vẫn nguyên: không có gì được nói hai khoản 5 triệu đã xong.
+      expect(find.textContaining('đã tất toán'), findsNothing);
 
       // Quy mô thật vẫn nhìn thấy được, không bị con số 0 ăn mất.
       expect(find.text(plusMoney('5.000.000')), findsNWidgets(2));

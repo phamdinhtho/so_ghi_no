@@ -4,7 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_section_header.dart';
 import '../../core/widgets/app_empty_state.dart';
+import '../../data/models/contact.dart';
 import '../../providers/app_providers.dart';
+import '../all_settle/settle_action.dart';
+import '../all_settle/settle_bar.dart';
+import '../all_settle/settle_selection_bar.dart';
 import '../contacts/widgets/contact_form_sheet.dart';
 import 'debt_detail_screen.dart';
 import 'widgets/contact_balance_header.dart';
@@ -70,10 +74,13 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
     _BalanceItem(view),
     if (view.outstanding.isNotEmpty)
       _SectionItem('Còn nợ · ${view.outstanding.length} khoản'),
-    ...view.outstanding.map(_DebtItem.new),
+    ...view.outstanding.map((line) => _DebtItem(line, selectable: true)),
     if (view.settled.isNotEmpty)
       _SectionItem('Đã tất toán · ${view.settled.length} khoản'),
-    ...view.settled.map(_DebtItem.new),
+    // `selectable: false` — a finished debt has nothing left to settle, so it
+    // gets no checkbox (`REQ-6`, `AC-PAY-02-03`). Taken from which section the
+    // provider put it in rather than re-deciding `status` here.
+    ...view.settled.map((line) => _DebtItem(line, selectable: false)),
   ];
 
   @override
@@ -89,8 +96,51 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
     );
 
     final contact = ledger.valueOrNull?.contact;
+    final selecting = ref.watch(settleSelectionModeProvider);
+    final selection = ref.watch(settleSelectionProvider);
+    final totals = ref.watch(settleTotalsProvider);
+    // Nothing outstanding means nothing to settle, so the entry point is not
+    // offered at all — a "Chọn để tất toán" button over a fully settled ledger
+    // leads to a mode where every row refuses to be ticked.
+    final canSettle = ledger.valueOrNull?.outstanding.isNotEmpty ?? false;
 
+    return PopScope(
+      // Back exits the mode instead of the screen — the behaviour every
+      // multi-select list has, and the one that keeps a stray back-swipe from
+      // silently discarding a long selection (REQ-4).
+      canPop: !selecting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) exitSettleMode(ref);
+      },
+      child: _buildScaffold(
+        context,
+        ledger: ledger,
+        contact: contact,
+        selecting: selecting,
+        selection: selection,
+        totals: totals,
+        canSettle: canSettle,
+      ),
+    );
+  }
+
+  Widget _buildScaffold(
+    BuildContext context, {
+    required AsyncValue<ContactLedgerView?> ledger,
+    required Contact? contact,
+    required bool selecting,
+    required Set<int> selection,
+    required SettleTotals totals,
+    required bool canSettle,
+  }) {
     return Scaffold(
+      bottomNavigationBar: selecting
+          ? SettleSelectionBar(
+              selectedCount: totals.count,
+              total: totals.net,
+              onSettle: () => runSettleSelected(context, ref),
+            )
+          : null,
       appBar: AppBar(
         // Ellipsis set explicitly rather than trusting the AppBar's default: a
         // long name must be cut, not allowed to shove anything else around.
@@ -106,11 +156,19 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
         // Tapping a person is the natural gesture, so the action belongs here,
         // where you already are when looking at them.
         actions: [
-          if (contact != null)
+          // Hidden while picking: the settle bar needs the width, and renaming
+          // someone is not an action anyone reaches for mid-selection.
+          if (contact != null && !selecting)
             IconButton(
               onPressed: () => ContactFormSheet.show(context, initial: contact),
               icon: const Icon(AppIcons.edit),
               tooltip: 'Sửa đối tác',
+            ),
+          if (canSettle)
+            SettleBar(
+              selectedCount: totals.count,
+              onToggleMode: () => toggleSettleMode(ref),
+              onSettle: () => runSettleSelected(context, ref),
             ),
         ],
       ),
@@ -170,11 +228,22 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
                   bottom: AppSpacing.sm,
                 ),
               ),
-              _DebtItem(:final line) => Padding(
+              _DebtItem(:final line, :final selectable) => Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: DebtLineRow(
                   line: line,
-                  onTap: () => _openDebt(line.debt.id),
+                  // In settle mode the whole row is a tick target, not a link:
+                  // navigating to the debt detail here would abandon every tick
+                  // made so far. A settled row keeps opening normally — it is
+                  // not part of the selection either way.
+                  onTap: selecting && selectable
+                      ? () => toggleSettleSelection(ref, [line.debt.id])
+                      : () => _openDebt(line.debt.id),
+                  showCheckbox: selecting && selectable,
+                  isChecked: selection.contains(line.debt.id),
+                  onCheck: selecting && selectable
+                      ? (_) => toggleSettleSelection(ref, [line.debt.id])
+                      : null,
                 ),
               ),
             },
@@ -203,7 +272,10 @@ final class _SectionItem extends _LedgerItem {
 }
 
 final class _DebtItem extends _LedgerItem {
-  const _DebtItem(this.line);
+  const _DebtItem(this.line, {required this.selectable});
 
   final DebtLine line;
+
+  /// Whether settle mode may tick this row — true for outstanding debts only.
+  final bool selectable;
 }
