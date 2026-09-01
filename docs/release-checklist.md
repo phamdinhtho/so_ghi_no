@@ -334,11 +334,15 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 3. [ ] `dart analyze` sạch + `flutter test`.
 
-   📌 Trạng thái 2026-08-29: **696/697 pass**. Test còn lại fail **có sẵn**,
-   không phải do thay đổi mới — `debt_edit_screen_test.dart` dùng fixture hạn
-   trả `01/09/2026`, rơi vào cửa sổ "sắp tới hạn" nên badge đổi chữ. Nó sẽ
-   **tự hết fail rồi fail lại** theo ngày hệ thống. Sửa bằng cách freeze clock
-   hoặc đẩy ngày fixture ra xa; cho tới lúc đó, đừng nhầm nó với lỗi mới.
+   📌 Trạng thái 2026-09-01: **711/711 pass.**
+
+   Trước đó là 696/697, và cái fail duy nhất là một quả bom hẹn giờ:
+   `debt_edit_screen_test.dart` không ghim `currentDateProvider` trong khi
+   fixture có hạn trả `01/09/2026`, nên từ 2026-08-25 badge chuyển thành
+   "sắp tới hạn" và đè "trả một phần" (`BR-38`) — test **tự hết fail rồi fail
+   lại** theo ngày hệ thống. Đã sửa bằng cách ghim clock về `2026-08-10`.
+   Bài học giữ lại: **mọi test chạm hạn trả phải override `currentDateProvider`**;
+   một fixture dùng ngày thật là một test sẽ đỏ vào một ngày không ai đoán được.
 
 4. [ ] Build **`.aab`**, không phải `.apk`:
       ```bash
@@ -377,16 +381,16 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 | | |
 |---|---|
-| Ngày | 2026-08-29 |
+| Ngày | 2026-09-01 |
 | Đã lên Play? | 🟡 **Closed testing** — `1.0.0+2` upload 2026-08-29. Chưa có Production |
-| `pubspec.yaml` | `1.0.0+2` — chờ bump `1.0.1+3` (sửa lỗi tràn) |
+| `pubspec.yaml` | ✅ `1.1.0+3` — đã bump 2026-09-01, **chưa build `.aab`** |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
 | Quyền Production | 🔴 **theo TỪNG APP** — phải chạy lại 12 tester × 14 ngày (xác nhận 2026-08-29) |
 | App trong Console | ✅ đã tạo 2026-08-29 |
 | Privacy policy URL | ✅ https://so-ghi-no-lyart.vercel.app (Vercel, 2026-08-29) |
-| Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship (xem [feature-status.md](feature-status.md)) |
+| Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship, cộng `BF-PAY-02` lấy sớm từ v1.3 (xem [feature-status.md](feature-status.md)) |
 
 **Phần A xong hết.** Bản `1.0.0+2` đã ở Closed testing từ 2026-08-29.
 
@@ -395,7 +399,11 @@ bản trên track — nó tính từ khi đủ tester opt-in và giữ liên t�
 xong mà chưa ai vào thì chưa tính ngày nào.
 
 ⚠️ **Và đừng ngồi im trong 14 ngày đó.** Đó đúng là thứ đánh trượt `so_cham_cong`
-vòng 1. Bản kế tiếp (`1.0.1+3`) đã có sẵn nội dung: sửa lỗi tràn dòng khoản nợ.
+vòng 1. Bản kế tiếp (`1.1.0+3`) đã có sẵn nội dung và **đã bump**: `BF-PAY-02`
+tất toán nhiều khoản cùng lúc, cộng bản sửa lỗi tràn dòng khoản nợ. Chữ soạn
+sẵn ở [play-store-listing/v1.1.0.md](play-store-listing/v1.1.0.md); còn thiếu
+bước 4–6 của Phần B (build `.aab`, verify chữ ký, lưu vào
+`play-store-assets/v1.1.0/`).
 
 📌 Kế hoạch nhịp phát hành trong 14 ngày ở
 [play-production-application.md](play-production-application.md) — đọc trước

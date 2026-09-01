@@ -144,6 +144,16 @@ khi ghi đè.
 |---|---|
 | `BF-SET-02` | Khoá ứng dụng (PIN / sinh trắc học) |
 | `BF-CT-02` | Nhắc nợ qua gọi điện / SMS |
+| `BF-PAY-02` | ✅ Tất toán nhiều khoản cùng lúc — **ship sớm trong app `1.1.0`** |
+
+**`BF-PAY-02` ra khỏi hàng trước lượt của nó (2026-09-01), và đó là chủ ý.**
+Nó là tính năng duy nhất trong bucket này **không thêm dependency, không đổi
+schema, không thêm màn hình** — chỉ là một lớp chọn phủ lên hai màn đã có. Trong
+14 ngày Closed testing thì "có gì để phát hành tuần này" quan trọng hơn thứ tự
+bucket, và ngồi im 14 ngày chính là thứ đánh trượt `so_cham_cong` vòng 1 (xem
+[release-checklist.md](release-checklist.md)). Hai mã còn lại ở đây vẫn nguyên
+lượt — `BF-SET-02` đụng Android side, `BF-CT-02` đụng quyền gọi/SMS, cả hai đều
+không phải thứ đẩy vội giữa đợt test.
 
 `BF-SET-02` cần `local_auth` + `crypto`, và `local_auth` **bắt buộc**
 `MainActivity` kế thừa `FlutterFragmentActivity` — ghi lại ở đây vì nó là một

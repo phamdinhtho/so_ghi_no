@@ -12,7 +12,8 @@ Quy trình phát hành: [../release-checklist.md](../release-checklist.md).
 
 | File | Nội dung | Trạng thái |
 |---|---|---|
-| [v1.0.0.md](v1.0.0.md) | Bản đầu tiên lên Play | ⚪ **Nháp — chưa paste lên Console** (app chưa tồn tại trên Console) |
+| [v1.0.0.md](v1.0.0.md) | Bản đầu tiên lên Play | 🔒 Đã upload `1.0.0+2` lên Closed testing 2026-08-29 |
+| [v1.1.0.md](v1.1.0.md) | `BF-PAY-02` + sửa lỗi tràn dòng | ⚪ **Nháp — chưa paste lên Console**; chỉ có ô "Có gì mới" là mới |
 | [privacy-policy.md](privacy-policy.md) | Chính sách quyền riêng tư | 🟡 Nội dung xong, **chưa có URL host** |
 
 **Khi phát hành version mới**: tạo file mới, đổi 🟢 sang nó, hạ file cũ xuống

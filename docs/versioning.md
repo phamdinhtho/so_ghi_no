@@ -74,15 +74,28 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-### `1.0.1+3` — đề xuất PATCH, `pubspec.yaml` **chưa** bump
+### `1.1.0+3` — MINOR, `pubspec.yaml` **đã** bump 2026-09-01
 
-Sửa lỗi tràn dòng khoản nợ (`3c8d284`) — **đã nằm trong repo**, chưa có trong
-bản đang chạy trên Closed testing.
+Hai thứ, chưa có trong bản đang chạy trên Closed testing:
 
-`DebtLineRow` đặt hai ngày trong một `Row` không có `Flexible` nào, nên với số 8
-chữ số bên cạnh và đủ cả ngày phát sinh lẫn hạn trả, Flutter vẽ sọc
-`RIGHT OVERFLOWED BY` ngang dòng. Người dùng thấy được, nhưng theo bảng semver ở
-trên đây vẫn là **PATCH**: không màn nào mới, không thao tác nào đổi.
+| Nội dung | Bậc | Nguồn |
+|---|---|---|
+| `BF-PAY-02` — tất toán nhiều khoản cùng lúc | **MINOR** | `specs/all_settle/` |
+| Sửa lỗi tràn dòng khoản nợ | PATCH | `3c8d284` |
+
+📌 **Từng ghi ở đây là `1.0.1+3` (PATCH), và đã đổi.** Lúc đó bản kế tiếp chỉ có
+mỗi lỗi tràn dòng. Khi `BF-PAY-02` land vào cùng chuyến, bậc version lấy theo
+thứ **lớn nhất** trong bản chứ không theo thứ có trước — người dùng thấy một
+thao tác mới (chọn nhiều khoản, tất toán một lần), và theo bảng semver ở trên
+"người dùng thấy hành vi khác đi" thì không phải PATCH. `versionCode` vẫn là
+`3`: nó chỉ cần tăng nghiêm ngặt, không liên quan tới bậc semver.
+
+Lỗi tràn dòng: `DebtLineRow` đặt hai ngày trong một `Row` không có `Flexible`
+nào, nên với số 8 chữ số bên cạnh và đủ cả ngày phát sinh lẫn hạn trả, Flutter
+vẽ sọc `RIGHT OVERFLOWED BY` ngang dòng.
+
+Release notes soạn sẵn:
+[play-store-listing/v1.1.0.md](play-store-listing/v1.1.0.md).
 
 📌 Đúng là thứ để đẩy vào **ô ngày 3–5** của bảng nhịp phát hành
 ([play-production-application.md](play-production-application.md)) — nhưng nó là
@@ -117,7 +130,7 @@ Bảng này là **bản ghi có thẩm quyền** về việc `versionCode` nào 
 
 | versionName | versionCode | Track | Ngày Google duyệt | Nội dung |
 |---|---|---|---|---|
-| `1.0.0` | `2` | **Closed testing** | đã upload 2026-08-29 | Bản đầu tiên — toàn bộ scope v1.0 + v1.1 + v1.2. ⚠️ Còn lỗi tràn dòng khoản nợ, sửa ở `1.0.1+3` |
+| `1.0.0` | `2` | **Closed testing** | đã upload 2026-08-29 | Bản đầu tiên — toàn bộ scope v1.0 + v1.1 + v1.2. ⚠️ Còn lỗi tràn dòng khoản nợ, sửa ở `1.1.0+3` |
 
 ## Liên quan
 
