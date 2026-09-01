@@ -24,6 +24,19 @@ class MockPaymentRepository extends Mock implements PaymentRepository {}
 
 class MockContactRepository extends Mock implements ContactRepository {}
 
+/// Pins "hôm nay" so the status badge does not depend on the calendar.
+///
+/// Without this the fixture's `dueDate: '2026-09-01'` is read against the real
+/// clock, so `nêu số đã trả và còn lại đang lưu` passed for a year and then
+/// started failing on 2026-08-25 — the day "sắp tới hạn" began outranking
+/// "trả một phần" (`BR-38`) — with nothing in the diff to explain it. Every
+/// other test in this file is date-independent; this one only needs a today
+/// that is neither near the due date nor past it.
+class _FixedDate extends CurrentDateNotifier {
+  @override
+  DateTime build() => DateTime(2026, 8, 10);
+}
+
 /// `DebtEditScreen` end to end against the real `AppTheme` — `MoneyText` reads
 /// `AppSemanticColors` off a `ThemeExtension`, so a bare `MaterialApp()` throws
 /// before anything is asserted.
@@ -96,6 +109,7 @@ void main() {
           // Keeps the currency symbol off sqflite; MoneyText is a
           // ConsumerWidget only for this.
           currencySymbolProvider.overrideWithValue('đ'),
+          currentDateProvider.overrideWith(_FixedDate.new),
         ],
         child: MaterialApp(
           theme: dark ? AppTheme.dark : AppTheme.light,
