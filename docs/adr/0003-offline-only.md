@@ -1,9 +1,11 @@
-# ADR-0003 — Offline-only vĩnh viễn: không backend, không web, không privacy policy
+# ADR-0003 — Offline-only vĩnh viễn: không backend, không web, có privacy policy
 
 - **Ngày**: 2026-08-22
-- **Trạng thái**: Accepted
+- **Trạng thái**: Accepted · bổ sung 2026-08-29 (xem cuối file)
 - **Xác nhận bởi chủ dự án**: 2026-08-22 — *"so_ghi_no không có web, hoàn toàn
   offline nên không có privacy policy"*
+  (2026-08-29: xác nhận trên thực tế app có privacy policy — xem mục bổ sung.
+  Lời xác nhận gốc được giữ nguyên để giữ lịch sử quyết định; đọc kèm mục bổ sung.)
 
 ## Bối cảnh
 
@@ -15,8 +17,11 @@ tầng đó ở đây "cho sau này".
 ## Quyết định
 
 App này **không có** và **sẽ không có**: backend, HTTP client, tài khoản, đăng
-nhập, đồng bộ, chia sẻ sổ giữa nhiều người, web surface, admin portal, trang
-privacy policy. sqflite trên máy là nguồn sự thật duy nhất và cuối cùng.
+nhập, đồng bộ, chia sẻ sổ giữa nhiều người, web surface, admin portal. sqflite
+trên máy là nguồn sự thật duy nhất và cuối cùng. (Trang privacy policy *đã có*
+và *đã public* — xem mục bổ sung 2026-08-29. Sự tồn tại của trang đó không mâu
+thuẫn với việc app không có server, không có dữ liệu để thu thập, không có tài
+khoản để quản lý.)
 
 ## Lý do
 
@@ -27,10 +32,12 @@ server mang lại. Và không có server nghĩa là:
 - Không có gì để lộ. Không có bảng dữ liệu để rò rỉ, không có bug phân quyền,
   không có phiên đăng nhập bị chiếm.
 - Không có chi phí vận hành, không có thứ chết khi hết hạn tên miền.
-- Không cần trang privacy policy, vì không thu thập gì. (Form *Data safety* của
-  Google Play vẫn phải điền lúc phát hành — với app này câu trả lời là
-  "no data collected"; đó là một bước trong quy trình phát hành, không phải một
-  tầng kiến trúc.)
+- Không cần trang privacy policy *về mặt kiến trúc*, vì app không thu thập gì.
+  (Form *Data safety* của Google Play vẫn phải điền lúc phát hành — với app này
+  câu trả lời là "no data collected"; đó là một bước trong quy trình phát hành.
+  Xem mục "Bổ sung 2026-08-29" ở cuối file để hiểu vì sao cuối cùng vẫn có
+  trang privacy policy công khai — không phải vì app thu thập, mà vì store bắt
+  buộc một URL.)
 
 ## Hệ quả
 
@@ -91,3 +98,60 @@ dùng, ba lý do:
 - Nếu sau này thật sự cần đồng bộ, nó **thay thế** ADR này bằng một ADR mới nói
   rõ đánh đổi về quyền riêng tư, và kéo theo cả privacy policy. Không "thêm nhẹ
   một cái sync".
+
+## Bổ sung 2026-08-29 — Privacy policy có, vì store bắt buộc
+
+Phát hiện khi chuẩn bị đơn Production: **Google Play Console vẫn bắt buộc điền
+một URL privacy policy cho *mọi* app** — kể cả app "no data collected". Câu trả
+lời "no data collected" trong form *Data safety* không miễn trừ nghĩa vụ điền
+URL. App nào để trống URL privacy policy bị từ chối ở bước review policy, không
+phải bước review code.
+
+Đây là mâu thuẫn với câu trong ADR gốc: *"so_ghi_no không có web, hoàn toàn
+offline nên không có privacy policy"*. Câu đó đúng về **mặt kiến trúc** — app
+thật sự không có server, không có web surface, không thu thập gì — nhưng nó
+**sai về mặt phát hành**, vì store vẫn coi "có URL công khai nói rõ app làm gì
+với dữ liệu" là điều kiện bắt buộc. Hai chuyện khác nhau.
+
+Đã sửa:
+
+- Trang privacy policy đã được viết và deploy tại
+  `https://so-ghi-no-lyart.vercel.app` (xem
+  [../privacy-site/index.html](../privacy-site/index.html)). Trang dùng font hệ
+  thống, không tải font/script/ảnh từ bất kỳ máy chủ nào khác — chính trang đó
+  nói *"không thu thập"* phải cư xử đúng như vậy, nếu không câu chữ tự mâu
+  thuẫn với hành vi của chính trang.
+- Nội dung trang phản ánh đúng `BR-23` (dữ liệu không rời máy), `BR-29` (bản
+  xuất do người dùng chủ động), `BR-27` (phiếu nhắc nợ do người dùng chủ
+  động), và đã giải trình *vì sao app không có analytics SDK*.
+- URL đã điền vào Play Console listing kèm app lên Closed testing
+  (xem [../release-checklist.md](../release-checklist.md) § A4, xác nhận
+  2026-08-29).
+- ADR gốc **không bị sửa lặng lẽ** — cả phần "Quyết định", phần "Lý do" và lời
+  trích dẫn xác nhận của chủ dự án 2026-08-22 đều được giữ nguyên ở trên; người
+  đọc sau cần thấy *lịch sử quyết định* để hiểu vì sao từ "không có privacy
+  policy" chuyển sang "có privacy policy" mà không qua một bước "thêm nhẹ một
+  cái web". Bước đó không tồn tại: privacy policy nằm trên web (Vercel), nhưng
+  web đó không thuộc app, không có API, không có backend, không có analytics,
+  không có gì ngoài một file HTML tĩnh.
+
+### Vì sao đây KHÔNG phải "đổi lời hứa" của ADR
+
+Lời hứa của ADR này, đọc kỹ, là *"dữ liệu của bạn không rời khỏi máy"*. Privacy
+policy công khai không phá lời hứa đó — nó **nói rõ** lời hứa đó, cho cả
+Google, cho người dùng, và cho bất kỳ ai truy cập URL mà store yêu cầu điền.
+Ngược lại: nếu app không có URL privacy, *thì* câu chữ trên trang store là
+Google sẽ tự suy ra một điều gì đó về app — và điều Google suy ra có thể sai
+hơn là chính app nói rõ *"app này không làm gì với dữ liệu của bạn"*. Privacy
+policy công khai, trong trường hợp này, là cách **bảo vệ** lời hứa, không phải
+cách phá nó.
+
+- Nếu sau này thật sự thêm bất kỳ tính năng nào gửi dữ liệu ra ngoài (analytics,
+  push notification qua server, sync, ...), thì **mục này phải được mở rộng**
+  với phần giải thích rõ ràng dữ liệu nào đi, đi đâu, vì sao, và kéo theo bản
+  cập nhật privacy policy tương ứng. Không "thêm nhẹ một cái sync" mà không sửa
+  đồng thời ADR và privacy policy.
+- Nếu có ngày Google bỏ yêu cầu URL privacy policy cho app offline-only, thì
+  trang vẫn giữ — không vì store bắt, mà vì nó là cách duy nhất trình bày
+  ngắn gọn *"app này làm gì (không) với dữ liệu của bạn"* ra công khai, và
+  gỡ nó đi sẽ tự mâu thuẫn với câu chữ ở màn Cài đặt.

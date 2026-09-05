@@ -17,7 +17,9 @@ Ba khái niệm: `Contact` (đối tác) · `Debt` (khoản nợ, có **chiều*
 **dẫn xuất**, không lưu. Nghiệp vụ đầy đủ ở
 [docs/domain_model.md](docs/domain_model.md).
 
-Trạng thái: foundation đã dựng, **chưa tính năng nào đi qua vòng specs-driven**.
+Trạng thái: v1.0–v1.2 + `BF-PAY-02` đã ship; 8 lát cắt đã đi trọn vòng
+specs-driven (`node scripts/spec-status.js`), 6 `BF-*` ship theo quy trình rút
+gọn vì lý do lịch sử (xem `specs/README.md`).
 Xem [docs/feature-status.md](docs/feature-status.md).
 
 ## Cấu trúc repo — phẳng, một tầng specs
@@ -93,7 +95,7 @@ lib/
 
 ```
 flutter run
-flutter test                    # 47 test
+flutter test                    # 724 test (2026-09-05)
 flutter test test/utils/debt_calc_test.dart
 dart analyze
 dart format .
@@ -166,8 +168,16 @@ node scripts/spec-status.js     # đếm tiến độ task từ specs/*/tasks.md
   [play-store-assets/](docs/play-store-assets/README.md) (ảnh + `.aab`).
   Cấu trúc chuyển từ `so_cham_cong`; chỗ nào khác thì file ghi rõ vì sao —
   app đó có backend, app này không, nên **đừng copy thêm bước từ nó sang**
-- [docs/adr/](docs/adr/) — 3 quyết định kiến trúc: 2 bảng debts+payments · tiền
-  là int · offline-only
+- [docs/adr/](docs/adr/) — 8 ADR: 3 Accepted về kiến trúc (2 bảng
+  debts+payments · tiền là int · offline-only), 1 Accepted về ranh giới
+  **tính năng tài chính** trên Play (0004 — đọc trước mỗi lần khai App content),
+  4 **Proposed** viết trước cho tính năng tương lai (0005 lãi suất · 0006 dữ liệu
+  cá nhân bên thứ ba · 0007 ảnh chứng từ · 0008 nhiều sổ)
+- [docs/permissions-manifest.md](docs/permissions-manifest.md) — quyền Android
+  thật vs spec, và quyền **phải vắng mặt**; chạy lại khi thêm dependency
+- [docs/edge-cases-cross-cutting.md](docs/edge-cases-cross-cutting.md) — edge
+  case cắt ngang nhiều tính năng (ngày, tiền biên, dữ liệu mất giữa chừng, file)
+  + cột "đã test?" — mở khi có bug kiểu "lúc X thì sao"
 - [.claude/skills/so-ghi-no-design/](.claude/skills/so-ghi-no-design/SKILL.md) —
   design system (token, guideline). Xanh/đỏ là **dữ liệu**, nên brand primary cố
   tình là indigo

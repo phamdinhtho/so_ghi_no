@@ -21,9 +21,10 @@ hiện được.
 
 ## Hiện có
 
-7 folder, tương ứng 7 mã `BF-*` của v1.0. **Đừng đọc bảng tiến độ ở đây** — không
-có bảng nào, và đó là chủ đích: một bảng chép tay lệch ngay lần đầu ai đó tick
-một checkbox mà quên sửa bảng. Chạy `node scripts/spec-status.js`.
+8 folder, tương ứng 7 mã `BF-*` của v1.0 + 1 (`all_settle`) của v1.1. **Đừng đọc
+bảng tiến độ ở đây** — không có bảng nào, và đó là chủ đích: một bảng chép tay
+lệch ngay lần đầu ai đó tick một checkbox mà quên sửa bảng. Chạy
+`node scripts/spec-status.js`.
 
 | Folder | Mã nghiệp vụ |
 |---|---|
@@ -31,9 +32,38 @@ một checkbox mà quên sửa bảng. Chạy `node scripts/spec-status.js`.
 | `debt_entry` | `BF-DEBT-01` |
 | `debt_edit` | `BF-DEBT-02` |
 | `payment_entry` | `BF-PAY-01` |
+| `all_settle` | `BF-PAY-02` (v1.1) |
 | `overview` | `BF-OVW-01` |
 | `contact_ledger` | `BF-OVW-02` |
 | `settings` | `BF-SET-01` |
+
+### Tại sao chỉ 8/15 `BF-*` đã ship có folder ở đây
+
+`feature-status.md` liệt kê 15 `BF-*` đã đi vào code, nhưng `specs/` chỉ có 8
+folder. Sự lệch này **không phải lỗi workflow** — nó phản ánh lịch sử triển
+khai, và tốt nhất nên hiểu một lần rồi thôi:
+
+- **8 folder ở đây = những feature đi đầy đủ qua `/spec-new → /spec-design →
+  /spec-tasks → /spec-implement`.** Tất cả 8 đều thuộc v1.0 và v1.1
+  (`all_settle`).
+- **6 `BF-*` còn lại** (`BF-OVW-03`, `BF-DEBT-03`, `BF-RMD-01`, `BF-RMD-02`,
+  `BF-EXP-01`, `BF-EXP-02`) đi vào code theo **quy trình rút gọn**: viết
+  `business_specs/BF-*.md` đầy đủ, viết code theo AC, ghi vào
+  `feature-status.md` — nhưng không tạo folder ở đây. Lý do lịch sử là giữa
+  lúc xây v1.0 (2026-08-09 đến 2026-08-24) workflow `specs/` chưa ổn định,
+  và 6 feature này tình cờ rơi vào đúng quãng đó.
+
+Khi làm việc với một `BF-*` không có folder ở đây:
+
+- Đọc `docs/business_specs/BF-<...>.md` (nguồn sự thật nghiệp vụ) và
+  `docs/feature-status.md` (đường dẫn code thật) — đủ để biết code ở đâu và
+  phải cư xử ra sao.
+- Nếu cần đối chiếu từng `REQ` về `AC` (cách mà folder ở đây cho phép), tra
+  bảng ở `BF-*.md` mục 8 (Acceptance Criteria) — nó có cùng số `AC-*` mà
+  folder này sẽ dẫn về.
+- **Nếu sắp sửa code của một feature trong nhóm này**, cân nhắc tạo folder
+  specs/ tương ứng để bám workflow, **trừ khi** chỉ là bug fix nhỏ không đổi
+  hành vi (rule `specs/README.md` mục "Quy trình").
 
 Lưu ý một chỗ tên không trùng: `specs/contact_ledger/` ↔ `BF-OVW-02` và
 `specs/debt_entry/` ↔ `BF-DEBT-01`. Tên folder theo `lib/features/<x>/`, mã theo

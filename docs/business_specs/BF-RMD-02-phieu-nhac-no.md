@@ -200,7 +200,7 @@ Còn lại:
   **không cần quyền thông báo**. Hai cái độc lập, làm cái nào trước cũng được.
 - `BF-CT-02` — nhắc nợ qua gọi/SMS. Cùng mục đích, khác kênh. File này rộng hơn:
   khay chia sẻ của hệ điều hành phủ mọi kênh gửi được ảnh, nên `BF-CT-02` có thể
-  co lại hoặc bỏ.
+  co lại hoặc bỏ. → **Đã bỏ 2026-09-05**, đúng như dự đoán ở đây (review `F-004`).
 - `BF-EXP-01` — cùng chạm `BR-27` (dữ liệu ra khỏi máy) nhưng ở quy mô khác:
   `BF-EXP-01` xuất **cả sổ** cho **chính người dùng**, file này xuất **một khoản**
   cho **người khác**. Đừng dùng chung một đường.

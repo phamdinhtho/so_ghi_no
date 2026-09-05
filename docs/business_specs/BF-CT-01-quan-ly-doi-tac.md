@@ -150,8 +150,9 @@ người vừa có thể nợ người dùng vừa được người dùng nợ.
   và cần đối tác làm điều kiện.
 - `BF-OVW-02` — **mở rộng**: sổ nợ theo đối tác là màn hình chi tiết của một dòng
   trong danh sách này.
-- `BF-CT-02` — **mở rộng** (v1.3): số điện thoại ghi ở đây là dữ liệu mà tính
-  năng nhắc nợ qua gọi/SMS dùng. Đó là lý do trường này tồn tại ở v1.0 dù v1.0
-  chưa dùng tới nó.
+- `BF-CT-02` — ❌ **đã bỏ** (2026-09-05). Trường số điện thoại từng tồn tại vì
+  nó; **giữ lại** vì vẫn có ích để phân biệt hai người trùng tên (BR-06) và để
+  người dùng tự gọi bằng app điện thoại của họ — app **không** gọi/SMS thay họ
+  ([ADR-0004](../adr/0004-financial-features-scope.md) hàng 7).
 - `BF-EXP-01` — **bị ảnh hưởng** (v1.2): xoá đối tác là mất dữ liệu không hoàn
   tác, nên đường sao lưu là biện pháp giảm nhẹ duy nhất cho EC-03/EC-04.

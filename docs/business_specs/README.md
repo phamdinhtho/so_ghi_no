@@ -101,7 +101,7 @@ là **bắt buộc** của v1.x, không phải "làm nếu còn thời gian".
 | Mã | Tính năng | Trạng thái |
 |---|---|---|
 | `BF-SET-02` | Khoá ứng dụng (PIN / sinh trắc học) | ⬜ chưa có file |
-| `BF-CT-02` | Nhắc nợ qua gọi điện / SMS | ⬜ chưa có file |
+| `BF-CT-02` | ~~Nhắc nợ qua gọi điện / SMS~~ | ❌ **đã bỏ** 2026-09-05 — khay chia sẻ của `BF-RMD-02` đã phủ mọi kênh; gọi/SMS tự động kéo theo quyền bị Play hạn chế, NĐ 91/2020 và dùng SĐT của bên thứ ba để *tác động* thay vì *ghi* (review `F-004`; [ADR-0004](../adr/0004-financial-features-scope.md) hàng 7; [ADR-0006](../adr/0006-third-party-personal-data.md)). Mã chết theo, không dùng lại |
 | [BF-PAY-02](BF-PAY-02-tat-toan-nhieu-khoan-cung-luc.md) | Tất toán nhiều khoản cùng lúc | ✅ đã ship (app `1.1.0`) |
 
 ### v2.0+ — cần bàn lại mô hình trước khi làm

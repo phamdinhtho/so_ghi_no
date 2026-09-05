@@ -105,8 +105,8 @@ thị lỗi qua `AppToast.error` và SHALL không đóng form đang mở.
   vào **danh sách**.
 - **Không** làm tìm kiếm hay lọc danh bạ — đó là `BF-OVW-03` (v1.1).
 - **Không** nhập danh bạ từ hệ điều hành. Không có mã `BF-*` nào cho việc này.
-- **Không** dùng số điện thoại để gọi/SMS — đó là `BF-CT-02` (v1.3). Ở đây nó chỉ
-  là một trường được lưu.
+- **Không** dùng số điện thoại để gọi/SMS — `BF-CT-02` từng giữ việc đó và **đã
+  bị bỏ** (2026-09-05). Ở đây nó chỉ là một trường được lưu.
 - Bốn tình huống tiền mà `/spec-new` bắt rà, và vì sao lát cắt này không xử lý
   chúng: feature này **không tạo hay sửa bất kỳ khoản nợ hay lần trả nào**, nên
   trả một phần / trả dư / trả quá hạn không phát sinh. Nợ **hai chiều cùng một
