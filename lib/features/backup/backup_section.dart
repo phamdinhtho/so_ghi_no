@@ -25,9 +25,16 @@ class BackupSection extends ConsumerWidget {
         ListTile(
           leading: const Icon(AppIcons.exportFile),
           title: const Text('Xuất sổ ra file'),
+          // Second sentence says what the file *is*, not only what to do with
+          // it: there is no edit history anywhere in the app, so an older
+          // export is the only record of what the book said before a change
+          // (review 2026-08-29, F-009). Stated plainly — it is a snapshot, not
+          // an audit trail, and the wording must not promise more than that.
           subtitle: const Text(
             'Một file bạn tự giữ. Gửi cho chính mình, lưu ổ đĩa, hoặc cắm sang '
-            'máy khác.',
+            'máy khác. Mỗi file là một bản chụp sổ tại lúc xuất — app không lưu '
+            'lịch sử sửa, nên giữ file cũ là cách duy nhất xem lại sổ trước khi '
+            'sửa.',
           ),
           enabled: ready,
           onTap: ready ? () => exportBook(context, ref) : null,

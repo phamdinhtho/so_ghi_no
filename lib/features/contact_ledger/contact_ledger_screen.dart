@@ -10,6 +10,7 @@ import '../all_settle/settle_action.dart';
 import '../all_settle/settle_bar.dart';
 import '../all_settle/settle_selection_bar.dart';
 import '../contacts/widgets/contact_form_sheet.dart';
+import '../debt_entry/debt_entry_screen.dart';
 import 'debt_detail_screen.dart';
 import 'widgets/contact_balance_header.dart';
 import 'widgets/debt_line_row.dart';
@@ -65,6 +66,29 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
   void _openDebt(int debtId) => Navigator.push(
     context,
     MaterialPageRoute(builder: (_) => DebtDetailScreen(debtId: debtId)),
+  );
+
+  /// `AF-03` — records a new debt for **this** person without leaving their
+  /// ledger to pick them again. The form is the ordinary `BF-DEBT-01` form with
+  /// only the contact pre-filled; direction is deliberately left blank
+  /// (`AC-DEBT-01-03`), and the date defaults to today as usual.
+  ///
+  /// Only the contact id travels, never the `Contact` — the form resolves it
+  /// against the live list, so a person deleted in between is reported by the
+  /// form (`BF-DEBT-01` `EC-07`) rather than silently written against.
+  void _recordDebt() => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => DebtEntryScreen(
+        initial: (
+          contactId: widget.contactId,
+          principal: null,
+          date: null,
+          dueDate: null,
+          note: null,
+        ),
+      ),
+    ),
   );
 
   /// Flattens the ledger into one list so a single `ListView.builder` can build
@@ -141,6 +165,19 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
               onSettle: () => runSettleSelected(context, ref),
             )
           : null,
+      // `AF-03`: the shortest path to "ghi thêm một khoản cho người này" — the
+      // user is usually standing next to them when this screen is open. Hidden
+      // until the contact has loaded (a form for nobody is worse than no form)
+      // and while picking debts to settle (it would sit on the settle bar, and
+      // nobody records a new debt halfway through ticking old ones).
+      floatingActionButton: contact != null && !selecting
+          ? FloatingActionButton.extended(
+              onPressed: _recordDebt,
+              tooltip: 'Ghi khoản nợ cho người này',
+              icon: const Icon(AppIcons.add),
+              label: const Text('Ghi nợ'),
+            )
+          : null,
       appBar: AppBar(
         // Ellipsis set explicitly rather than trusting the AppBar's default: a
         // long name must be cut, not allowed to shove anything else around.
@@ -201,13 +238,25 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
               message:
                   'Ghi khoản nợ đầu tiên cho ${view.contact.name} để bắt đầu '
                   'theo dõi.',
+              // The slot this state left open on purpose until `BF-DEBT-01`
+              // shipped (`REQ-11`) — same action as the FAB, placed where the
+              // eye already is on an empty screen.
+              actionLabel: 'Ghi khoản nợ',
+              onAction: _recordDebt,
             );
           }
 
           final items = _items(view);
 
           return ListView.builder(
-            padding: const EdgeInsets.all(AppSpacing.screenH),
+            // Extra room at the bottom so the extended FAB never covers the
+            // last settled row — a row you cannot tap is a debt you cannot open.
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.screenH,
+              AppSpacing.screenH,
+              AppSpacing.screenH + AppSpacing.fabClearance,
+            ),
             itemCount: items.length,
             itemBuilder: (context, index) => switch (items[index]) {
               _BalanceItem(view: final data) => Padding(

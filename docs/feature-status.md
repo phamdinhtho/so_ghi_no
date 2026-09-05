@@ -24,11 +24,11 @@ task thật.
 |---|---|---|---|
 | `BF-CT-01` | Quản lý đối tác | ✅ đã ship | `features/contacts/` — `contacts_screen.dart`, `widgets/contact_form_sheet.dart`, `widgets/delete_contact_dialog.dart` |
 | `BF-DEBT-01` | Ghi khoản nợ | ✅ đã ship | `features/debt_entry/` — `debt_entry_screen.dart`, `debt_entry_validation.dart`, `widgets/{direction_picker,amount_field,date_field,contact_picker_sheet}.dart` |
-| `BF-DEBT-02` | Sửa / xoá khoản nợ | ✅ đã ship | `features/debt_edit/` — `debt_edit_screen.dart`, `widgets/{direction_lock_notice,delete_debt_dialog,save_warnings_dialog}.dart` |
+| `BF-DEBT-02` | Sửa / xoá khoản nợ | ✅ đã ship — **bấm tới được từ 2026-09-05** (xem Known gaps) | `features/debt_edit/` — `debt_edit_screen.dart`, `widgets/{direction_lock_notice,delete_debt_dialog,save_warnings_dialog}.dart`; đường vào: nút *Sửa khoản nợ* trên `contact_ledger/debt_detail_screen.dart` |
 | `BF-PAY-01` | Ghi lần trả nợ | ✅ đã ship | `features/payment_entry/` — `payment_form_sheet.dart`, `widgets/{debt_balance_header,payment_warning_dialog,payment_history_list,delete_payment_dialog}.dart` |
 | `BF-PAY-02` | Tất toán nhiều khoản cùng lúc | ✅ đã ship | `features/all_settle/` — `settle_{bar,selection_bar,confirm_dialog,action}.dart`; checkbox ở `contact_ledger/widgets/debt_line_row.dart` + `contacts/contacts_screen.dart`; state ở `settle{SelectionMode,Selection,Totals}Provider` + `outstandingDebtIdsProvider` |
 | `BF-OVW-01` | Tổng quan số dư | ✅ đã ship | `features/overview/` — `overview_screen.dart`, `overview_state.dart` |
-| `BF-OVW-02` | Sổ nợ theo đối tác | 🟡 gần xong (18/18 task) | `features/contact_ledger/` — `contact_ledger_screen.dart`, `debt_detail_screen.dart`, `widgets/*` |
+| `BF-OVW-02` | Sổ nợ theo đối tác | ✅ đã ship (`AF-03` đóng 2026-09-05) | `features/contact_ledger/` — `contact_ledger_screen.dart` (FAB *Ghi nợ* + nút trong trạng thái rỗng → `DebtEntryScreen(initial:)`), `debt_detail_screen.dart` (*Ghi lần trả*), `widgets/*` |
 | `BF-SET-01` | Cài đặt cơ bản | ✅ đã ship | `features/settings/` — `settings_screen.dart`, `widgets/{currency_section,currency_change_dialog}.dart` |
 | `BF-SET-03` | Tài khoản nhận tiền của tôi | ✅ đã ship | `features/settings/widgets/{payee_account_section,payee_account_sheet,bank_picker_sheet}.dart` · `data/models/payee_account.dart` · `data/bank_directory.dart` |
 | `BF-RMD-02` | Phiếu nhắc nợ có mã QR | ✅ đã ship | `features/reminder/` — `reminder_slip_screen.dart`, `slip_export.dart`, `widgets/reminder_slip_card.dart` · `utils/{vietqr,ascii_fold}.dart` |
@@ -88,11 +88,28 @@ Hai màn hình đó **tồn tại và chạy**, nhưng chúng là phần của f
   (`AC-OVW-03-12`). Điều đáng ghi lại: bước đó treo **9 tháng ghi trong doc**
   chỉ vì nó phụ thuộc một lát cắt khác — không có `AC-*` nào phủ nó, nên không
   có gì kêu.
-- **`BF-OVW-02`** — 18/18 task xong. **Vẫn `🟡`** vì hai đường vào còn thiếu, và
-  cả hai phụ thuộc lát cắt khác chứ không phải lỗi của lát cắt này: `AF-03` (ghi
-  nợ / ghi lần trả **từ chính** màn hình sổ đối tác) và nửa "ghi lần trả" của
-  `AC-OVW-02-08` — cái sau cần `BF-PAY-01`. `AppEmptyState` ở đó **cố tình chưa
-  có nút**; chỗ gắn đã để sẵn.
+- **`BF-DEBT-02`** — ✅ ở bảng trên từ 2026-08-22, nhưng **không bấm tới được
+  cho tới 2026-09-05**. T13 của `specs/debt_edit/` (nút *Sửa* trên chi tiết
+  khoản nợ) ghi "BỊ CHẶN — màn hình đó chưa tồn tại"; màn hình đó ra đời cùng
+  ngày, và không ai quay lại gỡ chặn. `DebtEditScreen` vì thế không có caller
+  nào trong `lib/` suốt 14 ngày, qua cả `1.0.0+2` lên Closed testing. 720 test
+  xanh không nói gì, vì không test nào hỏi "bấm từ đâu tới đây". Phát hiện khi
+  **bấm thử trên máy ảo** trước khi build `1.1.0+3`. Sửa: `contact_ledger` T22
+  + `edit_debt_entry_point_test.dart`. **Quy tắc từ đây**: một `BF-*` chỉ ✅
+  khi **mọi task wire-up của nó xong** — một task "BỊ CHẶN" còn mở là feature
+  còn `🟡`, bất kể code đã đủ; và trước mỗi lần build `.aab`, đi bằng tay qua
+  từng `BF-*` mà listing nhắc tới.
+- **`BF-OVW-02`** — ✅ từ 2026-09-05 (21/21 task, `specs/contact_ledger/`). Đã
+  `🟡` hai tuần với 18/18 task vì hai đường vào "còn thiếu": `AF-03` (ghi nợ **từ
+  chính** màn sổ đối tác) và nửa "ghi lần trả" của `AC-OVW-02-08`. Khi rà lại
+  theo review 2026-08-29 (`F-001`): cái thứ hai **đã có từ lúc `BF-PAY-01`
+  ship** (`DebtDetailScreen` có *Ghi lần trả*) — ghi chú ở đây lệch code mà
+  không ai thấy, vì không `AC-*` nào bị đỏ. Cái thứ nhất được đóng bằng một FAB
+  *Ghi nợ* + nút trong trạng thái rỗng, cả hai đẩy `DebtEntryScreen` với
+  `contactId` chọn sẵn. Bài học cùng loại với `BF-OVW-01` ở trên: đường vào phụ
+  thuộc lát cắt khác không có gì kêu khi thiếu — **đối chiếu listing với bảng
+  này trước mỗi lần upload**, bảng cuối `play-store-listing/v*.md` không được
+  dẫn `BF-*` nào chưa `✅`.
 
 ### Một điều về `BF-OVW-03` mà code map không nói ra
 

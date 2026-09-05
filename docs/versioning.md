@@ -74,7 +74,15 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-### `1.1.0+3` — MINOR, `pubspec.yaml` **đã** bump 2026-09-01
+### `1.1.0+3` — MINOR, bump 2026-09-01, **`.aab` đã build + verify 2026-09-05**
+
+| | |
+|---|---|
+| File | `play-store-assets/v1.1.0/so_ghi_no-1.1.0+3.aab` (49.9 MB) |
+| Chữ ký | ✅ `jar verified` · keystore release `CN=So Ghi No` |
+| Trong manifest | `versionCode=3` · `versionName=1.1.0` · 3 quyền như `1.0.0+2`, không `INTERNET` |
+| Test | 724/724 · `dart analyze` sạch · đã bấm tay trên emulator API 37 (ghi nợ từ sổ, sửa, xoá) |
+| Upload | ⏳ **chưa** — chờ ≥ 1 phản hồi tester để gộp vào (xem [play-production-application.md](play-production-application.md)) |
 
 Hai thứ, chưa có trong bản đang chạy trên Closed testing:
 
@@ -82,6 +90,9 @@ Hai thứ, chưa có trong bản đang chạy trên Closed testing:
 |---|---|---|
 | `BF-PAY-02` — tất toán nhiều khoản cùng lúc | **MINOR** | `specs/all_settle/` |
 | Sửa lỗi tràn dòng khoản nợ | PATCH | `3c8d284` |
+| `BF-OVW-02` `AF-03` — nút *Ghi nợ* ngay trong sổ của một người (đóng `🟡` → `✅`) | **MINOR** | `specs/contact_ledger/` T19–T21, 2026-09-05 |
+| Cài đặt: "mỗi file xuất là một bản chụp" (review `F-009`) | PATCH | `backup_section.dart`, 2026-09-05 |
+| `BF-DEBT-02` **bấm tới được** — nút *Sửa khoản nợ* trên chi tiết khoản nợ (T13 `specs/debt_edit/` bị chặn từ 2026-08-22, chưa ai gỡ; `1.0.0+2` ship màn Sửa/Xoá không có đường vào) | **MINOR** (người dùng thấy nút mới) | `specs/contact_ledger/` T22, 2026-09-05 |
 
 📌 **Từng ghi ở đây là `1.0.1+3` (PATCH), và đã đổi.** Lúc đó bản kế tiếp chỉ có
 mỗi lỗi tràn dòng. Khi `BF-PAY-02` land vào cùng chuyến, bậc version lấy theo

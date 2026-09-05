@@ -44,9 +44,15 @@ chỉnh rồi chờ. Đó là kịch bản đã trượt.
 | Bản | Thời điểm | Nội dung dự kiến | Ghi chú |
 |---|---|---|---|
 | ✅ `1.0.0+2` | **Đã upload 2026-08-29** | Toàn bộ tính năng hiện có | Bản mở màn. Đồng hồ 14 ngày tính từ khi **đủ tester opt-in**, không phải từ lúc upload |
-| `1.0.1+3` | ~Ngày 3–5 | **Sửa lỗi tràn dòng khoản nợ** (`3c8d284`, đã có trong repo) **+ phản hồi thật đầu tiên** | Xem cảnh báo ngay dưới |
-| `1.1.0+4` | ~Ngày 7–9 | `BF-OVW-02` đóng nốt `AF-03` (ghi nợ / ghi lần trả **từ** màn sổ đối tác) | Đang `🟡` với 18/18 task; hai đường vào còn thiếu — xem [feature-status.md](feature-status.md) |
+| `1.1.0+3` | ~Ngày 3–5 | `BF-PAY-02` tất toán nhiều khoản · `BF-OVW-02` đóng nốt `AF-03` (nút *Ghi nợ* **trong** sổ đối tác) · sửa lỗi tràn dòng (`3c8d284`) · câu "file xuất là bản chụp" ở Cài đặt **+ phản hồi thật đầu tiên** | Code xong 2026-09-05, 720/720 test. Xem cảnh báo ngay dưới — **chưa upload khi chưa có ít nhất một thứ tester nói ra** |
+| `1.1.1+4` | ~Ngày 7–9 | **Sửa theo phản hồi tester** — nội dung cố tình chưa biết | Bản này tồn tại để ô 3.1 có gì mà viết. Nếu tester im: vấn đề là chưa ai dùng thật, không phải app đã xong |
 | `1.2.0+5` | ~Ngày 11–13 | `BF-SET-02` khoá app bằng PIN / sinh trắc học | Roadmap v1.3. Sổ nợ là dữ liệu nhạy cảm về mặt xã hội nên đây là tính năng riêng tư thật |
+
+📌 **Đổi so với kế hoạch 2026-08-29**: `AF-03` từng được xếp riêng vào `1.1.0+4`
+để "giữ việc mà phát hành". Chủ dự án quyết 2026-09-05 gộp nó vào `1.1.0+3` (bản
+chưa build lúc đó) — listing đã hứa "theo từng người" từ `1.0.0`, để một bản nữa
+lên track mà vẫn thiếu là kéo dài đúng rủi ro `F-001`. Ô ngày 7–9 vì thế **trống
+có chủ ý**, và chỉ được lấp bằng phản hồi thật.
 
 ⚠️ `BF-SET-02` cần `local_auth`, mà `local_auth` **bắt buộc `MainActivity` kế
 thừa `FlutterFragmentActivity`** — thay đổi phía Android, lỗi chỉ hiện trên máy
@@ -62,7 +68,7 @@ tốt: ô **3.2** của đơn hỏi vì sao app sẵn sàng, và mẫu đã đ�
 có đúng nhịp *"two pay-calculation bugs I found myself"*.
 
 Nhưng ô **3.1** hỏi thẳng *"đã sửa gì **dựa trên feedback**"*, và một lỗi tự tìm
-không trả lời được câu đó. Nên bản `1.0.1+3` phải chứa **cả hai**: lỗi tràn +
+không trả lời được câu đó. Nên bản `1.1.0+3` phải chứa **cả hai**: lỗi tràn +
 ít nhất một thứ tester nói ra. Đi hỏi họ trước khi build.
 
 📌 Nếu tới ngày 5 mà tester không có gì để nói thì vấn đề không phải app hoàn

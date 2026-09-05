@@ -92,6 +92,24 @@ void main() {
       expect(notice, contains('không đồng bộ'));
       expect(notice, contains('Không có tài khoản'));
     });
+
+    testWidgets('nói rõ mỗi file xuất là một BẢN CHỤP, không hứa audit trail', (
+      tester,
+    ) async {
+      await pumpLoaded(tester);
+
+      // Không có lịch sử sửa ở đâu trong app (review 2026-08-29, F-009), nên
+      // file xuất cũ là bản ghi duy nhất của "sổ đã nói gì trước khi sửa".
+      // Câu này phải nói đúng chừng đó — "bản chụp" — và không được tự xưng là
+      // bằng chứng hay nhật ký kiểm toán.
+      final subtitle = allText(
+        tester,
+      ).where((s) => s.contains('bản chụp')).toList();
+      expect(subtitle, hasLength(1));
+      expect(subtitle.single, contains('không lưu lịch sử sửa'));
+      expect(subtitle.single, isNot(contains('kiểm toán')));
+      expect(subtitle.single, isNot(contains('bằng chứng')));
+    });
   });
 
   group('bố cục các nhóm — REQ-1', () {

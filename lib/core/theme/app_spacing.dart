@@ -36,6 +36,11 @@ abstract final class AppSpacing {
   /// Height of the app bar. Taller than Material's 56 so a 22px title has room
   /// to sit on its own optical line.
   static const double appBarH = 60;
+
+  /// Extra bottom padding for a scrolling list that sits under a floating
+  /// action button: the FAB's 56px plus its 16px margin, rounded up so the last
+  /// row clears it with room to spare instead of peeking out from underneath.
+  static const double fabClearance = 80;
 }
 
 abstract final class AppRadius {

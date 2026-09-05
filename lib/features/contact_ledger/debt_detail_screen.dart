@@ -9,6 +9,7 @@ import '../../core/widgets/app_section_header.dart';
 import '../../core/widgets/debt_status_badge.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/date_format.dart';
+import '../debt_edit/debt_edit_screen.dart';
 import '../payment_entry/payment_form_sheet.dart';
 import '../reminder/reminder_slip_screen.dart';
 import 'widgets/debt_amount_summary.dart';
@@ -69,6 +70,26 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
         actions: detail.valueOrNull == null
             ? null
             : [
+                // The way into `BF-DEBT-02` (edit / delete). Specified as T13 of
+                // `specs/debt_edit/` on 2026-08-22 and left "blocked" because
+                // this screen did not exist yet — then never wired, so the whole
+                // feature shipped in `1.0.0+2` marked ✅ with no way to reach
+                // it. Same defect class as the invisible "Sửa đối tác" fixed in
+                // `52af7ab`. Found 2026-09-05 while driving the app on an
+                // emulator, not by any test — every unit was green.
+                //
+                // Only the id travels; the edit screen watches
+                // `debtDetailProvider` itself, so nothing here waits on a
+                // result — the figures re-derive on save or delete.
+                IconButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => DebtEditScreen(debtId: widget.debtId),
+                    ),
+                  ),
+                  icon: const Icon(AppIcons.edit),
+                  tooltip: 'Sửa khoản nợ',
+                ),
                 TextButton.icon(
                   onPressed: () => openPaymentFormSheet(context, widget.debtId),
                   icon: const Icon(AppIcons.add),

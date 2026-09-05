@@ -156,3 +156,15 @@ phần dễ gây mất mặt nhất khi quên.
   chiều nhập sai (BR-10 không cho đổi chiều tại chỗ).
 - `BF-OVW-01`, `BF-OVW-02` — **bị ảnh hưởng**: mọi tổng và số dư đổi sau luồng này.
 - `BF-DEBT-03` — **mở rộng**: hạn trả ghi ở đây là dữ liệu mà cảnh báo quá hạn dùng.
+
+## 10. Điểm cần chốt
+
+- **KPI tốc độ ghi (chốt 2026-09-05, review `F-010` / T-018 hướng A).** Mục 1
+  nói "vài giây" — con số cụ thể để đo: **ghi một khoản cho người đã có trong
+  sổ tốn ≤ 5 chạm kể từ màn hình đang đứng**, không tính gõ số. Đường ngắn nhất
+  hiện có là từ sổ của người đó (`BF-OVW-02` `AF-03`): *Ghi nợ* → chiều → gõ số
+  → *Lưu* = **3 chạm**; từ Tổng quan: *Ghi nợ* → chiều → chọn đối tác (2 chạm)
+  → gõ số → *Lưu* = **5 chạm**, đúng biên. Giữ bằng widget test đi đúng số chạm
+  đó (`test/features/contact_ledger/record_debt_entry_point_test.dart`), không
+  đo giây — thời gian phụ thuộc máy và bàn phím, số chạm thì không. Thêm một
+  bước bắt buộc vào luồng này là vượt KPI, phải có lý do ghi ở đây.

@@ -34,6 +34,13 @@ mới, và lát cắt này **cố tình không dùng** `DebtRepository.getByCont
 - [x] T17: **WIRE-UP — file của lát cắt khác (`BF-CT-01`), sửa đúng một chỗ**: thêm `onTap` cho `_ContactRow` đẩy `ContactLedgerScreen(contactId: contact.id)`. `onTap` đang để trống có chủ ý (ghi chú trong file dành nó cho `BF-OVW-02`); **không** đổi `onLongPress` và không sửa gì khác trong file. Rebase/đồng bộ với chủ file trước khi sửa | layer: wire-up | files: `lib/features/contacts/contacts_screen.dart` | → REQ-13
 - [x] T18: `dart analyze` + `flutter test` — tất cả pass. Không cần `build_runner` (không có class `@freezed` mới/sửa). Cập nhật `docs/feature-status.md` cho `BF-OVW-02` là bước 3.5 của `/spec-implement`, ghi rõ phần `AF-03`/nửa `AC-OVW-02-08` còn thiếu nên trạng thái vẫn `🟡` | layer: verify | files: `docs/feature-status.md` | → REQ-1..REQ-13
 
+**Lát cắt bổ sung 2026-09-05 — đóng `AF-03` (review 2026-08-29, `F-001` / T-001 hướng A).** Không model, không schema, không repository, không provider mới: `BF-DEBT-01` đã có `DebtEntryScreen(initial: DebtDraft)` nhận `contactId`, nên đường vào chỉ là một `Navigator.push` từ đúng chỗ.
+
+- [x] T19: `ContactLedgerScreen` — `FloatingActionButton.extended` nhãn *Ghi nợ* + tooltip *Ghi khoản nợ cho người này*, chỉ hiện khi `contact != null && !selecting`; `_recordDebt()` đẩy `DebtEntryScreen(initial: (contactId: widget.contactId, …null))`; `AppEmptyState` của REQ-11 nhận `actionLabel: 'Ghi khoản nợ'` + `onAction: _recordDebt`; `ListView` thêm `AppSpacing.fabClearance` ở đáy để FAB không đè dòng cuối | layer: features | files: `lib/features/contact_ledger/contact_ledger_screen.dart`, `lib/core/theme/app_spacing.dart` (token mới) | → REQ-14, REQ-14.1, REQ-14.2, REQ-14.3
+- [x] T20: Widget test — nút thấy được (tooltip + nhãn) · mở form với đối tác đã chọn sẵn và chiều trống · trạng thái rỗng có nút và cũng mở form · **luồng 3 chạm** FAB → chiều → Lưu ghi đúng `contactId: 3` rồi về lại sổ (KPI `BF-DEBT-01` mục 10) · ẩn khi `AsyncLoading` · ẩn khi `settleSelectionModeProvider == true` · ẩn khi đối tác không còn · dark mode | layer: test | files: `test/features/contact_ledger/record_debt_entry_point_test.dart` (mới) | → REQ-14..REQ-14.3
+- [x] T21: `dart analyze` + `flutter test` pass. `docs/feature-status.md`: `BF-OVW-02` → `✅ đã ship`, xoá ghi chú "hai đường vào còn thiếu" (nửa "ghi lần trả" của `AC-OVW-02-08` đã có ở `DebtDetailScreen` từ khi `BF-PAY-01` ship — ghi chú cũ đã lệch). `play-store-listing/v1.0.0.md` bỏ cảnh báo `🟡` | layer: verify | files: `docs/feature-status.md`, `docs/play-store-listing/v1.0.0.md` | → REQ-14
+- [x] T22: **WIRE-UP cho `BF-DEBT-02`** (T13 của `specs/debt_edit/` bị chặn từ 2026-08-22 và chưa ai gỡ) — `IconButton` tooltip *Sửa khoản nợ* trên AppBar của `DebtDetailScreen`, đẩy `DebtEditScreen(debtId: widget.debtId)`; ẩn khi chưa tải. Phát hiện khi bấm thử trên máy ảo 2026-09-05: `DebtEditScreen` không có caller nào trong `lib/` dù `BF-DEBT-02` đang ✅. Test: thấy được · mở đúng `debtId` · ẩn khi `AsyncLoading` · dark | layer: wire-up | files: `lib/features/contact_ledger/debt_detail_screen.dart`, `test/features/contact_ledger/edit_debt_entry_point_test.dart` (mới) | → (REQ-1 của `specs/debt_edit/`)
+
 **Ranh giới tiền bắt buộc** đã nằm ở T12 + T13 (hai task test riêng cho
 `utils/debt_calc.dart`): trả một phần · trả **đúng bằng** số còn lại · **trả dư**
 (`remaining` âm, không kẹp) · khoản **0 đồng** · **cả hai chiều** `lend`/`borrow`
@@ -101,3 +108,15 @@ Hai điều cần biết trước khi bắt tay:
     chỗ đó, và thêm nút *ghi lần trả* vào `DebtDetailScreen`. Cơ chế rời màn hình
     (`_leaving` + `addPostFrameCallback`) đã sẵn cho `BF-DEBT-02` xoá khoản nợ
     ngay trên `DebtDetailScreen`.
+- **2026-09-05** — T19..T21 xong (lát cắt bổ sung `AF-03`). Không lệch design ở
+  đâu, nhưng có một điểm design cũ **cố tình để trống** nay được điền: đoạn
+  "`AF-03` không thuộc lát cắt này" trong `design.md` mục *Điều hướng* — đã cập
+  nhật thành mục 3. Hai quyết định nhỏ đáng ghi:
+  - **FAB `extended` có nhãn chữ**, không phải FAB tròn chỉ icon như
+    `contacts_screen.dart`: bài học `edit_entry_point_test.dart` — đường vào
+    không tự giải thích là đường vào sẽ bị báo "thiếu tính năng".
+  - **Cả FAB lẫn nút trong trạng thái rỗng** cùng gọi `_recordDebt`. Trùng có
+    chủ ý: trên màn rỗng mắt người dùng ở giữa màn hình, không ở góc dưới.
+  - Nửa "ghi lần trả" của `AC-OVW-02-08` **không cần làm gì**: `DebtDetailScreen`
+    đã có *Ghi lần trả* từ khi `BF-PAY-01` ship; ghi chú `🟡` trong
+    `feature-status.md` đã lệch với code từ đó.

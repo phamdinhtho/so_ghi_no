@@ -131,6 +131,23 @@ SHALL khác **cả** REQ-11 (chưa có khoản nào) **và** REQ-2.1 (bù trừ)
 thống SHALL mở sổ của đúng đối tác đó, truyền **`contactId`** (không truyền object
 `Contact`), để màn hình luôn đọc dữ liệu mới nhất chứ không giữ một bản chụp cũ.
 
+**REQ-14** (`AF-03`, thêm 2026-09-05): WHEN người dùng đang ở sổ của một đối tác
+THEN hệ thống SHALL có một hành động **thấy được** (nút có nhãn chữ + tooltip,
+không phải cử chỉ ẩn) để ghi một khoản nợ mới cho **chính người đó**.
+
+**REQ-14.1**: WHEN hành động ở REQ-14 được chọn THEN hệ thống SHALL mở đúng form
+ghi khoản nợ của `BF-DEBT-01` với **đối tác đã chọn sẵn** là người đang xem, và
+**chiều nợ còn trống** (không đoán chiều — `AC-DEBT-01-03`). Chỉ truyền
+`contactId`, không truyền object `Contact` (cùng lý do REQ-13).
+
+**REQ-14.2**: IF đối tác chưa tải xong, hoặc không còn tồn tại, hoặc người dùng
+đang ở chế độ chọn để tất toán (`BF-PAY-02`) THEN hành động ở REQ-14 SHALL
+**không hiện** — một form mở ra cho "không ai" tệ hơn không có nút.
+
+**REQ-14.3**: WHEN trạng thái rỗng của REQ-11 hiển thị THEN nó SHALL kèm cùng
+hành động đó ngay trong trạng thái rỗng (chỗ đã để trống có chủ ý từ lát cắt
+2026-08-22).
+
 ## Traceability
 
 | REQ | Trace về | Ghi chú |
@@ -157,6 +174,9 @@ thống SHALL mở sổ của đúng đối tác đó, truyền **`contactId`** 
 | REQ-11 | `AC-OVW-02-04` | `EC-01` |
 | REQ-12 | `AC-OVW-02-05`, `AC-OVW-02-03` | `EC-03`; phải khác cả `EC-01` và `EC-02` |
 | REQ-13 | `AC-OVW-02-01` | "When người dùng **mở sổ của A**" — đây là đường vào đó |
+| REQ-14, REQ-14.1 | `AC-OVW-02-08` (nửa "ghi nợ"), Main Flow bước 6, `AF-03` | Postcondition là của `BF-DEBT-01`; màn hình này hiện số mới ngay (REQ-7). Chiều trống: `AC-DEBT-01-03` |
+| REQ-14.2 | — | Hệ quả của `EC-08` (đối tác không còn) và của `BF-PAY-02` REQ-4 (chế độ chọn); không có `AC-*` riêng, giữ bằng widget test |
+| REQ-14.3 | `AC-OVW-02-04` | `EC-01` — trạng thái rỗng "mời ghi khoản đầu tiên" giờ có nút để làm đúng việc nó mời |
 
 Ba `REQ` trace về `EC-*` mà không có `AC-*` tương ứng: đó là dấu hiệu file
 `BF-OVW-02` **thiếu tiêu chí nghiệm thu**, không phải scope creep — cả ba đều là

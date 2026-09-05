@@ -88,7 +88,11 @@ mở.
   rõ **đã lưu ở đâu**, thay vì báo một lỗi mà người dùng không làm gì được.
 - **EC-06 · huỷ ở khay chia sẻ** — Không báo lỗi. Huỷ là một lựa chọn hợp lệ.
 - **EC-07 · xuất nhiều lần** — Mỗi bản xuất là một file **riêng**, tên có ngày,
-  không ghi đè bản trước. Người dùng giữ được nhiều mốc thời gian.
+  không ghi đè bản trước. Người dùng giữ được nhiều mốc thời gian. Mỗi file là
+  một **bản chụp** tại lúc xuất; app không lưu lịch sử sửa, nên các file cũ là
+  cách duy nhất xem lại sổ trước khi sửa — màn Cài đặt nói rõ điều đó ngay dưới
+  nút xuất (2026-09-05, review `F-009`). **Không** gọi đó là audit trail: file là
+  của người dùng, sửa được, không có chữ ký.
 
 Bốn tình huống tiền bắt buộc — **trả một phần**, **trả dư**, **trả sau hạn**,
 **một người nợ hai chiều** — đều **không phải trường hợp riêng** ở đây, và đó

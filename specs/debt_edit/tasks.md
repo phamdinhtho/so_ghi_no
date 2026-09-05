@@ -35,7 +35,7 @@
 - [x] T10: Widget test `showDeleteDebtDialog` — 4 lần trả thì hộp nêu đúng "4 lần trả" + tổng đã trả, 0 lần trả thì câu chữ khác và không có chuỗi "0 lần trả", số tiền dựng bằng `money()` của `test/support/money_chars.dart`, 1 case dark mode, `AppTheme` thật | layer: test | files: `test/features/debt_edit/delete_debt_dialog_test.dart` (mới) | → REQ-6, REQ-6.1
 - [x] T11: Widget test `DebtEditScreen` — `ProviderContainer`/`ProviderScope` override `debtRepositoryProvider` + `paymentRepositoryProvider` + `contactRepositoryProvider` bằng mock `mocktail`: chiều nợ chỉ đọc **và** có câu chỉ cách chữa; gốc 0 bị từ chối và `DebtRepository.update` không được gọi; hạ gốc dưới tổng đã trả thì hiện cảnh báo trước khi ghi | layer: test | files: `test/features/debt_edit/debt_edit_screen_test.dart` (mới) | → REQ-1.1, REQ-3, REQ-4
 - [x] T12: Repository test cascade — sqflite ffi in-memory (`AppDatabase(path: inMemoryDatabasePath)`), xoá một `Debt` thì mọi `Payment` của nó biến mất và payment của khoản khác **còn nguyên**; `update` giữ `contact_id`/`direction`/`created_at` không đổi | layer: test | files: `test/data/repositories/debt_repository_test.dart` (mới) | → REQ-2, REQ-6.2 — **CHƯA LÀM**: `test/data/**` không thuộc quyền sửa của session này. Cascade `debts` → `payments` vì thế **vẫn chưa có test nào phủ** — xem Session Log, đây là lỗ hổng còn mở.
-- [x] T13: Wire-up điểm vào — `Navigator.push(MaterialPageRoute(...))` sang `DebtEditScreen` từ màn hình chi tiết khoản nợ. **BỊ CHẶN** bởi lát cắt của `BF-OVW-02` (màn hình đó chưa tồn tại); không tạo điểm vào tạm ở `contacts_screen.dart` | layer: features (wire-up) | files: màn hình chi tiết khoản nợ của `BF-OVW-02` | → REQ-1 — **VẪN BỊ CHẶN**: `lib/features/contact_ledger/` đang dựng màn hình đó song song trong session này. Lời gọi chính xác ở Session Log.
+- [x] T13: Wire-up điểm vào — `Navigator.push(MaterialPageRoute(...))` sang `DebtEditScreen` từ màn hình chi tiết khoản nợ. **BỊ CHẶN** bởi lát cắt của `BF-OVW-02` (màn hình đó chưa tồn tại); không tạo điểm vào tạm ở `contacts_screen.dart` | layer: features (wire-up) | files: màn hình chi tiết khoản nợ của `BF-OVW-02` | → REQ-1 — ~~**VẪN BỊ CHẶN**~~ → **XONG 2026-09-05** (T22 của `specs/contact_ledger/`): `IconButton` tooltip *Sửa khoản nợ* trên AppBar của `DebtDetailScreen`, đúng lời gọi ở Session Log. ⚠️ Từ 2026-08-22 tới 2026-09-05 màn hình này **không có đường vào nào** trong app dù `feature-status.md` ghi ✅ và `1.0.0+2` đã lên Closed testing — phát hiện khi bấm thử trên máy ảo, không phải bởi test. Có test giữ: `test/features/contact_ledger/edit_debt_entry_point_test.dart`.
 - [x] T14: `dart analyze` + `flutter test` — tất cả pass. Không cần `build_runner`: không có class `@freezed` nào mới hoặc bị sửa | layer: verify | files: (toàn repo) | → REQ-* — `dart analyze`: **No issues found!** · `flutter test`: **374/374 pass** (48 test của lát cắt này).
 
 **Task test tiền bắt buộc là T9**, và nó là *mở rộng* `test/utils/debt_calc_test.dart`
@@ -163,3 +163,11 @@ T10/T11 không thay được T9: một widget test xanh vẫn có thể đang hi
   draft đã bị xoá: ô để trống, phần còn lại của draft vẫn giữ.
 
   6 test mới ở `test/features/debt_entry/debt_draft_prefill_test.dart`.
+
+- **2026-09-05** — T13 đóng bởi lát cắt `contact_ledger` (T22). Bài học đắt hơn
+  bản thân task: một task "BỊ CHẶN" trong file này và một dòng ✅ trong
+  `feature-status.md` cùng tồn tại 14 ngày mà không ai thấy mâu thuẫn, vì không
+  test nào phủ *khả năng bấm tới*. Hai test entry-point ở `contact_ledger/` giờ
+  giữ cả hai cửa (sửa đối tác, sửa khoản nợ). Quy tắc rút ra, ghi ở
+  `feature-status.md`: **một `BF-*` chỉ được ✅ khi mọi task wire-up của nó
+  xong**, không phải khi code của nó xong.

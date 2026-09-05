@@ -406,7 +406,7 @@ render `+300.000 đ` theo chiều `lend` thì nó đọc như một khoản ph�
 trong khi thực tế nó **giảm** khoản phải thu. Số trung tính cạnh nhãn *trả ngày
 …* là cách duy nhất không nói sai điều gì.
 
-### Điều hướng — hai chỗ, cả hai bằng `Navigator.push(MaterialPageRoute(...))`
+### Điều hướng — ba chỗ, cả ba bằng `Navigator.push(MaterialPageRoute(...))`
 
 Không router package, không tab mới trong `_RootShell`.
 
@@ -419,10 +419,24 @@ Không router package, không tab mới trong `_RootShell`.
 2. **Sổ → chi tiết khoản** — `DebtLineRow.onTap` trong
    `contact_ledger_screen.dart`.
 
-**`AF-03` (ghi nợ / ghi trả từ đây) không thuộc lát cắt này.** Không thêm FAB,
-không thêm `actionLabel`/`onAction` cho `AppEmptyState` của REQ-11 — một nút không
-làm gì tệ hơn không có nút. Câu chữ vẫn "mời" đúng như `AC-OVW-02-04` đòi; nút gắn
-vào khi `BF-DEBT-01`/`BF-PAY-01` land (Open Questions #2).
+3. **Sổ → form ghi nợ cho chính người này (REQ-14, `AF-03`)** — thêm
+   2026-09-05, sau khi `BF-DEBT-01` đã ship. `FloatingActionButton.extended`
+   (*Ghi nợ*, tooltip *Ghi khoản nợ cho người này*) và `actionLabel`/`onAction`
+   của `AppEmptyState` REQ-11 cùng gọi `_recordDebt()`, đẩy
+   `DebtEntryScreen(initial: (contactId: widget.contactId, principal: null,
+   date: null, dueDate: null, note: null))`. Không có gì mới ở tầng nào khác:
+   `DebtDraft` đã tồn tại cho `AF-02` của `BF-DEBT-02`, và form tự resolve
+   `contactId` trên danh sách sống (nên đối tác vừa bị xoá được form báo, không
+   phải màn này). FAB ẩn khi chưa có `contact` và khi `settleSelectionMode` —
+   cùng luật với `contacts_screen.dart`. Danh sách thêm `AppSpacing.fabClearance`
+   ở đáy.
+
+   *Lịch sử*: lát cắt 2026-08-22 **cố tình** để trống chỗ này ("một nút không làm
+   gì tệ hơn không có nút", Open Questions #2) vì `BF-DEBT-01` chưa land. Khoảng
+   trống đó giữ `BF-OVW-02` ở `🟡` hai tuần dù 18/18 task xong — review
+   2026-08-29 (`F-001`) chỉ ra listing đã hứa "theo từng người" trong lúc đó.
+   Nửa "ghi lần trả" của `AC-OVW-02-08` không cần việc gì: `DebtDetailScreen` có
+   *Ghi lần trả* từ khi `BF-PAY-01` ship.
 
 ### Trạng thái rỗng — bốn loại, bốn câu chữ, không được trùng
 

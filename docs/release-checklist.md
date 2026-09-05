@@ -334,7 +334,14 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 3. [ ] `dart analyze` sạch + `flutter test`.
 
-   📌 Trạng thái 2026-09-01: **711/711 pass.**
+   📌 Trạng thái 2026-09-05: **724/724 pass** (2026-09-01: 711/711).
+
+   ⚠️ **Test xanh không chứng minh feature bấm tới được.** 2026-09-05 phát hiện
+   `BF-DEBT-02` (sửa/xoá khoản nợ) đã ✅ và đã lên Closed testing trong
+   `1.0.0+2` mà **không có nút nào dẫn tới** — 720 test vẫn xanh. Thêm bước
+   **3b**: trước khi build, cài bản debug lên máy ảo và **bấm tay** qua từng
+   `BF-*` mà release notes nhắc tới (xem
+   [feature-status.md](feature-status.md) Known gaps, `BF-DEBT-02`).
 
    Trước đó là 696/697, và cái fail duy nhất là một quả bom hẹn giờ:
    `debt_edit_screen_test.dart` không ghim `currentDateProvider` trong khi
@@ -381,9 +388,9 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 | | |
 |---|---|
-| Ngày | 2026-09-01 |
+| Ngày | 2026-09-05 |
 | Đã lên Play? | 🟡 **Closed testing** — `1.0.0+2` upload 2026-08-29. Chưa có Production |
-| `pubspec.yaml` | ✅ `1.1.0+3` — đã bump 2026-09-01, **chưa build `.aab`** |
+| `pubspec.yaml` | ✅ `1.1.0+3` — bump 2026-09-01; **`.aab` đã build + verify chữ ký 2026-09-05**, lưu ở `play-store-assets/v1.1.0/so_ghi_no-1.1.0+3.aab`. **Chưa upload** — chờ ≥ 1 phản hồi tester (xem [play-production-application.md](play-production-application.md)) |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
@@ -399,11 +406,12 @@ bản trên track — nó tính từ khi đủ tester opt-in và giữ liên t�
 xong mà chưa ai vào thì chưa tính ngày nào.
 
 ⚠️ **Và đừng ngồi im trong 14 ngày đó.** Đó đúng là thứ đánh trượt `so_cham_cong`
-vòng 1. Bản kế tiếp (`1.1.0+3`) đã có sẵn nội dung và **đã bump**: `BF-PAY-02`
-tất toán nhiều khoản cùng lúc, cộng bản sửa lỗi tràn dòng khoản nợ. Chữ soạn
-sẵn ở [play-store-listing/v1.1.0.md](play-store-listing/v1.1.0.md); còn thiếu
-bước 4–6 của Phần B (build `.aab`, verify chữ ký, lưu vào
-`play-store-assets/v1.1.0/`).
+vòng 1. Bản kế tiếp (`1.1.0+3`) **đã build xong 2026-09-05** (bước 4–6 Phần B
+xong): `BF-PAY-02` tất toán nhiều khoản, `BF-OVW-02` `AF-03` nút *Ghi nợ* trong
+sổ đối tác, `BF-DEBT-02` bấm tới được, câu "bản chụp" ở Cài đặt, sửa lỗi tràn
+dòng. Chữ ở [play-store-listing/v1.1.0.md](play-store-listing/v1.1.0.md). Còn
+thiếu **một thứ không phải code**: ít nhất một phản hồi thật của tester để gộp
+vào (bước 7–9 Phần B chờ ở đó).
 
 📌 Kế hoạch nhịp phát hành trong 14 ngày ở
 [play-production-application.md](play-production-application.md) — đọc trước
