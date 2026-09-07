@@ -35,11 +35,13 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
 5. Người dùng tích thêm hoặc bỏ tích từng khoản, và sửa số tiền của từng khoản.
 6. Hệ thống cập nhật **số chưa phân bổ** sau mỗi lần sửa, và cho biết còn thiếu hay
    đã đủ.
-7. Người dùng xác nhận khi số chưa phân bổ bằng 0 (`BR-43`).
-8. Hệ thống tạo **một lần trả cho mỗi khoản có phần chia lớn hơn 0**, ngày trả là
-   hôm nay.
-9. Hệ thống cập nhật số còn lại, trạng thái từng khoản và các tổng, rồi quay về sổ
-   của đối tác.
+7. Hệ thống điền sẵn **một ô ghi chú dùng chung cho cả lần chia**, dạng *"Chia từ
+   400.000 ngày 07/09"*; người dùng sửa hoặc xoá được.
+8. Người dùng xác nhận khi số chưa phân bổ bằng 0 (`BR-43`).
+9. Hệ thống tạo **một lần trả cho mỗi khoản có phần chia lớn hơn 0**, ngày trả là
+   hôm nay, mỗi lần trả mang đúng nội dung ô ghi chú ở bước 7.
+10. Hệ thống cập nhật số còn lại, trạng thái từng khoản và các tổng, rồi quay về sổ
+    của đối tác.
 
 ## 4. Alternative Flows
 
@@ -49,9 +51,14 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
   (`BR-44`, `BR-21`).
 - **AF-02 — Số tiền lớn hơn tổng còn nợ** (tách ở bước 4). Hệ thống chia hết mọi
   khoản mà vẫn còn dư. Hệ thống **nêu rõ dư bao nhiêu** và buộc người dùng chọn một
-  trong hai: đặt phần dư vào **một khoản cụ thể** (khoản đó thành trả dư, số còn lại
-  âm — `BR-15`), hoặc giảm số tiền nhận xuống. Không có đường thứ ba, vì phần dư
-  không có chỗ nào trong sổ để sống (`BR-43`).
+  trong hai: **giảm số tiền nhận xuống**, hoặc đặt phần dư vào **một khoản cụ thể**
+  (khoản đó thành trả dư, số còn lại âm — `BR-15`). Không có đường thứ ba, vì phần
+  dư không có chỗ nào trong sổ để sống (`BR-43`).
+
+  📌 **Lựa chọn mặc định là giảm số tiền nhận** (chốt 2026-09-07). Một số lớn hơn
+  tổng còn nợ hầu hết là **gõ nhầm** — thừa một số 0 — chứ không phải trả dư thật.
+  Đặt phần dư vào một khoản vẫn làm được nhưng phải **chủ động chọn**, vì nó tạo ra
+  một khoản có số còn lại âm và đó phải là việc cố ý.
 - **AF-03 — Bỏ tích hết mọi khoản** (tách ở bước 5). Không còn khoản nào nhận tiền;
   hệ thống vô hiệu nút xác nhận và nói rõ vì sao. Không lưu gì.
 - **AF-04 — Người dùng tự chia toàn bộ** (tách ở bước 5). Người dùng xoá hết số app
@@ -178,6 +185,37 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
   - **When** người dùng huỷ
   - **Then** không có lần trả nào được tạo và mọi khoản giữ nguyên số còn lại
 
+- **AC-PAY-03-10**
+  - **Given** một đối tác chỉ còn **một** khoản còn nợ
+  - **When** người dùng mở sổ của người đó
+  - **Then** không có đường vào chia một số tiền — ghi lần trả cho khoản đó đi qua
+    `BF-PAY-01` (`EC-05`)
+
+- **AC-PAY-03-11**
+  - **Given** người dùng đang nhập số tiền nhận được
+  - **When** người dùng nhập số 0, số âm, hoặc số có phần thập phân
+  - **Then** hệ thống từ chối **ngay tại chỗ nhập**, không đợi tới lúc lưu
+    (`BR-01`, `BR-02`)
+
+- **AC-PAY-03-12**
+  - **Given** người dùng đã phân bổ đủ và xác nhận
+  - **When** các lần trả được tạo
+  - **Then** mọi lần trả mang ngày **hôm nay**, và màn chia không có chỗ chọn ngày
+    khác (`EC-09`)
+
+- **AC-PAY-03-13**
+  - **Given** người dùng chia 400.000 cho hai khoản vào ngày 07/09
+  - **When** các lần trả được tạo mà người dùng **không** sửa ô ghi chú
+  - **Then** cả hai lần trả mang cùng ghi chú *"Chia từ 400.000 ngày 07/09"*; nếu
+    người dùng có sửa ô đó thì cả hai mang nội dung đã sửa, **kể cả khi để trống**
+
+📌 **`AC-PAY-03-10`, `-11`, `-12` được thêm 2026-09-07**, sau khi
+`specs/split_payment/requirements.md` phát hiện ba `REQ-x` không trace về đâu được.
+Ba hành vi đó **đã có** trong file này từ đầu, nhưng nằm ở `EC-05` / `BR-01,02` /
+`EC-09` — tức là đã nghĩ tới nhưng chưa đưa thành tiêu chí nghiệm thu. Bài học giữ
+lại: bảng trace của tầng dưới là thứ **kiểm tra ngược** tầng trên, không chỉ là thủ
+tục chép mã.
+
 ## 9. Liên quan
 
 - `BF-PAY-01` — **mở rộng**: cùng tạo lần trả theo `BR-13`, nhưng ở đây một thao tác
@@ -196,17 +234,17 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
 
 ## 10. Điểm cần chốt
 
-- **Sổ không nhớ rằng N lần trả này đi cùng nhau** (`BR-42`). Hệ quả thật: người dùng
-  muốn hoàn tác "lần chia 400.000" thì phải xoá từng lần trả một. Đề xuất giảm đau mà
-  **không** thêm khái niệm mới: tự điền ghi chú cho từng lần trả, dạng *"chia từ
-  400.000 ngày 07/09"*, dùng trường ghi chú đã có. Cần chốt: có làm không, và câu chữ
-  thế nào.
 - **Chưa cho chia across nhiều đối tác** (`BR-44`). Đúng cho ca tester vừa nêu (một
   người đưa tiền), nhưng ca "nhóm đi ăn chung, một người trả hộ cả nhóm" thì không
   phủ. Để mở, chưa làm — nếu tester hỏi tiếp thì đây là chỗ mở rộng tự nhiên.
 - **Đường vào**: hiện chốt là sổ của một đối tác. Có nên có thêm ở màn Sổ nợ tổng
   không? Nghiêng về **không** — ở đó chưa biết tiền của ai, mà `BR-44` bắt phải biết
   trước.
-- **Tên hiển thị của thao tác.** "Chia một số tiền" là tên đang dùng trong file này,
-  chưa phải tên chốt trên giao diện. Tên phải phân biệt được với "Chọn để tất toán"
-  của `BF-PAY-02` ngay ở chữ, vì hai nút sẽ nằm gần nhau trong cùng một màn.
+
+📌 **Ba điểm đã chốt 2026-09-07** và đã chuyển vào thân file, không còn là câu hỏi:
+
+| Điểm | Chốt | Nằm ở đâu |
+|---|---|---|
+| Ghi chú tự điền cho N lần trả | **Có**, một ô dùng chung, **sửa được** trước khi lưu | Main Flow bước 7 · `AC-PAY-03-13` |
+| Tên hiển thị của thao tác | **"Chia một số tiền"** — trung tính cho cả hai chiều, vì chiều `borrow` là người dùng **đi trả** chứ không phải nhận | Main Flow bước 1 |
+| Phần dư khi số tiền vượt tổng nợ | Mặc định gợi ý **sửa lại số tiền**; đặt vào một khoản là lựa chọn phụ | `AF-02` |
