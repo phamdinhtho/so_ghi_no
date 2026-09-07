@@ -46,7 +46,7 @@ chỉnh rồi chờ. Đó là kịch bản đã trượt.
 |---|---|---|---|
 | ✅ `1.0.0+2` | **Đã upload 2026-08-29** | Toàn bộ tính năng hiện có | Bản mở màn. Đồng hồ 14 ngày tính từ khi **đủ tester opt-in**, không phải từ lúc upload |
 | ✅ `1.1.0+3` | **Đã phát hành 2026-09-07** | `BF-PAY-02` tất toán nhiều khoản (**tester yêu cầu**) · `BF-OVW-02` đóng nốt `AF-03` (nút *Ghi nợ* **trong** sổ đối tác) · `BF-DEBT-02` bấm tới được · sửa lỗi tràn dòng (`3c8d284`) · câu "file xuất là bản chụp" ở Cài đặt | 724/724 test, Google đã duyệt. Đi cùng **cả hai loại**: một lỗi *tự tìm ra* + một thứ **tester nói ra** |
-| `1.1.1+4` | ~Ngày 7–9 | **Sửa theo phản hồi tester** — nội dung vẫn cố tình chưa biết | ⏳ **Chưa có gì**: kiểm 2026-09-07, không có code mới sau `1.1.0+3`. Bản này tồn tại để ô 3.1 mạnh hơn — mới **1** vòng feedback, mẫu đã đậu của app kia có **4** bản. Nếu tester im: vấn đề là chưa ai dùng thật, không phải app đã xong |
+| `1.1.1+4` **hoặc `1.2.0+4`** | ~Ngày 7–9 | 🟢 **Đã có nội dung 2026-09-07**: chia **một số tiền tuỳ ý** cho nhiều khoản của cùng một người — mã dự kiến `BF-PAY-03`, chưa có file `BF-*`, chưa có spec | Phản hồi tester **#2**. Nếu làm `BF-PAY-03` thì bậc là **MINOR** → số thật là `1.2.0+4`; xem [versioning.md](versioning.md) § Đang chờ. Đây là vòng feedback thứ **2** — mẫu đã đậu của app kia có **4** bản |
 | `1.2.0+5` | ~Ngày 11–13 | `BF-SET-02` khoá app bằng PIN / sinh trắc học | Roadmap v1.3. Sổ nợ là dữ liệu nhạy cảm về mặt xã hội nên đây là tính năng riêng tư thật |
 
 📌 **Đổi so với kế hoạch 2026-08-29**: `AF-03` từng được xếp riêng vào `1.1.0+4`
@@ -172,18 +172,24 @@ Cần bằng chứng cụ thể: họ dùng qua mấy bản, chạm những nhó
 Mẫu đã đậu của app kia mở bằng `Yes, this round.` và liệt kê **tên tính năng
 thật**, không khen chung chung.
 
-### 1.4 Feedback nhận được và cách thu — 🟡 có mẩu thật đầu tiên (2026-09-07)
+### 1.4 Feedback nhận được và cách thu — 🟡 đã có **2** mẩu thật (2026-09-07)
 
-Nháp, dựng từ phản hồi đã có:
+| # | Ngày | Tester nói gì | Đã làm gì |
+|---|---|---|---|
+| 1 | trước 2026-09-01 | Muốn tất toán **nhiều khoản cùng lúc** thay vì bấm từng khoản | ✅ `BF-PAY-02`, ship trong `1.1.0+3` (07/09) |
+| 2 | 2026-09-07 | Một người có nhiều khoản trả **một số tiền tuỳ ý** — phải mở từng khoản gõ tay | ⏳ Mã dự kiến `BF-PAY-03`, xếp vào bản kế tiếp |
+
+Nháp:
 
 ```
-One tester wanted to settle several debts in one action instead of opening each debt on its own. I collect feedback by asking testers directly, one at a time, rather than through a form.
+Feedback so far, all from real use: settle several debts in one action, and split a single payment across one person’s debts. I ask each tester directly rather than using a form, so it arrives as a message, not a report.
 ```
-*(186/300 ký tự.* ⚠️ **Câu thứ hai phải sửa cho khớp cách thu
+*(220/300 ký tự.* ⚠️ **Câu cuối phải sửa cho khớp cách thu
 phản hồi thật** — nhắn tin, gọi điện, hay gặp mặt? Nó phải nhất quán với ô 1.1.)
 
-📌 Mới là **một người**, và ô 1.3 hỏi tester (số nhiều) tương tác thế nào. Một
-câu của một người chưa trả lời được câu đó — vẫn phải đi hỏi tiếp.
+📌 Nháp cố tình **không nói số người**, vì chưa rõ hai mẩu này đến từ một người
+hay hai. Ô 1.3 hỏi tester (số nhiều) tương tác thế nào — nếu cùng một người thì
+ô đó vẫn chưa trả lời được, và vẫn phải đi hỏi thêm người khác.
 
 ⛔ **Đừng viết `nobody reported a problem`.** Câu đó tự đọc thành *"không ai
 dùng nên không ai thấy gì"* — đúng lý do từ chối số một. App kia đã phải bỏ vế

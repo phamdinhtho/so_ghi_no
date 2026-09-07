@@ -145,6 +145,7 @@ khi ghi đè.
 | `BF-SET-02` | Khoá ứng dụng (PIN / sinh trắc học) |
 | `BF-CT-02` | ❌ ~~Nhắc nợ qua gọi điện / SMS~~ — **đã bỏ 2026-09-05**, xem [business_specs/README.md](business_specs/README.md) |
 | `BF-PAY-02` | ✅ Tất toán nhiều khoản cùng lúc — **ship sớm trong app `1.1.0`** |
+| `BF-PAY-03` | 📄 Chia một số tiền cho nhiều khoản — **thêm 2026-09-07 từ phản hồi tester**, chưa có `specs/` |
 
 **`BF-PAY-02` ra khỏi hàng trước lượt của nó (2026-09-01), và đó là chủ ý.**
 Nó là tính năng duy nhất trong bucket này **không thêm dependency, không đổi
@@ -155,6 +156,16 @@ bucket, và ngồi im 14 ngày chính là thứ đánh trượt `so_cham_cong` v
 đụng Android side, không phải thứ đẩy vội giữa đợt test. `BF-CT-02` **đã bỏ**
 2026-09-05: `BF-RMD-02` đã làm việc của nó qua khay chia sẻ mà không cần quyền
 gọi/SMS nào.
+
+**`BF-PAY-03` vào roadmap từ phản hồi tester, không từ kế hoạch (2026-09-07).**
+Tester hỏi: người nợ có nhiều khoản mà trả một số tiền không khớp khoản nào thì làm
+sao — hiện phải mở từng khoản gõ tay. `BF-PAY-01` trả cho **một** khoản, `BF-PAY-02`
+trả **trọn** nhiều khoản; ô còn trống ở giữa là **một số tiền lẻ, nhiều khoản**. Nó
+nằm cùng bucket v1.3 vì cùng tính chất với `BF-PAY-02`: không thêm dependency, không
+đổi schema, không thêm khái niệm — nhưng **có** thêm màn hình, nên đắt hơn `BF-PAY-02`
+một bậc. Xếp vào ô ngày 7–9 của bảng nhịp phát hành
+([play-production-application.md](play-production-application.md)); nếu ship thì bậc
+là **MINOR**, xem [versioning.md](versioning.md) § Đang chờ.
 
 `BF-SET-02` cần `local_auth` + `crypto`, và `local_auth` **bắt buộc**
 `MainActivity` kế thừa `FlutterFragmentActivity` — ghi lại ở đây vì nó là một

@@ -74,10 +74,23 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-⚪ **Không có bản nào đang chờ.** Theo bảng nhịp phát hành
-([play-production-application.md](play-production-application.md)), bản kế tiếp là
-`1.1.1+4` (~ngày 7–9) và nội dung của nó **cố tình chưa biết** — chỉ lấp bằng
-phản hồi tester tiếp theo.
+⚪ **Chưa bump, nhưng ô ngày 7–9 đã có nội dung thật.**
+
+**Phản hồi tester #2 — 2026-09-07**: một người có **nhiều khoản** trả **một số
+tiền tuỳ ý** không khớp khoản nào. Hiện phải mở từng khoản gõ tay và tự cộng
+trừ: `BF-PAY-01` chỉ ghi cho **một** khoản, `BF-PAY-02` chỉ tất toán **trọn**
+khoản — không có đường chia một số tiền cho nhiều khoản.
+
+| | |
+|---|---|
+| Mã dự kiến | `BF-PAY-03` — **chưa có file `BF-*`, chưa có spec, chưa được code** |
+| Bậc dự kiến | **MINOR** (người dùng thấy thao tác mới) |
+| Vì thế số dự kiến | `1.2.0+4`, **không** phải `1.1.1+4` như bảng nhịp ghi |
+
+📌 **Bảng nhịp phát hành ghi `1.1.1+4` cho ô ngày 7–9 là ghi theo giả định bản
+đó chỉ sửa lỗi.** Nếu nội dung là `BF-PAY-03` thì bậc phải lên MINOR — đúng bài
+học đã gặp ở `1.0.1+3` → `1.1.0+3`. `versionCode` vẫn `4`: nó chỉ cần tăng.
+Chốt số thật lúc bump, và sửa lại bảng nhịp cho khớp.
 
 📌 **Kiểm 2026-09-07: không có code mới sau `1.1.0+3`.**
 `git diff c359666..HEAD` trên `lib/` `test/` `pubspec.yaml` `android/` ra rỗng —

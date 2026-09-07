@@ -240,6 +240,37 @@ hỏng cả kênh.
 **BR-41** — Người dùng từ chối quyền thông báo thì tính năng **im lặng tắt**: không
 hỏi lại, không banner nhắc nhở, và **mọi cảnh báo trong app vẫn nguyên**. Bật lại
 được từ Cài đặt, do người dùng chủ động.
+
+## Chia một số tiền cho nhiều khoản
+
+**BR-42** — Chia một số tiền cho nhiều khoản vẫn tạo **một lần trả riêng cho mỗi
+khoản** (`BR-13`). Sổ **không có** khái niệm "lần trả gộp": người dùng thấy một thao
+tác, sổ lưu N lần trả độc lập.
+*Vì sao*: giữ `BR-13` nguyên vẹn thì mọi thứ dựng trên nó — số còn lại, trạng thái,
+lịch sử từng khoản, xoá từng lần trả — chạy y nguyên, không phải viết lại. Cái giá
+phải trả và phải nói thẳng với người dùng: **hoàn tác một lần chia là xoá N lần trả**,
+sổ không nhớ chúng từng đi cùng nhau.
+
+**BR-43** — Tổng các phần đã chia phải **đúng bằng** số tiền nhận được. Còn dư chưa
+phân bổ thì **không cho lưu** — hoặc đặt phần dư vào một khoản cụ thể, hoặc giảm số
+tiền nhận xuống.
+*Vì sao*: phần dư không có chỗ nào trong sổ để sống. Nó không thuộc khoản nào, và mô
+hình không có khái niệm "tiền treo" (xem [../domain_model.md](../domain_model.md)).
+Cho lưu khi còn dư là làm bốc hơi tiền thật ở một chỗ không ai nhìn lại.
+
+**BR-44** — Một lần chia chỉ chạm các khoản của **một đối tác** và **một chiều nợ**.
+*Vì sao*: tiền người này trả không trừ nợ người khác, và tiền của chiều này không bù
+cho chiều kia — `BR-03` (chiều nằm ở thuộc tính, không ở dấu) và `BR-21` (không tự
+bù trừ hai chiều) đã nói điều đó ở tầng dữ liệu; đây là hệ quả ở tầng thao tác.
+
+**BR-45** — Thứ tự chia **gợi ý**: **quá hạn** → **sắp tới hạn** (`BR-37`) → còn lại
+**cũ nhất trước** theo ngày phát sinh. Đây là **đề xuất, không phải ràng buộc**: người
+dùng tích chọn khoản nào tham gia và sửa từng số, và số được lưu luôn là số cuối cùng
+người dùng thấy trên màn hình.
+*Vì sao ưu tiên quá hạn*: cùng tinh thần `BR-19` — tiền trả về trước hết để tắt cái
+đang phải hành động.
+*Vì sao vẫn cho sửa*: ngoài đời người trả tiền hay chỉ định rõ "số này trả cho khoản
+tháng 7", và một cuốn sổ ghi lại sự thật thì không được cãi lại thoả thuận đó.
 *Vì sao*: xin lại một quyền đã bị từ chối là cách app đánh mất thiện chí nhanh nhất,
 và ở app này nó còn vô nghĩa — `BF-DEBT-03` đã hiển thị đủ thông tin về hạn ngay
 trong app. Thông báo là **tiện thêm**, không phải điều kiện để dùng sổ.
