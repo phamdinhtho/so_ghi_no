@@ -388,9 +388,9 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 | | |
 |---|---|
-| Ngày | 2026-09-05 |
-| Đã lên Play? | 🟡 **Closed testing** — `1.0.0+2` upload 2026-08-29. Chưa có Production |
-| `pubspec.yaml` | ✅ `1.1.0+3` — bump 2026-09-01; **`.aab` đã build + verify chữ ký 2026-09-05**, lưu ở `play-store-assets/v1.1.0/so_ghi_no-1.1.0+3.aab`. **Chưa upload** — chờ ≥ 1 phản hồi tester (xem [play-production-application.md](play-production-application.md)) |
+| Ngày | 2026-09-07 |
+| Đã lên Play? | 🟡 **Closed testing** — `1.1.0+3` phát hành 2026-09-07 (Google đã duyệt); trước đó `1.0.0+2` 2026-08-29. Chưa có Production |
+| `pubspec.yaml` | ✅ `1.1.0+3` — **đã phát hành 2026-09-07**; `.aab` lưu ở `play-store-assets/v1.1.0/so_ghi_no-1.1.0+3.aab`. Chưa bump tiếp: kiểm 2026-09-07 **không có code mới** sau bản này |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
@@ -399,20 +399,92 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 | Privacy policy URL | ✅ https://so-ghi-no-lyart.vercel.app (Vercel, 2026-08-29) |
 | Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship, cộng `BF-PAY-02` lấy sớm từ v1.3 (xem [feature-status.md](feature-status.md)) |
 
-**Phần A xong hết.** Bản `1.0.0+2` đã ở Closed testing từ 2026-08-29.
+**Phần A xong hết.** Đã đẩy **2 bản** lên Closed testing: `1.0.0+2` (2026-08-29)
+và `1.1.0+3` (2026-09-07, Google đã duyệt, tester tải được).
 
-🔴 **Đường găng bây giờ là 12 tester.** Đồng hồ 14 ngày **chưa chạy** chỉ vì có
-bản trên track — nó tính từ khi đủ tester opt-in và giữ liên tục. Bản upload
-xong mà chưa ai vào thì chưa tính ngày nào.
+✅ **Bản thứ hai sửa theo phản hồi tester** — một người hỏi cách tất toán nhiều
+khoản cùng lúc, và `BF-PAY-02` được kéo từ roadmap v1.3 lên. Đó đúng là vòng lặp
+*phản hồi → cập nhật* mà Google chấm, và là thứ đánh trượt `so_cham_cong` vòng 1.
+Chi tiết + bản nháp cho ô 1.4 / 3.1 của đơn:
+[play-production-application.md](play-production-application.md) — **viết lại lúc
+còn nhớ, đừng đợi tới lúc nộp.**
 
-⚠️ **Và đừng ngồi im trong 14 ngày đó.** Đó đúng là thứ đánh trượt `so_cham_cong`
-vòng 1. Bản kế tiếp (`1.1.0+3`) **đã build xong 2026-09-05** (bước 4–6 Phần B
-xong): `BF-PAY-02` tất toán nhiều khoản, `BF-OVW-02` `AF-03` nút *Ghi nợ* trong
-sổ đối tác, `BF-DEBT-02` bấm tới được, câu "bản chụp" ở Cài đặt, sửa lỗi tràn
-dòng. Chữ ở [play-store-listing/v1.1.0.md](play-store-listing/v1.1.0.md). Còn
-thiếu **một thứ không phải code**: ít nhất một phản hồi thật của tester để gộp
-vào (bước 7–9 Phần B chờ ở đó).
+🔴 **Đường găng vẫn là 12 tester.** Đồng hồ 14 ngày **chưa chạy**: đã có người
+opt-in nhưng chưa đủ 12, mà bộ đếm tính từ lúc đủ và **giữ liên tục**. Một bản tốt
+trên track không thay được số người thật sự cài và dùng.
+
+⚠️ **Bản kế tiếp (`1.1.1+4`) đang trống có chủ ý.** Ô ngày 7–9 chỉ lấp bằng phản
+hồi tester tiếp theo. Kiểm 2026-09-07: **không có code mới** sau `1.1.0+3`
+(`git diff c359666..HEAD` trên `lib/` `test/` `android/` rỗng), nên chưa có gì để
+bump — và đừng ship một bản chỉ để cho có: nó phải trả lời được *"tester nói gì,
+bạn sửa gì"*.
 
 📌 Kế hoạch nhịp phát hành trong 14 ngày ở
 [play-production-application.md](play-production-application.md) — đọc trước
 khi upload, vì nó quyết định đậu hay trượt.
+
+---
+
+## ❓ "Đã cài được rồi mà tìm trên CH Play không thấy" — đúng như thiết kế
+
+Hỏi lần đầu 2026-09-07. **Không phải lỗi tên app, icon hay mô tả** — đừng sửa
+ba thứ đó để chữa triệu chứng này.
+
+App đang ở **Closed testing**, và track đó Google **cố tình giấu khỏi mặt tiền
+cửa hàng**: không có trong kết quả tìm kiếm, không có trong danh mục Tài chính,
+không có ở trang nhà phát triển. Với người ngoài, app **không tồn tại**; nó chỉ
+tồn tại với ai cầm **link opt-in**.
+
+| Đường vào | Hoạt động không |
+|---|---|
+| Gõ "Sổ Ghi Nợ" vào ô tìm kiếm của CH Play | ❌ Không với **người ngoài** — chỗ này Google đảm bảo. Còn trên chính máy/tài khoản **đã cài**, Play *đôi khi* vẫn hiện vì app nằm trong thư viện của bạn — hành vi của client, **không** được đảm bảo, đừng dựa vào (xem mục đối chiếu `so_cham_cong` dưới) |
+| Link opt-in (Console → Closed testing → Testers) | ✅ Đường chính thức, và là đường duy nhất để tester vào lần đầu |
+| `play.google.com/store/apps/details?id=com.soghino.so_ghi_no` | ✅ **chỉ** với tài khoản Google đã opt-in. Tài khoản khác thấy *"Không tìm thấy mục này"* |
+| Play → ảnh đại diện → **Quản lý ứng dụng và thiết bị → Quản lý** | ✅ Có — đây là danh sách app trên máy, không phải tìm kiếm |
+
+**Bao giờ mới tìm được?** Sau khi lên **Production** và Google index xong (vài
+giờ → vài ngày, không tức thì). Trước mốc đó, đổi tên / icon / mô tả **không**
+làm app hiện ra sớm hơn một giây nào.
+
+⚠️ **Đừng chuyển sang Open testing chỉ để được hiện trong tìm kiếm.** Open
+testing hiện công khai thật, nhưng nó **không thay thế** yêu cầu 12 tester ×
+14 ngày trên **closed** testing để xin Production (§ A1) — và mở cửa công khai
+giữa lúc đợt test còn dở là tự chuốc đánh giá 1 sao từ người không được mời.
+
+📌 **Thứ đáng lo là chuyện khác, và chỉ tới lượt khi lên Production**: "sổ ghi
+nợ" là cụm chung, đã có app cạnh tranh, mà app mới thì gần như không có xếp
+hạng. Lúc đó mới là lúc bàn tên và mô tả — và tên hiện tại đã tính trước phần
+nào: `Sổ Ghi Nợ: Cho vay, nhắc hạn` (28/30) cố ý gắn thêm hai truy vấn người ta
+thật sự gõ. Xem [play-store-listing/v1.0.0.md](play-store-listing/v1.0.0.md).
+
+### "Nhưng `so_cham_cong` thì tài khoản tester tìm ra được, cả trước khi lên công khai"
+
+Hỏi 2026-09-07. Đã kiểm, và câu trả lời **không phải "bạn nhớ nhầm"** — nhưng
+cũng không phải "closed testing tìm được". Phải tách làm hai vế:
+
+| Vế | Ai đảm bảo | Áp vào Sổ Ghi Nợ |
+|---|---|---|
+| Người **chưa** opt-in không tìm ra app đang closed testing | ✅ Google, thành văn | Đúng tuyệt đối. Không listing nào chữa được |
+| Người **đã** opt-in và **đã cài** thì tìm ra | ❌ Không ai — app đã ở trong thư viện của tài khoản đó, và Play hay hiện lại đồ trong thư viện. Hành vi client, đổi theo phiên bản, không thành văn | Có thể ra, có thể không. **Không phải chỗ để kết luận app hỏng** |
+
+📌 Đã loại một giả thuyết: `so_cham_cong` **không** hề chạy Open testing (track
+duy nhất cho phép tìm công khai trước Production). Docs của nó chỉ có Internal +
+Closed rồi thẳng lên Production **2026-08-24** —
+`../../so_cham_cong/so_cham_cong_app/docs/play-production-application.md`. Nên
+giai đoạn 23/07 → 24/08 nó ở **đúng** hoàn cảnh Sổ Ghi Nợ đang ở.
+
+📌 **"Top 10" thì chắc chắn thuộc về sau 24/08.** Xếp hạng chỉ tồn tại với app
+nằm trong chỉ mục công khai. Và đừng suy ra Sổ Ghi Nợ sẽ vào top tương tự:
+*"chấm công"* là truy vấn hẹp, *"sổ ghi nợ"* / *"ghi nợ"* đông hơn, còn app vừa
+lên Production thì bắt đầu từ 0 lượt cài, 0 đánh giá. Đó **mới** là lúc tên, mô
+tả ngắn và icon có tác dụng thật — không phải bây giờ.
+
+🔬 **Phép thử dứt điểm, 1 phút, đáng làm trước khi sửa bất cứ thứ gì:** nhờ một
+người **không** có trong danh sách tester mở
+`play.google.com/store/apps/details?id=com.soghino.so_ghi_no`. Họ thấy *"Không
+tìm thấy mục này"* ⇒ track đang đúng như thiết kế, listing không hỏng. Chỉ khi
+chính **bạn** mở link đó mà cũng lỗi thì mới có chuyện thật để sửa.
+
+🔴 Và nhắc lại vì rất dễ nhầm ở đây: quyền Production mà `so_cham_cong` giành
+được **không dùng lại được** cho app này. Google tính **theo từng app** — xem
+§ A1. App này vẫn phải tự chạy 12 tester × 14 ngày từ đầu.

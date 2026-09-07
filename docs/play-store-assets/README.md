@@ -30,7 +30,7 @@ docs/play-store-assets/
 | Version | Trạng thái | Ngày | Ghi chú |
 |---|---|---|---|
 | [`v1.0.0/`](v1.0.0/) | ✅ **Đủ để upload** | 2026-08-29 | Icon + feature graphic + 6 ảnh [`phone/`](v1.0.0/phone/) + 6 ảnh [`tablet/`](v1.0.0/tablet/) |
-| `v1.1.0/` | 🟡 Chỉ có `.aab` | 2026-09-05 | `so_ghi_no-1.1.0+3.aab` (gitignore). **Không có ảnh mới** — listing v1.1.0 giữ nguyên icon/graphic/screenshot của v1.0.0 (chỉ đổi "Có gì mới"), nên không tạo bộ ảnh thứ hai để rồi lệch |
+| `v1.1.0/` | ✅ **Đã phát hành** (chỉ có `.aab`) | build 2026-09-05 · lên track 2026-09-07 | `so_ghi_no-1.1.0+3.aab` (gitignore). **Không có ảnh mới** — listing v1.1.0 giữ nguyên icon/graphic/screenshot của v1.0.0 (chỉ đổi "Có gì mới"), nên không tạo bộ ảnh thứ hai để rồi lệch |
 
 ### Đã có
 

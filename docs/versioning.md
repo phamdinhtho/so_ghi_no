@@ -74,7 +74,19 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-### `1.1.0+3` — MINOR, bump 2026-09-01, **`.aab` đã build + verify 2026-09-05**
+⚪ **Không có bản nào đang chờ.** Theo bảng nhịp phát hành
+([play-production-application.md](play-production-application.md)), bản kế tiếp là
+`1.1.1+4` (~ngày 7–9) và nội dung của nó **cố tình chưa biết** — chỉ lấp bằng
+phản hồi tester tiếp theo.
+
+📌 **Kiểm 2026-09-07: không có code mới sau `1.1.0+3`.**
+`git diff c359666..HEAD` trên `lib/` `test/` `pubspec.yaml` `android/` ra rỗng —
+commit duy nhất sau lúc build `.aab` là `1b96d02`, toàn docs/specs/ADR. Nên `lib/`
+ở HEAD **đúng bằng** thứ đang chạy trên máy tester, và chưa có gì để bump.
+
+## Đã phát hành
+
+### ~~`1.1.0+3`~~ — ✅ ĐÃ LÊN **Closed testing** 2026-09-07, Google đã duyệt
 
 | | |
 |---|---|
@@ -82,9 +94,10 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 | Chữ ký | ✅ `jar verified` · keystore release `CN=So Ghi No` |
 | Trong manifest | `versionCode=3` · `versionName=1.1.0` · 3 quyền như `1.0.0+2`, không `INTERNET` |
 | Test | 724/724 · `dart analyze` sạch · đã bấm tay trên emulator API 37 (ghi nợ từ sổ, sửa, xoá) |
-| Upload | ⏳ **chưa** — chờ ≥ 1 phản hồi tester để gộp vào (xem [play-production-application.md](play-production-application.md)) |
+| Upload | ✅ **2026-09-07** — Closed testing, Google đã duyệt, tester tải được |
+| Phản hồi tester | ✅ có — một tester hỏi cách **tất toán nhiều khoản cùng lúc**; xem ghi chú dưới |
 
-Hai thứ, chưa có trong bản đang chạy trên Closed testing:
+Năm thứ, so với `1.0.0+2` — bản trước đó trên Closed testing:
 
 | Nội dung | Bậc | Nguồn |
 |---|---|---|
@@ -108,11 +121,18 @@ vẽ sọc `RIGHT OVERFLOWED BY` ngang dòng.
 Release notes soạn sẵn:
 [play-store-listing/v1.1.0.md](play-store-listing/v1.1.0.md).
 
-📌 Đúng là thứ để đẩy vào **ô ngày 3–5** của bảng nhịp phát hành
-([play-production-application.md](play-production-application.md)) — nhưng nó là
-lỗi **tự tìm ra**, không phải phản hồi của tester. Google chấm hai thứ đó khác
-nhau: ô 3.1 của đơn hỏi thẳng *"đã sửa gì theo feedback"*. Nên vẫn phải hỏi
-tester và gộp cái họ nói vào cùng bản này.
+✅ **Đã lấp đúng ô ngày 3–5** của bảng nhịp phát hành
+([play-production-application.md](play-production-application.md)), và lấp bằng
+**cả hai loại**: lỗi tràn dòng là thứ *tự tìm ra*, còn `BF-PAY-02` là thứ **tester
+nói ra**. Google chấm hai loại đó ở hai ô khác nhau (3.2 vs 3.1), và bản này có đủ.
+
+📌 **Ghi cho đúng, vì Google đối chiếu được với dữ liệu track của họ.**
+`BF-PAY-02` vốn đã nằm ở roadmap **v1.3** ([roadmap_version.md](roadmap_version.md))
+từ trước. Phản hồi của tester **không sinh ra** tính năng — nó **kéo tính năng lên
+trước hai version** và quyết định nội dung bản kế tiếp. Mốc thời gian khớp và kiểm
+được: `1.0.0+2` lên track 2026-08-29 → commit `7792eb1` (`BF-PAY-02`) 2026-09-01 →
+`1.1.0+3` phát hành 2026-09-07. Đừng viết thành *"tester yêu cầu nên tôi nghĩ ra
+tính năng này"* — đó là chỗ dễ bị bắt lỗi nhất khi họ đọc lịch sử track.
 
 ### ~~`1.0.0+2`~~ — ✅ ĐÃ UPLOAD lên **Closed testing** 2026-08-29
 
@@ -142,6 +162,7 @@ Bảng này là **bản ghi có thẩm quyền** về việc `versionCode` nào 
 | versionName | versionCode | Track | Ngày Google duyệt | Nội dung |
 |---|---|---|---|---|
 | `1.0.0` | `2` | **Closed testing** | đã upload 2026-08-29 | Bản đầu tiên — toàn bộ scope v1.0 + v1.1 + v1.2. ⚠️ Còn lỗi tràn dòng khoản nợ, sửa ở `1.1.0+3` |
+| `1.1.0` | `3` | **Closed testing** | 2026-09-07 | `BF-PAY-02` tất toán nhiều khoản (**tester yêu cầu**) · `BF-OVW-02` `AF-03` nút *Ghi nợ* trong sổ đối tác · `BF-DEBT-02` bấm tới được · câu "bản chụp" ở Cài đặt · sửa lỗi tràn dòng |
 
 ## Liên quan
 

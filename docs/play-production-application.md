@@ -12,12 +12,13 @@ Là mục cuối của [release-checklist.md](release-checklist.md) § A1.
 
 | | |
 |---|---|
-| Ngày | 2026-08-29 |
-| Bản trên Closed testing | ✅ **`1.0.0+2`** — upload 2026-08-29 |
-| Số tester đã opt-in | 0 / 12 |
-| Ngày bắt đầu đếm 14 ngày | — |
-| Ngày nộp đơn dự kiến | — |
-| Nội dung 9 ô | ⚪ Nháp — **phần lớn chưa viết được**, xem dưới |
+| Ngày | 2026-09-07 |
+| Bản trên Closed testing | ✅ **`1.1.0+3`** — phát hành 2026-09-07, Google đã duyệt (trước đó `1.0.0+2`, 2026-08-29) |
+| Số bản đã đẩy trong đợt | **2** — và bản thứ hai sửa theo phản hồi tester |
+| Số tester đã opt-in | 🔴 **chưa đủ 12** — đã có người vào, chưa chốt con số chính xác ⚠️ điền số thật vào đây |
+| Ngày bắt đầu đếm 14 ngày | — **chưa chạy**, vì bộ đếm tính từ lúc đủ 12 người và giữ liên tục |
+| Ngày nộp đơn dự kiến | — (sớm nhất: ngày đủ 12 tester + 14 ngày) |
+| Nội dung 9 ô | 🟡 ô **1.4** và **3.1** đã có nháp thật đầu tiên; 1.3 vẫn chờ hết đợt |
 
 ⚠️ **Phần lớn đơn này KHÔNG viết trước được, và đó không phải sự lười.** Sáu
 trong chín ô hỏi về **những việc đã xảy ra** trong đợt test: tester phản hồi
@@ -44,8 +45,8 @@ chỉnh rồi chờ. Đó là kịch bản đã trượt.
 | Bản | Thời điểm | Nội dung dự kiến | Ghi chú |
 |---|---|---|---|
 | ✅ `1.0.0+2` | **Đã upload 2026-08-29** | Toàn bộ tính năng hiện có | Bản mở màn. Đồng hồ 14 ngày tính từ khi **đủ tester opt-in**, không phải từ lúc upload |
-| `1.1.0+3` | ~Ngày 3–5 | `BF-PAY-02` tất toán nhiều khoản · `BF-OVW-02` đóng nốt `AF-03` (nút *Ghi nợ* **trong** sổ đối tác) · sửa lỗi tràn dòng (`3c8d284`) · câu "file xuất là bản chụp" ở Cài đặt **+ phản hồi thật đầu tiên** | Code xong 2026-09-05, 720/720 test. Xem cảnh báo ngay dưới — **chưa upload khi chưa có ít nhất một thứ tester nói ra** |
-| `1.1.1+4` | ~Ngày 7–9 | **Sửa theo phản hồi tester** — nội dung cố tình chưa biết | Bản này tồn tại để ô 3.1 có gì mà viết. Nếu tester im: vấn đề là chưa ai dùng thật, không phải app đã xong |
+| ✅ `1.1.0+3` | **Đã phát hành 2026-09-07** | `BF-PAY-02` tất toán nhiều khoản (**tester yêu cầu**) · `BF-OVW-02` đóng nốt `AF-03` (nút *Ghi nợ* **trong** sổ đối tác) · `BF-DEBT-02` bấm tới được · sửa lỗi tràn dòng (`3c8d284`) · câu "file xuất là bản chụp" ở Cài đặt | 724/724 test, Google đã duyệt. Đi cùng **cả hai loại**: một lỗi *tự tìm ra* + một thứ **tester nói ra** |
+| `1.1.1+4` | ~Ngày 7–9 | **Sửa theo phản hồi tester** — nội dung vẫn cố tình chưa biết | ⏳ **Chưa có gì**: kiểm 2026-09-07, không có code mới sau `1.1.0+3`. Bản này tồn tại để ô 3.1 mạnh hơn — mới **1** vòng feedback, mẫu đã đậu của app kia có **4** bản. Nếu tester im: vấn đề là chưa ai dùng thật, không phải app đã xong |
 | `1.2.0+5` | ~Ngày 11–13 | `BF-SET-02` khoá app bằng PIN / sinh trắc học | Roadmap v1.3. Sổ nợ là dữ liệu nhạy cảm về mặt xã hội nên đây là tính năng riêng tư thật |
 
 📌 **Đổi so với kế hoạch 2026-08-29**: `AF-03` từng được xếp riêng vào `1.1.0+4`
@@ -71,6 +72,16 @@ Nhưng ô **3.1** hỏi thẳng *"đã sửa gì **dựa trên feedback**"*, và
 không trả lời được câu đó. Nên bản `1.1.0+3` phải chứa **cả hai**: lỗi tràn +
 ít nhất một thứ tester nói ra. Đi hỏi họ trước khi build.
 
+✅ **Đã thoả — 2026-09-07.** Một tester hỏi cách tất toán nhiều khoản cùng lúc,
+và `BF-PAY-02` đi cùng `1.1.0+3`. Bản này vì thế có đủ cả hai loại.
+
+📌 **Ghi cho đúng, vì Google đối chiếu được với lịch sử track.** `BF-PAY-02` vốn
+đã nằm ở roadmap **v1.3** từ trước; phản hồi của tester **không sinh ra** tính
+năng, nó **kéo tính năng lên trước hai version** và quyết định nội dung bản kế
+tiếp. Mốc kiểm được: `1.0.0+2` lên track 2026-08-29 → commit `7792eb1` 2026-09-01
+→ `1.1.0+3` phát hành 2026-09-07. Đó vẫn đúng là vòng lặp *phản hồi → cập nhật*
+mà họ chấm — chỉ đừng kể thành *"tester yêu cầu nên tôi nghĩ ra tính năng này"*.
+
 📌 Nếu tới ngày 5 mà tester không có gì để nói thì vấn đề không phải app hoàn
 hảo — vấn đề là chưa ai dùng thật, và đó chính là lý do từ chối số một của
 Google (*"Testers were not engaged"*).
@@ -95,6 +106,30 @@ chạy **trên máy tester có sổ nợ thật**. Đừng né như app kia đã
 - [ ] Tạo email list trong Console: **Test and release → Testing → Closed
       testing → Testers**.
 - [ ] Gửi link opt-in, **xác nhận từng người đã bấm vào và cài được**.
+
+⚠️ **Nói trước với họ: đừng đi tìm app trong CH Play, sẽ không thấy.** App ở
+closed testing **không được index cho tìm kiếm công khai** — [tài liệu Play
+Console](https://support.google.com/googleplay/android-developer/answer/9845334)
+nói thẳng: *"testers cannot find your app by searching Google Play."* Đường chắc
+chắn duy nhất là **bấm link opt-in trước**, rồi cài từ trang app mở ra.
+
+📌 Nói cho chính xác: thứ Google đảm bảo là **người ngoài không tìm ra**. Sau khi
+một người đã opt-in và cài, Play *có thể* vẫn hiện app trong tìm kiếm **của riêng
+tài khoản đó** vì nó đã nằm trong thư viện của họ — nhưng đó là hành vi client,
+thay đổi theo phiên bản Play, và **không dùng làm hướng dẫn cho tester được**.
+Người chưa opt-in thì không có đường nào ngoài link.
+
+Đây là chỗ tester im lặng bỏ cuộc nhiều nhất: tìm → không thấy → tưởng mình làm
+sai → thôi. Mà "tester không vào được / cài rồi để đó" đúng là lý do từ chối số
+một của Google. Nên khi mời, gửi **link kèm đúng ba câu**:
+
+1. Bấm link này trước (không tìm trong CH Play — sẽ không ra).
+2. Đăng nhập đúng tài khoản Gmail đã đăng ký làm tester, không phải tài khoản khác.
+3. Bấm *Cài đặt* trên trang mở ra.
+
+📌 Ba nguyên nhân còn lại khi tester báo "không vào được": danh sách tester chưa
+được gắn vào track, bản phát hành chưa ở trạng thái **Approved**, hoặc họ opt-in
+bằng tài khoản này rồi tải bằng tài khoản khác. Cả ba đều kiểm được trong Console.
 
 📌 12 là số **tối thiểu**. Mời dư vài người, vì chỉ cần một người gỡ app là
 tụt xuống dưới ngưỡng.
@@ -137,7 +172,18 @@ Cần bằng chứng cụ thể: họ dùng qua mấy bản, chạm những nhó
 Mẫu đã đậu của app kia mở bằng `Yes, this round.` và liệt kê **tên tính năng
 thật**, không khen chung chung.
 
-### 1.4 Feedback nhận được và cách thu — ❌ chỉ viết được SAU
+### 1.4 Feedback nhận được và cách thu — 🟡 có mẩu thật đầu tiên (2026-09-07)
+
+Nháp, dựng từ phản hồi đã có:
+
+```
+One tester wanted to settle several debts in one action instead of opening each debt on its own. I collect feedback by asking testers directly, one at a time, rather than through a form.
+```
+*(186/300 ký tự.* ⚠️ **Câu thứ hai phải sửa cho khớp cách thu
+phản hồi thật** — nhắn tin, gọi điện, hay gặp mặt? Nó phải nhất quán với ô 1.1.)
+
+📌 Mới là **một người**, và ô 1.3 hỏi tester (số nhiều) tương tác thế nào. Một
+câu của một người chưa trả lời được câu đó — vẫn phải đi hỏi tiếp.
 
 ⛔ **Đừng viết `nobody reported a problem`.** Câu đó tự đọc thành *"không ai
 dùng nên không ai thấy gì"* — đúng lý do từ chối số một. App kia đã phải bỏ vế
@@ -167,11 +213,22 @@ conversation.
 
 ### 2.3 Ước tính lượt cài (trắc nghiệm) — điền lúc nộp
 
-### 3.1 Đã sửa gì dựa trên feedback — ❌ chỉ viết được SAU
+### 3.1 Đã sửa gì dựa trên feedback — 🟡 nháp đầu tiên (2026-09-07)
 
 🎯 **Đây là câu thắng của cả đơn** — chính nó đánh trượt app kia ở vòng 1.
 Mẫu đã đậu mở bằng **số bản đã phát hành**, rồi từng bản một, mỗi bản một lỗi
 thật. Bảng nhịp phát hành ở đầu file này tồn tại để ô này có gì mà viết.
+
+Nháp sau bản thứ hai:
+
+```
+Two releases so far. A tester asked to settle several debts at once, so the second release added multi-select settling. It also fixed a debt row that overflowed when the date and the amount were both long, and added an Edit button on a debt screen that had no way in.
+```
+*(267/300 ký tự.)*
+
+⚠️ **Chưa đủ mạnh để nộp.** Mới **1** vòng *phản hồi → cập nhật* trên **2** bản;
+mẫu đã đậu của `so_cham_cong` có **4** bản. Cần ít nhất một vòng nữa (`1.1.1+4`),
+và nó phải đến từ tester chứ không phải từ danh sách việc còn tồn.
 
 ### 3.2 Vì sao app đã sẵn sàng lên Production — ❌ chỉ viết được SAU
 
