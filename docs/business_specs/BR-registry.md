@@ -263,14 +263,29 @@ Cho lưu khi còn dư là làm bốc hơi tiền thật ở một chỗ không a
 cho chiều kia — `BR-03` (chiều nằm ở thuộc tính, không ở dấu) và `BR-21` (không tự
 bù trừ hai chiều) đã nói điều đó ở tầng dữ liệu; đây là hệ quả ở tầng thao tác.
 
-**BR-45** — Thứ tự chia **gợi ý**: **quá hạn** → **sắp tới hạn** (`BR-37`) → còn lại
-**cũ nhất trước** theo ngày phát sinh. Đây là **đề xuất, không phải ràng buộc**: người
-dùng tích chọn khoản nào tham gia và sửa từng số, và số được lưu luôn là số cuối cùng
-người dùng thấy trên màn hình.
-*Vì sao ưu tiên quá hạn*: cùng tinh thần `BR-19` — tiền trả về trước hết để tắt cái
-đang phải hành động.
-*Vì sao vẫn cho sửa*: ngoài đời người trả tiền hay chỉ định rõ "số này trả cho khoản
-tháng 7", và một cuốn sổ ghi lại sự thật thì không được cãi lại thoả thuận đó.
+**BR-45** — Thứ tự các khoản trong một lần chia: **quá hạn** → **sắp tới hạn**
+(`BR-37`) → **cũ nhất trước** theo ngày phát sinh. Thứ tự này quyết định **thứ tự
+hiển thị** và **khoản nào nhận phần lẻ** (`BR-46`); nó **không** quyết định ai được
+trả trước.
+*Vì sao quá hạn đứng đầu*: cùng tinh thần `BR-19` — cái đang phải hành động thì nằm
+trên cùng tầm mắt.
+
+📌 **Sửa 2026-09-07, và hai bản đọc gần giống nhau mà hành vi khác hẳn.** Bản đầu
+của luật này nói thứ tự **ưu tiên chia**: đổ đầy khoản quá hạn trước rồi mới sang
+khoản sau. Chủ dự án chốt chia **theo tỉ lệ** (`BR-46`), nên thứ tự không còn quyết
+định ai nhận bao nhiêu. Ghi lại để người đọc sau không tưởng đây vẫn là luật ưu tiên.
+
+**BR-46** — Phần chia **gợi ý** tính **theo tỉ lệ số còn lại**: khoản còn nợ nhiều
+hơn nhận phần lớn hơn, và **mọi** khoản còn nợ đều nhận một phần. Làm tròn **xuống**
+tới đồng (`BR-01`); phần lẻ còn thừa dồn vào khoản **đầu tiên còn chỗ nhận** theo
+`BR-45`, để tổng các phần chia bằng đúng số tiền nhận (`BR-43`).
+*Đây là đề xuất, không phải ràng buộc*: người dùng tích chọn khoản nào tham gia và
+sửa từng số, và số được lưu luôn là số cuối cùng người dùng thấy trên màn hình. Ngoài
+đời người trả tiền hay chỉ định rõ "số này trả cho khoản tháng 7", và một cuốn sổ ghi
+lại sự thật thì không được cãi lại thoả thuận đó.
+⚠️ **Hệ quả phải biết trước**: trả một phần tổng nợ thì **không khoản nào tất toán**
+— mọi khoản cùng lùi lại một ít. Đó là cái người dùng nhìn thấy, và là cái giá của
+việc không khoản nào bị bỏ qua. Chủ dự án chốt 2026-09-07 sau khi được nêu rõ điểm này.
 *Vì sao*: xin lại một quyền đã bị từ chối là cách app đánh mất thiện chí nhanh nhất,
 và ở app này nó còn vô nghĩa — `BF-DEBT-03` đã hiển thị đủ thông tin về hạn ngay
 trong app. Thông báo là **tiện thêm**, không phải điều kiện để dùng sổ.

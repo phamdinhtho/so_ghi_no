@@ -30,8 +30,9 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
 2. Hệ thống hỏi **số tiền nhận được** (và hỏi **chiều nợ** nếu người đó đang có nợ
    cả hai chiều — `AF-01`).
 3. Người dùng nhập số tiền.
-4. Hệ thống liệt kê các khoản **còn nợ** của chiều đó, **tự tích chọn và điền sẵn**
-   phần chia theo thứ tự gợi ý (`BR-45`), và hiển thị **số chưa phân bổ**.
+4. Hệ thống liệt kê các khoản **còn nợ** của chiều đó theo thứ tự `BR-45`, **tự tích
+   chọn và điền sẵn** phần chia **theo tỉ lệ số còn lại** (`BR-46`), và hiển thị
+   **số chưa phân bổ**.
 5. Người dùng tích thêm hoặc bỏ tích từng khoản, và sửa số tiền của từng khoản.
 6. Hệ thống cập nhật **số chưa phân bổ** sau mỗi lần sửa, và cho biết còn thiếu hay
    đã đủ.
@@ -45,10 +46,11 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
 
 ## 4. Alternative Flows
 
-- **AF-01 — Đối tác có nợ cả hai chiều** (tách ở bước 2). Hệ thống bắt chọn chiều
-  **trước khi** liệt kê, và chỉ liệt kê khoản của chiều đã chọn. Không có lựa chọn
-  "cả hai" — tiền một người trả cho mình không trừ được vào tiền mình nợ họ
-  (`BR-44`, `BR-21`).
+- **AF-01 — Đối tác có nợ ở cả hai chiều** (tách ở bước 2). Hệ thống chỉ chào những
+  chiều có **từ 2 khoản còn nợ trở lên**: cả hai chiều đủ điều kiện thì bắt chọn
+  **trước khi** liệt kê; chỉ một chiều đủ thì dùng luôn chiều đó và **không hỏi**.
+  Không có lựa chọn "cả hai" — tiền một người trả cho mình không trừ được vào tiền
+  mình nợ họ (`BR-44`, `BR-21`).
 - **AF-02 — Số tiền lớn hơn tổng còn nợ** (tách ở bước 4). Hệ thống chia hết mọi
   khoản mà vẫn còn dư. Hệ thống **nêu rõ dư bao nhiêu** và buộc người dùng chọn một
   trong hai: **giảm số tiền nhận xuống**, hoặc đặt phần dư vào **một khoản cụ thể**
@@ -90,8 +92,10 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
 - **BR-43** — Tổng các phần chia phải **đúng bằng** số tiền nhận; còn dư chưa phân
   bổ thì không cho lưu.
 - **BR-44** — Một lần chia chỉ chạm khoản của **một đối tác** và **một chiều nợ**.
-- **BR-45** — Thứ tự chia gợi ý: **quá hạn → sắp tới hạn → cũ nhất**; là đề xuất,
-  không phải ràng buộc.
+- **BR-45** — Thứ tự khoản: **quá hạn → sắp tới hạn → cũ nhất**. Quyết định thứ tự
+  hiển thị và nơi dồn phần lẻ, **không** quyết định ai được trả trước.
+- **BR-46** — Phần chia gợi ý tính **theo tỉ lệ số còn lại**, làm tròn xuống tới
+  đồng, phần lẻ dồn vào khoản đầu còn chỗ; là đề xuất, không phải ràng buộc.
 
 ## 6. Edge Cases
 
@@ -107,11 +111,13 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
   (`BR-21`) — hai chuyện khác nhau.
 - **EC-05 — Chỉ còn đúng một khoản còn nợ**: không có gì để chia. Hệ thống dẫn người
   dùng sang `BF-PAY-01` thay vì mở một màn chia có đúng một dòng.
-- **EC-06 — Số tiền nhỏ hơn khoản đầu tiên trong thứ tự gợi ý**: chia hết vào khoản
-  đó, các khoản còn lại nhận 0 và **không** sinh lần trả nào (bước 8).
-- **EC-07 — Số tiền không chia chẵn**: mọi phần là số nguyên đồng (`BR-01`); phần lẻ
-  dồn vào khoản **đầu tiên** theo thứ tự gợi ý. Không làm tròn, không bỏ sót đồng nào
-  — tổng vẫn phải khớp tuyệt đối (`BR-43`).
+- **EC-06 — Số tiền quá nhỏ so với tổng còn nợ**: sau khi làm tròn xuống, một số
+  khoản nhận **0 đồng**. Những khoản đó **không** sinh lần trả nào (bước 9), nhưng
+  vẫn hiện trong danh sách với phần chia 0 để người dùng thấy và sửa được.
+- **EC-07 — Phần lẻ khi chia tỉ lệ**: mọi phần là số nguyên đồng (`BR-01`), làm tròn
+  **xuống**; phần còn thừa (tối đa N−1 đồng với N khoản) dồn vào khoản **đầu tiên còn
+  chỗ nhận** theo `BR-45` — "còn chỗ" vì phần chia của một khoản không được vượt số
+  còn lại của nó. Không làm tròn lên ở đâu cả, và tổng khớp tuyệt đối (`BR-43`).
 - **EC-08 — Khoản bị xoá ở nơi khác trong lúc đang chia**: khoản đó bị bỏ qua khi
   lưu, hệ thống báo rõ, và các lần trả khác vẫn được giữ (`AF-06`).
 - **EC-09 — Ngày trả**: mặc định hôm nay, không cho sửa — giống `BF-PAY-02`. Cần một
@@ -133,16 +139,19 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
 
 - **AC-PAY-03-01**
   - **Given** một đối tác có 3 khoản cho vay còn nợ: 500.000 (12/07), 300.000 (03/08),
-    200.000 (21/08), không khoản nào có hạn trả
+    200.000 (21/08) — tổng còn nợ 1.000.000, không khoản nào có hạn trả
   - **When** người dùng chia một số tiền 400.000 và giữ nguyên đề xuất của hệ thống
-  - **Then** khoản 12/07 nhận một lần trả 400.000 và còn lại 100.000; hai khoản kia
-    không nhận lần trả nào
+  - **Then** ba khoản nhận lần lượt **200.000 · 120.000 · 80.000** (tỉ lệ 5:3:2),
+    tổng đúng 400.000, và **không khoản nào tất toán** — cả ba vẫn còn nợ (`BR-46`)
 
 - **AC-PAY-03-02**
-  - **Given** cùng ba khoản trên, trong đó khoản 03/08 **đã quá hạn**
-  - **When** người dùng mở màn chia với số tiền 400.000
-  - **Then** hệ thống đề xuất trừ khoản **quá hạn trước**: 03/08 nhận 300.000, phần
-    còn lại 100.000 sang khoản tiếp theo theo thứ tự (`BR-45`)
+  - **Given** ba khoản còn nợ **100.000 mỗi khoản** (tổng 300.000), trong đó khoản
+    03/08 **đã quá hạn**
+  - **When** người dùng chia 100.000 và giữ nguyên đề xuất
+  - **Then** khoản quá hạn 03/08 **nằm trên cùng** danh sách (`BR-45`) và nhận
+    **33.334**; hai khoản kia nhận 33.333 — phần lẻ 1 đồng dồn vào khoản đầu, tổng
+    đúng 100.000. Thứ tự **không** làm khoản quá hạn được trả nhiều hơn phần tỉ lệ
+    của nó (`BR-46`)
 
 - **AC-PAY-03-03**
   - **Given** hệ thống đã điền sẵn 300.000 cho khoản A và 100.000 cho khoản B
@@ -163,10 +172,13 @@ toán một số tiền khác thì sao? chẳng lẽ phải bấm tất toán t�
     đặt phần dư vào một khoản cụ thể hoặc giảm số tiền nhận xuống
 
 - **AC-PAY-03-06**
-  - **Given** một đối tác vừa có khoản cho vay còn nợ vừa có khoản đi vay còn nợ
+  - **Given** một đối tác có **2 khoản cho vay** còn nợ và **2 khoản đi vay** còn nợ
   - **When** người dùng mở màn chia
   - **Then** hệ thống bắt chọn chiều trước, và chỉ liệt kê khoản của chiều đã chọn;
     không khoản nào của chiều kia nhận tiền
+  - **Và** nếu chiều đi vay chỉ có **1** khoản còn nợ thì hệ thống **không hỏi** — nó
+    dùng luôn chiều cho vay, vì mở màn chia cho đúng một dòng là thứ `AC-PAY-03-10`
+    sinh ra để tránh
 
 - **AC-PAY-03-07**
   - **Given** một khoản đang `trả một phần`, gốc 1.000.000 đã trả 600.000
@@ -248,3 +260,10 @@ tục chép mã.
 | Ghi chú tự điền cho N lần trả | **Có**, một ô dùng chung, **sửa được** trước khi lưu | Main Flow bước 7 · `AC-PAY-03-13` |
 | Tên hiển thị của thao tác | **"Chia một số tiền"** — trung tính cho cả hai chiều, vì chiều `borrow` là người dùng **đi trả** chứ không phải nhận | Main Flow bước 1 |
 | Phần dư khi số tiền vượt tổng nợ | Mặc định gợi ý **sửa lại số tiền**; đặt vào một khoản là lựa chọn phụ | `AF-02` |
+| **Cách chia** | **Theo tỉ lệ số còn lại**, không phải vét dần | `BR-46` · `AC-PAY-03-01`, `-02` |
+| Khi nào hỏi chiều | Chỉ chào chiều có **≥ 2 khoản còn nợ**; một chiều đủ thì không hỏi | `AF-01` · `AC-PAY-03-06` |
+
+⚠️ **Về "cách chia": chủ dự án chốt tỉ lệ sau khi được nêu rõ hệ quả** — trả một
+phần tổng nợ thì không khoản nào tất toán, và khoản quá hạn không được trả trước.
+`AC-PAY-03-01` và `-02` đã được viết lại theo số của cách tỉ lệ; bản cũ mô tả cách
+vét dần. Xem `BR-45` để biết luật thứ tự đổi nghĩa thế nào.

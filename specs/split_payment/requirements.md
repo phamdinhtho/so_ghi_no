@@ -33,20 +33,24 @@ cùng một chiều** THEN hệ thống SHALL hiển thị đường vào "Chia 
 **REQ-1.1**: IF đối tác đó có **ít hơn 2 khoản còn nợ** THEN hệ thống SHALL không
 hiển thị đường vào đó — một khoản thì `BF-PAY-01` đã đủ và ngắn hơn.
 
-**REQ-1.2**: IF đối tác có khoản còn nợ ở **cả hai chiều** THEN hệ thống SHALL bắt
-chọn chiều **trước khi** liệt kê khoản, và SHALL chỉ liệt kê khoản của chiều đã
+**REQ-1.2**: IF **cả hai chiều** đều có từ 2 khoản còn nợ trở lên THEN hệ thống SHALL
+bắt chọn chiều **trước khi** liệt kê khoản, và SHALL chỉ liệt kê khoản của chiều đã
 chọn. Không có lựa chọn "cả hai chiều".
+
+**REQ-1.3**: IF chỉ **một** chiều có từ 2 khoản còn nợ trở lên THEN hệ thống SHALL
+dùng luôn chiều đó và SHALL không hỏi — hỏi rồi mở màn chia cho một dòng là đúng thứ
+`REQ-1.1` tránh.
 
 **REQ-2**: WHEN người dùng nhập số tiền nhận được THEN hệ thống SHALL chỉ chấp nhận
 **số nguyên dương**, đơn vị đồng.
 
-**REQ-3**: WHEN danh sách khoản hiện ra lần đầu THEN hệ thống SHALL tự tích chọn và
-điền sẵn phần chia theo thứ tự **quá hạn → sắp tới hạn → ngày phát sinh cũ nhất**,
-mỗi khoản nhận tối đa bằng **số còn lại** của nó, cho tới khi hết số tiền.
+**REQ-3**: WHEN danh sách khoản hiện ra lần đầu THEN hệ thống SHALL tự tích chọn mọi
+khoản còn nợ của chiều đã chọn và điền sẵn phần chia **theo tỉ lệ số còn lại** của
+từng khoản (`BR-46`), xếp theo thứ tự **quá hạn → sắp tới hạn → cũ nhất** (`BR-45`).
 
-**REQ-3.1**: IF số tiền không chia chẵn THEN hệ thống SHALL dồn phần lẻ vào khoản
-**đầu tiên** theo thứ tự trên; tổng các phần chia SHALL luôn bằng đúng số tiền nhận,
-không làm tròn và không bỏ sót đồng nào.
+**REQ-3.1**: IF phép chia tỉ lệ không ra số nguyên đồng THEN hệ thống SHALL làm tròn
+**xuống** từng phần và dồn phần lẻ còn thừa vào khoản **đầu tiên còn chỗ nhận** theo
+thứ tự trên; tổng các phần chia SHALL luôn bằng đúng số tiền nhận.
 
 **REQ-3.2**: IF một khoản đang ở trạng thái `trả một phần` THEN phần chia đề xuất
 cho khoản đó SHALL không vượt quá **số còn lại**, không phải số tiền gốc.
@@ -112,9 +116,10 @@ có lần trả nào mang ghi chú khác lần trả kia trong cùng một lần
 | REQ-1 | `AC-PAY-03-01` | đường vào của luồng chính |
 | REQ-1.1 | `AC-PAY-03-10` | `EC-05`; AC thêm 2026-09-07 theo Open Question 1 |
 | REQ-1.2 | `AC-PAY-03-06` | `BR-44`, `BR-21` — không tự bù trừ hai chiều |
+| REQ-1.3 | `AC-PAY-03-06`, `-10` | chốt 2026-09-07 — chỉ chào chiều có ≥ 2 khoản |
 | REQ-2 | `AC-PAY-03-11` | `BR-01`, `BR-02`; AC thêm 2026-09-07 |
-| REQ-3 | `AC-PAY-03-01`, `-02` | `BR-45` thứ tự gợi ý |
-| REQ-3.1 | `AC-PAY-03-01` | `EC-07`, `BR-01` — phần lẻ dồn vào khoản đầu |
+| REQ-3 | `AC-PAY-03-01`, `-02` | `BR-46` chia tỉ lệ · `BR-45` thứ tự hiển thị |
+| REQ-3.1 | `AC-PAY-03-02` | `EC-07`, `BR-01`, `BR-46` — làm tròn xuống, phần lẻ vào khoản đầu còn chỗ |
 | REQ-3.2 | `AC-PAY-03-07` | `BR-14` — trên số còn lại, không phải số gốc |
 | REQ-4 | `AC-PAY-03-03` | số chưa phân bổ là thứ người dùng nhìn để biết đã đủ chưa |
 | REQ-5 | `AC-PAY-03-03` | |
@@ -166,6 +171,14 @@ vi**, không cái nào bị bỏ:
 | 2 | Có tự điền ghi chú không | **Có**, một ô dùng chung, **sửa được** | `REQ-13`, `REQ-13.1`, `AC-PAY-03-13` |
 | 3 | Tên nút | **"Chia một số tiền"** | Giữ nguyên tên đang dùng khắp hai file |
 | 4 | Phần dư khi vượt tổng nợ | Mặc định gợi ý **sửa lại số tiền** | `REQ-8`, `REQ-8.2` |
+| 5 | Cách chia gợi ý | **Theo tỉ lệ số còn lại**, không vét dần | `REQ-3`, `REQ-3.1`, `BR-46`; `AC-PAY-03-01`/`-02` viết lại |
+| 6 | Khi nào hỏi chiều | Chỉ chào chiều có **≥ 2 khoản còn nợ** | `REQ-1.2`, `REQ-1.3` |
+| 7 | Ô nhập số tiền | **Chuyển** `amount_field.dart` sang `core/widgets/` | Một task cơ học trong `tasks.md` |
+
+⚠️ **Về câu 5**: chủ dự án chốt chia tỉ lệ **sau khi** được nêu rõ hai hệ quả — trả
+một phần tổng nợ thì **không khoản nào tất toán**, và khoản quá hạn **không** được
+trả trước dù `BR-45` xếp nó lên đầu. `AC-PAY-03-01` và `-02` đã viết lại theo số của
+cách tỉ lệ.
 
 📌 Về câu 3: tên phải trung tính vì chiều `borrow` là người dùng **đi trả**, không
 phải nhận — nên mọi tên kiểu "tiền vừa nhận" đều sai một nửa số ca.
