@@ -74,7 +74,18 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-⚪ **Chưa bump, nhưng ô ngày 7–9 đã có nội dung thật.**
+### `1.2.0+4` — MINOR, bump 2026-09-15, **chưa build**
+
+🔴 **Bump trước, code sau — nên `pubspec.yaml` đang đi trước nội dung.** Chủ dự án
+bump sớm 2026-09-15 để khoá số cho bản kế tiếp. Hệ quả phải nhớ: `lib/` ở HEAD vẫn
+**giống hệt** `1.1.0+3` cho tới khi `BF-PAY-03` land. **Không build `.aab` và không
+upload** trước lúc đó — một bản `1.2.0` không có gì mới sẽ **tiêu mất `versionCode 4`**
+(không dùng lại được, luật 2 ở trên) cho một lần upload tester không thấy khác gì,
+và đó đúng là kiểu "bản cập nhật cho có" mà đơn Production bị soi.
+
+📌 Nếu cuối cùng bản kế tiếp **không** chứa `BF-PAY-03` (ví dụ chỉ sửa lỗi cho kịp
+hạn 20/09), sửa `versionName` về `1.1.1` trước khi build — `versionCode 4` giữ
+nguyên vì chưa upload thì chưa tiêu.
 
 **Phản hồi tester #2 — 2026-09-07**: một người có **nhiều khoản** trả **một số
 tiền tuỳ ý** không khớp khoản nào. Hiện phải mở từng khoản gõ tay và tự cộng

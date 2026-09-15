@@ -390,7 +390,7 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 |---|---|
 | Ngày | 2026-09-15 |
 | Đã lên Play? | 🟡 **Closed testing** — `1.1.0+3` phát hành 2026-09-07 (Google đã duyệt); trước đó `1.0.0+2` 2026-08-29. Chưa có Production |
-| `pubspec.yaml` | ✅ `1.1.0+3` — **đã phát hành 2026-09-07**; `.aab` lưu ở `play-store-assets/v1.1.0/so_ghi_no-1.1.0+3.aab`. Chưa bump tiếp: kiểm 2026-09-07 **không có code mới** sau bản này |
+| `pubspec.yaml` | 🟡 **`1.2.0+4`** — bump 2026-09-15, **chưa build**: code `BF-PAY-03` chưa có (0/19 task), `lib/` vẫn giống `1.1.0+3`. Đừng build `.aab` trước khi land — xem [versioning.md](versioning.md). Bản đang chạy trên track vẫn là `1.1.0+3` |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
