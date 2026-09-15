@@ -283,6 +283,66 @@ abstract final class DebtCalc {
     final after = remainingAfter(debt, payments, extra);
     return after < 0 ? -after : 0;
   }
+
+  /// The order debts are listed in when splitting one amount across them —
+  /// `BR-45`: overdue first, then due soon, then the rest by the date each debt
+  /// arose, oldest first.
+  ///
+  /// **This is the order the user reads, not the order money is paid in.** The
+  /// split itself is proportional (`BR-46`): every outstanding debt gets its
+  /// share wherever it sits in this list. Position decides only which row is on
+  /// top and which debt absorbs the rounding remainder. The name sounds like a
+  /// priority queue, and that is precisely the misreading to avoid.
+  ///
+  /// Only debts of [direction] that are still owed come back. Settled and
+  /// overpaid debts are left out, since there is nothing left to put into them
+  /// (`BR-18`). This does **not** filter by contact — pass one contact's debts
+  /// (`BR-44`); keeping the contact out of the signature keeps this function
+  /// ignorant of screens.
+  ///
+  /// Inside the two deadline groups the nearer due date comes first, being the
+  /// more urgent row. Every remaining tie falls back to arising date, then
+  /// creation time, then id, so the same book always lists the same way — and
+  /// the rounding remainder always lands on the same debt.
+  static List<Debt> splitOrder({
+    required Iterable<Debt> debts,
+    required Iterable<Payment> payments,
+    required DebtDirection direction,
+    required DateTime today,
+  }) {
+    final ranked = <({Debt debt, int rank})>[];
+    for (final debt in debts) {
+      if (debt.direction != direction) continue;
+      if (status(debt, payments) == DebtStatus.settled) continue;
+      final int rank;
+      if (isOverdue(debt, payments, today)) {
+        rank = 0;
+      } else if (isDueSoon(debt, payments, today)) {
+        rank = 1;
+      } else {
+        rank = 2;
+      }
+      ranked.add((debt: debt, rank: rank));
+    }
+
+    ranked.sort((a, b) {
+      final byRank = a.rank.compareTo(b.rank);
+      if (byRank != 0) return byRank;
+      if (a.rank < 2) {
+        // Both have a due date in these two groups — `isOverdue` and `isDueSoon`
+        // are false without one — and `yyyy-MM-dd` orders correctly as text.
+        final byDue = a.debt.dueDate!.compareTo(b.debt.dueDate!);
+        if (byDue != 0) return byDue;
+      }
+      final byDate = a.debt.date.compareTo(b.debt.date);
+      if (byDate != 0) return byDate;
+      final byCreated = a.debt.createdAt.compareTo(b.debt.createdAt);
+      if (byCreated != 0) return byCreated;
+      return a.debt.id.compareTo(b.debt.id);
+    });
+
+    return [for (final entry in ranked) entry.debt];
+  }
 }
 
 /// One contact's two component totals plus their net. See

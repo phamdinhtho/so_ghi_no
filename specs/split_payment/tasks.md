@@ -13,7 +13,7 @@
 khác. Để ba hàm chia tiền không có test suốt 9 task là đúng kiểu rủi ro mà file
 đó tồn tại để chặn.
 
-- [ ] T1: `DebtCalc.splitOrder` — thứ tự `BR-45` (quá hạn → sắp tới hạn → cũ nhất), lọc đúng một chiều, chỉ khoản còn nợ; doc comment nói rõ đây là thứ tự NHÌN không phải thứ tự ưu tiên trả | layer: utils | files: `lib/utils/debt_calc.dart` | → REQ-3
+- [x] T1: `DebtCalc.splitOrder` — thứ tự `BR-45` (quá hạn → sắp tới hạn → cũ nhất), lọc đúng một chiều, chỉ khoản còn nợ; doc comment nói rõ đây là thứ tự NHÌN không phải thứ tự ưu tiên trả | layer: utils | files: `lib/utils/debt_calc.dart` | → REQ-3 · *Làm rõ (không lệch design): design không nói thứ tự TRONG nhóm — chọn hạn trả gần hơn trước cho nhóm quá hạn/sắp tới hạn, rồi ngày phát sinh → createdAt → id, để thứ tự luôn cố định và phần lẻ của T2 luôn rơi vào cùng một khoản.*
 - [ ] T2: `DebtCalc.suggestSplit` — chia tỉ lệ `BR-46`, làm tròn **xuống**, phần lẻ dồn vào khoản **đầu tiên còn chỗ nhận**, tích trung gian bằng `BigInt` để không tràn `int` 64-bit | layer: utils | files: `lib/utils/debt_calc.dart` | → REQ-3, REQ-3.1, REQ-3.2
 - [ ] T3: `DebtCalc.unallocated(amount, allocation)` — số chưa phân bổ, âm khi gõ thừa | layer: utils | files: `lib/utils/debt_calc.dart` | → REQ-4, REQ-7
 - [ ] T4: Unit test ba hàm trên — 5 case biên bắt buộc (trả một phần · trả **đúng bằng** số còn lại · **trả dư** · cả hai chiều `lend`/`borrow` · đến hạn **hôm nay** chưa quá hạn) cộng 3 bất biến của design (tổng khớp `amount` · `share_i ≤ remaining_i` kể cả khoản nhận phần lẻ · không share âm, `amount == 0` không ném); mô tả test nêu mã `BR-*`; số tiền dựng bằng `money()`/`minusMoney()` | files: `test/utils/debt_calc_split_test.dart` (mới) | → REQ-3, REQ-3.1, REQ-3.2, REQ-8.1
@@ -38,4 +38,4 @@ khác. Để ba hàm chia tiền không có test suốt 9 task là đúng kiểu
 > Claude ghi 1 dòng ngắn mỗi session: đã làm task nào, dừng ở đâu, quyết định
 > lệch design (nếu có).
 
-- *(chưa có)*
+- 2026-09-15 — **T1 xong** (`DebtCalc.splitOrder`). `dart analyze` sạch, 184 test `utils` xanh, probe tạm (8 khoản: 2 chiều, đã tất toán, trả dư, đến hạn hôm nay) ra đúng `[7,3,4,2,1]` rồi đã xoá — test thật là T4. Còn **18/19**. Lượt sau: T2 `suggestSplit`; nhớ phần lẻ đi tìm khoản **còn chỗ** theo đúng thứ tự của T1, và dùng `BigInt` cho tích trung gian.
