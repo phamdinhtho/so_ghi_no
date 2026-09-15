@@ -146,7 +146,7 @@ khi ghi đè.
 | `BF-CT-02` | ❌ ~~Nhắc nợ qua gọi điện / SMS~~ — **đã bỏ 2026-09-05**, xem [business_specs/README.md](business_specs/README.md) |
 | `BF-PAY-02` | ✅ Tất toán nhiều khoản cùng lúc — **ship sớm trong app `1.1.0`** |
 | `BF-PAY-03` | 📄 Chia một số tiền cho nhiều khoản — **thêm 2026-09-07 từ phản hồi tester**, spec 3 gate xong, code 1/19 |
-| `BF-OVW-05` | 📄 Gọn sổ: thu gọn thứ đã xong — **thêm 2026-09-15 từ phản hồi tester**, làm **trước** `BF-PAY-03` |
+| `BF-OVW-05` | ✅ Gọn sổ: thu gọn thứ đã xong — **thêm và code xong 2026-09-15 từ phản hồi tester**, đi cùng app `1.2.0+4` |
 
 **`BF-PAY-02` ra khỏi hàng trước lượt của nó (2026-09-01), và đó là chủ ý.**
 Nó là tính năng duy nhất trong bucket này **không thêm dependency, không đổi

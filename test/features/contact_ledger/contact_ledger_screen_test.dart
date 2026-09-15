@@ -204,9 +204,16 @@ void main() {
 
       // AF-02: khoản đã tất toán là bằng chứng "tôi đã trả rồi", nên nó vẫn
       // phải nằm trong danh sách, không bị ẩn sau bộ lọc nào.
+      //
+      // Changed on purpose by `BF-OVW-05` (2026-09-15): still in the list, but
+      // folded under the counted row — one tap away, never removed.
       expect(find.text('Đã tất toán · 1 khoản'), findsOneWidget);
-      expect(find.text('đã tất toán'), findsOneWidget);
+      expect(find.text('đã tất toán'), findsNothing);
       expect(find.text('Còn nợ · 1 khoản'), findsNothing);
+
+      await tester.tap(find.text('Đã tất toán · 1 khoản'));
+      await tester.pumpAndSettle();
+      expect(find.text('đã tất toán'), findsOneWidget);
     });
   });
 
@@ -332,5 +339,161 @@ void main() {
     expect(find.text('Phải thu'), findsOneWidget);
     expect(find.text('Phải trả'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  // -------------------------------------------------------------------------
+  // BF-OVW-05 — trả dư luôn hiện, đã tất toán thu gọn
+  // -------------------------------------------------------------------------
+  group('BF-OVW-05 — "Trả dư" luôn hiện, "Đã tất toán" thu gọn', () {
+    testWidgets(
+      'AC-OVW-05-04 — người CHỈ có khoản trả dư KHÔNG bị báo "chưa có khoản nợ '
+      'nào", và khoản đó hiện ngay, không cần mở gì (REQ-9.1)',
+      (tester) async {
+        await pump(
+          tester,
+          debts: [debt(id: 1, principal: 500000)],
+          payments: [payment(id: 1, debtId: 1, amount: 550000)],
+        );
+
+        expect(find.text('Chưa có khoản nợ nào với Anh Nam'), findsNothing);
+        expect(find.text('Trả dư · 1 khoản'), findsOneWidget);
+        expect(find.textContaining('Đã tất toán ·'), findsNothing);
+        // The row itself is on screen without any tap.
+        expect(find.text('đã tất toán'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'thẻ số dư đếm CẢ khoản trả dư trong "N khoản đã tất toán", nhóm thu gọn '
+      'thì KHÔNG',
+      (tester) async {
+        await pump(
+          tester,
+          debts: [
+            debt(id: 1, principal: 500000, date: '2026-08-10'), // trả đúng
+            debt(id: 2, principal: 500000, date: '2026-08-01'), // trả dư
+          ],
+          payments: [
+            payment(id: 1, debtId: 1, amount: 500000),
+            payment(id: 2, debtId: 2, amount: 600000),
+          ],
+        );
+
+        // Both are settled; splitting the overpaid one into its own section
+        // must not lower the figure the balance card prints.
+        expect(
+          find.text('2 khoản đã tất toán vẫn còn trong sổ'),
+          findsOneWidget,
+        );
+        expect(find.text('Trả dư · 1 khoản'), findsOneWidget);
+        expect(find.text('Đã tất toán · 1 khoản'), findsOneWidget);
+      },
+    );
+
+    testWidgets('AC-OVW-05-06 — còn nợ ở trên, đã tất toán gom dưới dòng đếm', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        debts: [
+          debt(id: 1, date: '2026-08-20'),
+          debt(id: 2, date: '2026-08-10'),
+          debt(id: 3, date: '2026-08-05'),
+        ],
+        payments: [
+          payment(id: 1, debtId: 2, amount: 1000000),
+          payment(id: 2, debtId: 3, amount: 1000000),
+        ],
+      );
+
+      expect(find.text('Còn nợ · 1 khoản'), findsOneWidget);
+      expect(find.text('Đã tất toán · 2 khoản'), findsOneWidget);
+      expect(find.text('đã tất toán'), findsNothing);
+
+      await tester.tap(find.text('Đã tất toán · 2 khoản'));
+      await tester.pumpAndSettle();
+      expect(find.text('đã tất toán'), findsNWidgets(2));
+    });
+
+    testWidgets(
+      'REQ-5 — mở nhóm ở sổ người A rồi màn nhận người B thì B đang thu gọn',
+      (tester) async {
+        const chiTu = Contact(
+          id: 2,
+          name: 'Chị Tư',
+          colorIndex: 1,
+          createdAt: 0,
+        );
+        final debts = [
+          debt(id: 1), // Anh Nam
+          const Debt(
+            id: 2,
+            contactId: 2,
+            direction: DebtDirection.lend,
+            principal: 1000000,
+            date: '2026-08-01',
+            createdAt: 0,
+          ),
+        ];
+        final payments = [
+          payment(id: 1, debtId: 1, amount: 1000000),
+          payment(id: 2, debtId: 2, amount: 1000000),
+        ];
+        when(
+          () => contactRepo.getAll(),
+        ).thenAnswer((_) async => [anhNam, chiTu]);
+        when(() => debtRepo.getAll()).thenAnswer((_) async => debts);
+        when(() => paymentRepo.getAll()).thenAnswer((_) async => payments);
+
+        Widget app(int contactId) => ProviderScope(
+          overrides: [
+            contactRepositoryProvider.overrideWithValue(contactRepo),
+            debtRepositoryProvider.overrideWithValue(debtRepo),
+            paymentRepositoryProvider.overrideWithValue(paymentRepo),
+            currentDateProvider.overrideWith(
+              () => _FixedDate(DateTime(2026, 8, 22)),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: ContactLedgerScreen(contactId: contactId),
+          ),
+        );
+
+        await tester.pumpWidget(app(1));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Đã tất toán · 1 khoản'));
+        await tester.pumpAndSettle();
+        expect(find.text('đã tất toán'), findsOneWidget);
+
+        // Same tree, same State, different contact — `didUpdateWidget`.
+        await tester.pumpWidget(app(2));
+        await tester.pumpAndSettle();
+        expect(find.text('Chị Tư'), findsWidgets);
+        expect(find.text('Đã tất toán · 1 khoản'), findsOneWidget);
+        expect(find.text('đã tất toán'), findsNothing);
+      },
+    );
+
+    testWidgets('dark mode: đoạn "Trả dư" và dòng nhóm dựng được', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        dark: true,
+        debts: [
+          debt(id: 1, principal: 500000, date: '2026-08-10'),
+          debt(id: 2, principal: 500000, date: '2026-08-01'),
+        ],
+        payments: [
+          payment(id: 1, debtId: 1, amount: 500000),
+          payment(id: 2, debtId: 2, amount: 600000),
+        ],
+      );
+
+      expect(find.text('Trả dư · 1 khoản'), findsOneWidget);
+      expect(find.text('Đã tất toán · 1 khoản'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

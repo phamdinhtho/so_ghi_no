@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/app_collapse_header.dart';
 import '../../core/widgets/app_section_header.dart';
 import '../../core/widgets/app_empty_state.dart';
 import '../../data/models/contact.dart';
@@ -27,7 +28,8 @@ import '../../core/theme/app_icons.dart';
 ///
 /// Settled debts are listed, not hidden behind a filter. Being able to show
 /// "I already paid you, on this date" is the reason this app exists instead of a
-/// notes app (`AF-02`).
+/// notes app (`AF-02`). Since `BF-OVW-05` they are *folded* under one counted row
+/// that opens in a tap — tidied, never removed, and overpaid ones never folded.
 class ContactLedgerScreen extends ConsumerStatefulWidget {
   const ContactLedgerScreen({super.key, required this.contactId});
 
@@ -42,6 +44,26 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
   /// Set once a pop has been scheduled, so two paths into [_leaveIfGone] can
   /// never queue two pops for the same disappearance.
   bool _leaving = false;
+
+  /// Whether the "Đã tất toán" group is open — `BF-OVW-05`, `BR-47`.
+  ///
+  /// Widget state, not a provider, on purpose. There is one of these screens per
+  /// contact, and an app-scoped flag would carry "open" out of one person's book
+  /// into the next one opened. Starts closed every time the screen is built, and
+  /// so on every launch (`REQ-5`).
+  bool _settledExpanded = false;
+
+  /// Closes the group when this same State is handed a different contact.
+  ///
+  /// Navigation today always pushes a fresh route, so a new State and a closed
+  /// group come for free. But if Flutter ever reuses this State for another
+  /// `contactId`, "open" would silently carry over into someone else's book —
+  /// the very thing keeping this flag out of a shared provider was meant to stop.
+  @override
+  void didUpdateWidget(covariant ContactLedgerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.contactId != widget.contactId) _settledExpanded = false;
+  }
 
   /// Leaves the screen when the contact no longer exists (`EC-08`).
   ///
@@ -99,12 +121,20 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
     if (view.outstanding.isNotEmpty)
       _SectionItem('Còn nợ · ${view.outstanding.length} khoản'),
     ...view.outstanding.map((line) => _DebtItem(line, selectable: true)),
-    if (view.settled.isNotEmpty)
-      _SectionItem('Đã tất toán · ${view.settled.length} khoản'),
+    // `BF-OVW-05` REQ-9.1 — overpaid debts get a section of their own that never
+    // folds. A negative remaining is money still hanging between two people
+    // (`BR-15`); it belongs in plain sight, and it is not "còn nợ" either.
+    if (view.overpaid.isNotEmpty)
+      _SectionItem('Trả dư · ${view.overpaid.length} khoản'),
     // `selectable: false` — a finished debt has nothing left to settle, so it
     // gets no checkbox (`REQ-6`, `AC-PAY-02-03`). Taken from which section the
     // provider put it in rather than re-deciding `status` here.
-    ...view.settled.map((line) => _DebtItem(line, selectable: false)),
+    ...view.overpaid.map((line) => _DebtItem(line, selectable: false)),
+    // Counts `settled` only — the overpaid ones are not folded away, so they
+    // must not be counted as if they were.
+    if (view.settled.isNotEmpty) _CollapseItem(view.settled.length),
+    if (_settledExpanded)
+      ...view.settled.map((line) => _DebtItem(line, selectable: false)),
   ];
 
   @override
@@ -228,7 +258,11 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
             );
           }
 
-          if (view.outstanding.isEmpty && view.settled.isEmpty) {
+          // All three groups: someone whose only debt was overpaid has a debt,
+          // and must not be told they have none (`BF-OVW-05`).
+          if (view.outstanding.isEmpty &&
+              view.overpaid.isEmpty &&
+              view.settled.isEmpty) {
             // Wording of its own, naming this person. Reusing the book-wide
             // "Chưa có ai trong sổ" here would tell someone whose contact list
             // is full that the book is empty.
@@ -264,9 +298,21 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
                 child: ContactBalanceHeader(
                   contact: data.contact,
                   totals: data.totals,
-                  debtCount: data.outstanding.length + data.settled.length,
-                  settledCount: data.settled.length,
+                  debtCount:
+                      data.outstanding.length +
+                      data.overpaid.length +
+                      data.settled.length,
+                  // "N khoản đã tất toán vẫn còn trong sổ" — an overpaid debt IS
+                  // settled; splitting it into its own list (`BF-OVW-05`) must
+                  // not quietly lower this number.
+                  settledCount: data.settled.length + data.overpaid.length,
                 ),
+              ),
+              _CollapseItem(:final count) => AppCollapseHeader(
+                label: 'Đã tất toán · $count khoản',
+                expanded: _settledExpanded,
+                onToggle: () =>
+                    setState(() => _settledExpanded = !_settledExpanded),
               ),
               _SectionItem(:final label) => AppSectionHeader(
                 label,
@@ -318,6 +364,13 @@ final class _SectionItem extends _LedgerItem {
   const _SectionItem(this.label);
 
   final String label;
+}
+
+/// The counted, tappable row the finished debts fold under — `BF-OVW-05`.
+final class _CollapseItem extends _LedgerItem {
+  const _CollapseItem(this.count);
+
+  final int count;
 }
 
 final class _DebtItem extends _LedgerItem {

@@ -334,7 +334,7 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 3. [ ] `dart analyze` sạch + `flutter test`.
 
-   📌 Trạng thái 2026-09-05: **724/724 pass** (2026-09-01: 711/711).
+   📌 Trạng thái 2026-09-15: **767/767 pass** (2026-09-05: 724/724 · 2026-09-01: 711/711).
 
    ⚠️ **Test xanh không chứng minh feature bấm tới được.** 2026-09-05 phát hiện
    `BF-DEBT-02` (sửa/xoá khoản nợ) đã ✅ và đã lên Closed testing trong
@@ -342,6 +342,11 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
    **3b**: trước khi build, cài bản debug lên máy ảo và **bấm tay** qua từng
    `BF-*` mà release notes nhắc tới (xem
    [feature-status.md](feature-status.md) Known gaps, `BF-DEBT-02`).
+
+   📌 **Ngoại lệ có ghi lại — `1.2.0+4` (2026-09-15):** chủ dự án quyết bỏ 3b, chỉ
+   dựa vào test. Chấp nhận được **với lát cắt đó** vì `BF-OVW-05` không thêm đường
+   vào nào (nhóm thu gọn hiện tự động) và widget test dựng đúng hai màn thật. Không
+   phải tiền lệ cho tính năng có nút/màn mới — `BF-PAY-03` thêm cả hai.
 
    Trước đó là 696/697, và cái fail duy nhất là một quả bom hẹn giờ:
    `debt_edit_screen_test.dart` không ghim `currentDateProvider` trong khi

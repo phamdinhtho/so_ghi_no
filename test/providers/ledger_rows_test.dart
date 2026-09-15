@@ -208,13 +208,19 @@ void main() {
     test('EC-02 — a settled contact is still in "tất cả"', () async {
       // `BR-08` — they stay in the book, and finding them again is the reason
       // this app keeps history at all.
+      //
+      // Changed on purpose by `BF-OVW-05` (2026-09-15): still in "tất cả", but
+      // now inside the folded "Đã sạch nợ" group rather than the main list. The
+      // rule this test guards — never dropped from the book — is unchanged.
       final container = given(
         contacts: const [chuNam],
         debts: [debt(id: 3, contactId: 3)],
         payments: [pay(id: 1, debtId: 3, amount: 1000000)],
       );
 
-      expect(namesIn(await viewOf(container)), ['Chú Năm']);
+      final all = await viewOf(container);
+      expect(namesIn(all), isEmpty);
+      expect(all.settledRows.map((r) => r.contact.name), ['Chú Năm']);
       expect(
         await viewOf(
           container,
@@ -437,6 +443,181 @@ void main() {
       // question, because the user cannot tell which one they are reading.
       expect(summary.receivable, 1000000);
       expect(summary.payable, 400000);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // BF-OVW-05 — thu gọn người đã sạch nợ
+  // -------------------------------------------------------------------------
+  group('BF-OVW-05 — nhóm "Đã sạch nợ" (BR-47, BR-48)', () {
+    List<String> settledNamesIn(LedgerView view) =>
+        view.settledRows.map((r) => r.contact.name).toList();
+
+    test(
+      'AC-OVW-05-01 — người sạch nợ vào settledRows, người còn nợ ở rows',
+      () async {
+        final container = given(
+          contacts: const [anhBa, chiTu, chuNam],
+          debts: [
+            debt(id: 1, contactId: 1), // Anh Ba — còn nợ
+            debt(id: 2, contactId: 2), // Chị Tư — trả xong
+            debt(id: 3, contactId: 3), // Chú Năm — trả xong
+          ],
+          payments: [
+            pay(id: 1, debtId: 2, amount: 1000000),
+            pay(id: 2, debtId: 3, amount: 1000000),
+          ],
+        );
+
+        final view = await viewOf(container);
+        expect(namesIn(view), ['Anh Ba']);
+        expect(settledNamesIn(view), ['Chị Tư', 'Chú Năm']);
+      },
+    );
+
+    test(
+      'AC-OVW-05-03 — người CHƯA CÓ KHOẢN nào ở lại rows (REQ-2.1)',
+      () async {
+        final container = given(contacts: const [anhBa]);
+
+        final view = await viewOf(container);
+        expect(namesIn(view), ['Anh Ba']);
+        expect(view.settledRows, isEmpty);
+      },
+    );
+
+    test('AC-OVW-05-04 — người có khoản TRẢ DƯ ở lại rows (REQ-1.2)', () async {
+      final container = given(
+        contacts: const [chuNam],
+        debts: [debt(id: 3, contactId: 3, principal: 500000)],
+        payments: [pay(id: 1, debtId: 3, amount: 550000)],
+      );
+
+      final view = await viewOf(container);
+      expect(namesIn(view), ['Chú Năm']);
+      expect(view.settledRows, isEmpty);
+    });
+
+    test(
+      'AC-OVW-05-11 — BÙ TRỪ VỀ 0 ở lại rows, dù số dư ròng bằng 0 (REQ-2.2)',
+      () async {
+        final container = given(
+          contacts: const [anhBa],
+          debts: [
+            debt(id: 1, contactId: 1, principal: 300000),
+            debt(
+              id: 2,
+              contactId: 1,
+              direction: DebtDirection.borrow,
+              principal: 300000,
+            ),
+          ],
+        );
+
+        final view = await viewOf(container);
+        expect(view.rows.single.totals.net, 0);
+        expect(namesIn(view), ['Anh Ba']);
+        expect(view.settledRows, isEmpty);
+      },
+    );
+
+    test(
+      'AC-OVW-05-10 — hai chiều: cho vay xong, đi vay còn nợ → ở lại rows',
+      () async {
+        final container = given(
+          contacts: const [anhBa],
+          debts: [
+            debt(id: 1, contactId: 1),
+            debt(
+              id: 2,
+              contactId: 1,
+              direction: DebtDirection.borrow,
+              principal: 400000,
+            ),
+          ],
+          payments: [pay(id: 1, debtId: 1, amount: 1000000)],
+        );
+
+        final view = await viewOf(container);
+        expect(namesIn(view), ['Anh Ba']);
+        expect(view.settledRows, isEmpty);
+      },
+    );
+
+    test(
+      'AC-OVW-05-05 — có từ khoá thì KHÔNG gom: người sạch nợ khớp nằm ở rows '
+      '(REQ-6)',
+      () async {
+        final container = given(
+          contacts: const [chuNam],
+          debts: [debt(id: 3, contactId: 3)],
+          payments: [pay(id: 1, debtId: 3, amount: 1000000)],
+        );
+
+        final view = await viewOf(container, query: 'nam');
+        expect(namesIn(view), ['Chú Năm']);
+        expect(view.settledRows, isEmpty);
+      },
+    );
+
+    test('AF-02 — bộ lọc khác "tất cả" cho settledRows rỗng, không cần nhánh '
+        'riêng (REQ-3.2)', () async {
+      final container = given(
+        contacts: const [anhBa, chuNam],
+        debts: [debt(id: 1, contactId: 1), debt(id: 3, contactId: 3)],
+        payments: [pay(id: 1, debtId: 3, amount: 1000000)],
+      );
+
+      for (final filter in LedgerFilter.values.where(
+        (f) => f != LedgerFilter.all,
+      )) {
+        final view = await viewOf(container, filter: filter);
+        expect(view.settledRows, isEmpty, reason: '$filter');
+      }
+    });
+
+    test(
+      'REQ-10, REQ-10.1 — thu gọn KHÔNG phải lọc: total và filtering giữ nguyên',
+      () async {
+        final container = given(
+          contacts: const [anhBa, chuNam],
+          debts: [debt(id: 1, contactId: 1), debt(id: 3, contactId: 3)],
+          payments: [pay(id: 1, debtId: 3, amount: 1000000)],
+        );
+
+        final view = await viewOf(container);
+        expect(view.settledRows, hasLength(1));
+        expect(view.total, 2);
+        expect(view.filtering, isFalse);
+      },
+    );
+
+    test('AC-OVW-05-07 — tất toán khoản cuối thì chuyển sang settledRows NGAY '
+        '(REQ-8)', () async {
+      final container = given(
+        contacts: const [anhBa],
+        debts: [debt(id: 1, contactId: 1)],
+      );
+      expect(namesIn(await viewOf(container)), ['Anh Ba']);
+
+      when(
+        () => paymentRepo.create(
+          debtId: any(named: 'debtId'),
+          amount: any(named: 'amount'),
+          date: any(named: 'date'),
+          note: any(named: 'note'),
+        ),
+      ).thenAnswer((_) async => pay(id: 9, debtId: 1, amount: 1000000));
+      when(
+        () => paymentRepo.getAll(),
+      ).thenAnswer((_) async => [pay(id: 9, debtId: 1, amount: 1000000)]);
+      await container
+          .read(paymentsProvider.notifier)
+          .add(debtId: 1, amount: 1000000, date: '2026-08-24');
+
+      final after = container.read(ledgerRowsProvider).requireValue;
+      expect(after.rows, isEmpty);
+      expect(after.settledRows.map((r) => r.contact.name), ['Anh Ba']);
     });
   });
 }

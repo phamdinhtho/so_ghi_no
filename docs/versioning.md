@@ -78,7 +78,7 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 🔴 **Bump trước, code sau — nên `pubspec.yaml` đang đi trước nội dung.** Chủ dự án
 bump sớm 2026-09-15 để khoá số cho bản kế tiếp. Hệ quả phải nhớ: `lib/` ở HEAD vẫn
-**giống hệt** `1.1.0+3` về hành vi cho tới khi `BF-OVW-05` land. **Không build `.aab` và không
+**giống hệt** `1.1.0+3` về hành vi cho tới khi `BF-OVW-05` land — ✅ **đã land 2026-09-15** (767/767 test). Chủ dự án quyết **bỏ bước bấm tay trên máy ảo** cho bản này (2026-09-15), chỉ dựa vào unit + widget test — sẵn sàng build. **Không build `.aab` và không
 upload** trước lúc đó — một bản `1.2.0` không có gì mới sẽ **tiêu mất `versionCode 4`**
 (không dùng lại được, luật 2 ở trên) cho một lần upload tester không thấy khác gì,
 và đó đúng là kiểu "bản cập nhật cho có" mà đơn Production bị soi.

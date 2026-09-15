@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_ext.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_collapse_header.dart';
 import '../../core/widgets/app_empty_state.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/contact_avatar.dart';
@@ -129,6 +130,7 @@ class ContactsScreen extends ConsumerWidget {
     // person means ticking every debt of theirs that is still open — the
     // payments written are still one per debt (`AC-PAY-02-04`).
     final outstandingByContact = ref.watch(outstandingDebtIdsProvider);
+    final settledExpanded = ref.watch(ledgerSettledExpandedProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -178,6 +180,22 @@ class ContactsScreen extends ConsumerWidget {
             );
           }
 
+          // `BF-OVW-05` — one flat list, so a single `ListView` builds lazily:
+          // the main rows, then (only when something is folded) a counted row
+          // for the finished contacts, then those contacts if it is open.
+          final items = <_LedgerListItem>[
+            for (final row in data.rows) _RowItem(row),
+            // `REQ-7` — everyone who owed has paid. Said in its own words: the
+            // book is neither empty nor filtered, and the group below is right
+            // there to open.
+            if (data.rows.isEmpty && data.settledRows.isNotEmpty)
+              const _AllClearItem(),
+            if (data.settledRows.isNotEmpty)
+              _SettledHeaderItem(data.settledRows.length),
+            if (settledExpanded)
+              for (final row in data.settledRows) _RowItem(row),
+          ];
+
           return Column(
             children: [
               const LedgerSearchBar(),
@@ -188,7 +206,12 @@ class ContactsScreen extends ConsumerWidget {
                   onClear: () => clearLedgerView(ref),
                 ),
               Expanded(
-                child: data.rows.isEmpty
+                // Both lists, not just `rows`: once finished contacts moved into
+                // `settledRows` (`BF-OVW-05`), a book where everyone has paid has
+                // an empty `rows` — and checking `rows` alone would tell that user
+                // their book "is being narrowed by a keyword or filter" when it
+                // is not. That would be this message's third lie.
+                child: data.rows.isEmpty && data.settledRows.isEmpty
                     // `EC-01`. Deliberately NOT "Sổ của bạn đang trống" — the
                     // book is not empty, the filter is. This app has shipped
                     // that exact confusion twice: once in the ledger's own empty
@@ -205,11 +228,30 @@ class ContactsScreen extends ConsumerWidget {
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.all(AppSpacing.screenH),
-                        itemCount: data.rows.length,
+                        itemCount: items.length,
                         separatorBuilder: (_, _) =>
                             const SizedBox(height: AppSpacing.sm),
                         itemBuilder: (context, index) {
-                          final row = data.rows[index];
+                          final LedgerRow row;
+                          switch (items[index]) {
+                            case _AllClearItem():
+                              return const _AllClearNotice();
+                            case _SettledHeaderItem(:final count):
+                              return AppCollapseHeader(
+                                label: 'Đã sạch nợ · $count người',
+                                expanded: settledExpanded,
+                                onToggle: () =>
+                                    ref
+                                            .read(
+                                              ledgerSettledExpandedProvider
+                                                  .notifier,
+                                            )
+                                            .state =
+                                        !settledExpanded,
+                              );
+                            case _RowItem(row: final r):
+                              row = r;
+                          }
                           final theirDebts =
                               outstandingByContact[row.contact.id] ??
                               const <int>[];
@@ -264,6 +306,52 @@ class ContactsScreen extends ConsumerWidget {
 }
 
 enum _RowAction { edit, delete }
+
+/// One entry of Sổ nợ's flat list — `BF-OVW-05`.
+sealed class _LedgerListItem {
+  const _LedgerListItem();
+}
+
+final class _RowItem extends _LedgerListItem {
+  const _RowItem(this.row);
+  final LedgerRow row;
+}
+
+/// "Nobody owes anything" — shown above the folded group, never instead of it.
+final class _AllClearItem extends _LedgerListItem {
+  const _AllClearItem();
+}
+
+final class _SettledHeaderItem extends _LedgerListItem {
+  const _SettledHeaderItem(this.count);
+  final int count;
+}
+
+/// `REQ-7` / `AC-OVW-05-08`. Not an `AppEmptyState`: that fills the screen, and
+/// the counted group underneath has to stay visible — it is where everyone went.
+class _AllClearNotice extends StatelessWidget {
+  const _AllClearNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Không còn ai nợ', style: context.text.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Mọi khoản đã tất toán — mở nhóm bên dưới để xem lại.',
+            style: context.text.bodySmall?.copyWith(
+              color: context.colors.onSurfaceMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _ContactRow extends StatelessWidget {
   const _ContactRow({

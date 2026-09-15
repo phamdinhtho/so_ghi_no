@@ -342,12 +342,20 @@ final ledgerSummaryProvider = Provider<AsyncValue<LedgerSummary>>((ref) {
 /// One debt plus everything derived from it.
 typedef DebtLine = ({Debt debt, DebtFigures figures});
 
-/// One contact's ledger: their totals, plus their debts split into what is still
-/// owed and what is finished.
+/// One contact's ledger: their totals, plus their debts split three ways.
 typedef ContactLedgerView = ({
   Contact contact,
   ContactTotals totals,
+
+  /// Still owed — unpaid or partly paid.
   List<DebtLine> outstanding,
+
+  /// Settled **by overpaying**. Kept out of [settled] so it is never folded out
+  /// of sight: a negative remaining is money still hanging between two people
+  /// (`BR-15`, `BR-48`, `BF-OVW-05` REQ-9.1).
+  List<DebtLine> overpaid,
+
+  /// Finished exactly — [DebtCalc.isDone]. The group that collapses.
   List<DebtLine> settled,
 });
 
@@ -404,6 +412,7 @@ final contactLedgerProvider = Provider.autoDispose
 
       final paymentList = payments.requireValue;
       final outstanding = <DebtLine>[];
+      final overpaid = <DebtLine>[];
       final settled = <DebtLine>[];
 
       // Partitioned, not re-sorted: `debtsProvider` already orders by
@@ -411,10 +420,17 @@ final contactLedgerProvider = Provider.autoDispose
       for (final debt in debts.requireValue) {
         if (debt.contactId != contactId) continue;
         final figures = DebtCalc.figures(debt, paymentList, today);
-        (figures.status == DebtStatus.settled ? settled : outstanding).add((
-          debt: debt,
-          figures: figures,
-        ));
+        final line = (debt: debt, figures: figures);
+        // `isDone` first, and not `status == settled` alone: that is also true
+        // of an overpaid debt, which must not land in the group that collapses
+        // (`BR-48`).
+        if (DebtCalc.isDone(debt, paymentList)) {
+          settled.add(line);
+        } else if (figures.status == DebtStatus.settled) {
+          overpaid.add(line);
+        } else {
+          outstanding.add(line);
+        }
       }
 
       return AsyncData((
@@ -425,6 +441,7 @@ final contactLedgerProvider = Provider.autoDispose
           paymentList,
         ),
         outstanding: outstanding,
+        overpaid: overpaid,
         settled: settled,
       ));
     });
@@ -480,6 +497,15 @@ enum LedgerFilter { all, receivable, payable, dueSoon, overdue }
 final ledgerFilterProvider = StateProvider<LedgerFilter>(
   (ref) => LedgerFilter.all,
 );
+
+/// Whether the "Đã sạch nợ" group at the bottom of Sổ nợ is open — `BR-47`.
+///
+/// In memory only, like [ledgerFilterProvider] beside it: closed on every launch
+/// (`BF-OVW-05` REQ-5). App-scoped because Sổ nợ is one screen that lives for
+/// the whole session inside the tab shell's `IndexedStack`. A contact's ledger
+/// keeps its own open/closed flag in widget state instead — a shared provider
+/// there would carry "open" from one person's book into the next one.
+final ledgerSettledExpandedProvider = StateProvider<bool>((ref) => false);
 
 // ---------------------------------------------------------------------------
 // Settle-all mode — BF-PAY-02
@@ -781,7 +807,21 @@ typedef LedgerRow = ({
 /// `AC-OVW-03-10`. Without it a 3-row list inside a 40-person book looks like a
 /// 3-person book — the same misreading `BR-35` exists to prevent, just happening
 /// during use instead of after a restart.
-typedef LedgerView = ({List<LedgerRow> rows, int total, bool filtering});
+typedef LedgerView = ({
+  /// The main list.
+  List<LedgerRow> rows,
+
+  /// Contacts whose whole book is finished ([DebtCalc.isContactDone]), folded
+  /// under one counted row at the bottom — `BF-OVW-05`, `BR-47`. Always empty
+  /// while a search is typed: someone searching a name is looking for *that
+  /// person*, wherever their book stands.
+  List<LedgerRow> settledRows,
+  int total,
+
+  /// Unchanged by folding. A collapsed group is not a filter, so it must not
+  /// switch on the "showing N of M" line (`BF-OVW-05` REQ-10.1).
+  bool filtering,
+});
 
 /// Builds the ledger list from the three caches, then narrows it.
 ///
@@ -807,6 +847,8 @@ final ledgerRowsProvider = Provider<AsyncValue<LedgerView>>((ref) {
   final filter = ref.watch(ledgerFilterProvider);
 
   final rows = <LedgerRow>[];
+  final settledRows = <LedgerRow>[];
+  final searching = !isBlankQuery(query);
   for (final contact in contactList) {
     // `EC-07` / `BR-36` — one shared matcher, so the ledger and the bank picker
     // cannot disagree about what "matches" means.
@@ -833,22 +875,33 @@ final ledgerRowsProvider = Provider<AsyncValue<LedgerView>>((ref) {
     };
     if (!keep) continue;
 
-    rows.add((
+    final row = (
       contact: contact,
       totals: totals,
       debtCount: theirDebts.length,
       hasOverdue: hasOverdue,
       hasDueSoon: hasDueSoon,
-    ));
+    );
+    // No branch per filter: every filter other than `all` has already dropped
+    // settled contacts above, so for them this simply never fires and the group
+    // stays empty (`AF-02`). Deciding by debt, not by `totals.net == 0`, is what
+    // keeps a netted-to-zero contact in the main list (`REQ-2.2`).
+    if (searching || !DebtCalc.isContactDone(theirDebts, paymentList)) {
+      rows.add(row);
+    } else {
+      settledRows.add(row);
+    }
   }
 
   // Sorted by how much is at stake, largest first — the same order the list had
   // before this provider existed. `abs()` because a large debt matters whichever
-  // direction it runs in (`BR-03`).
+  // direction it runs in (`BR-03`). [settledRows] is left in contact order: every
+  // balance in it is zero, so sorting by amount would mean nothing.
   rows.sort((a, b) => b.totals.net.abs().compareTo(a.totals.net.abs()));
 
   return AsyncData((
     rows: rows,
+    settledRows: settledRows,
     total: contactList.length,
     // Drives the difference between "nobody matches" and "the book is empty" —
     // `EC-01`, and the message the app got wrong twice before.

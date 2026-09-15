@@ -33,6 +33,42 @@ abstract final class DebtCalc {
     return DebtStatus.partial;
   }
 
+  /// Whether [debt] is finished and may be folded out of sight — `BR-48`:
+  /// settled **and not overpaid**, which is exactly `remaining == 0`.
+  ///
+  /// Deliberately **not** `status == DebtStatus.settled`. That is also true of an
+  /// overpaid debt, and an overpaid debt's negative remaining is money still
+  /// hanging between two people (`BR-15`) — tucking it into a collapsed group is
+  /// a quieter version of the very thing that rule forbids.
+  ///
+  /// `== 0` means "paid exactly the principal", never "nothing paid yet",
+  /// because a principal is always positive (`BR-02`).
+  static bool isDone(Debt debt, Iterable<Payment> payments) =>
+      remaining(debt, payments) == 0;
+
+  /// Whether a contact's whole book is finished — `BR-48`: they have **at least
+  /// one** debt, and every one of them, in **both** directions, [isDone].
+  ///
+  /// Pass that one contact's debts; this does not filter by contact.
+  ///
+  /// Decided debt by debt, **never** from the net balance. Two live debts that
+  /// cancel to zero (`OverviewState.nettedToZero`) are someone who still owes and
+  /// is still owed, not someone who has settled up — and this codebase has
+  /// already shipped that mistake once, as a "sạch nợ" label on exactly that
+  /// person. Nor from `OverviewState.allSettled` / "no debts": a contact added a
+  /// minute ago has never owed anything, which is not the same as having paid.
+  static bool isContactDone(
+    Iterable<Debt> theirDebts,
+    Iterable<Payment> payments,
+  ) {
+    var hasAny = false;
+    for (final debt in theirDebts) {
+      if (!isDone(debt, payments)) return false;
+      hasAny = true;
+    }
+    return hasAny;
+  }
+
   /// True when this debt is still owed and its due date has already passed.
   ///
   /// Compared **by date, not by instant**: a debt due today is not yet overdue.

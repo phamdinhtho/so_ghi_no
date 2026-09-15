@@ -11,6 +11,7 @@ near-duplicate.
 | `MoneyText` | An amount, with its debt direction | The main one. See below |
 | `AppCard` | The app's card surface | Use instead of Material `Card`. See below |
 | `AppSectionHeader` | The label over a group of rows or cards | One widget; three screens used to each have their own |
+| `AppCollapseHeader` | A tappable, **counted** row that folds finished things away — "Đã sạch nợ · 3 người" | `BF-OVW-05`. Holds no state and counts nothing: the caller passes the whole sentence. Never folds without a count (`BR-47`). Re-declares `onTap` on its `Semantics` — `excludeSemantics` otherwise swallows the tap action and TalkBack's double-tap does nothing |
 | `DebtStatusBadge` | `đã tất toán` / `quá hạn` / `sắp tới hạn` / `trả một phần` / `chưa trả` | One state at a time, ranked by `BR-38` — settled outranks overdue |
 | `ContactAvatar` | A contact's initial in a coloured circle | Colour is identity only, carries no meaning |
 | `AppEmptyState` | Icon in a disc + title + optional message + optional action | Copy comes from the caller, on purpose |

@@ -17,7 +17,7 @@ Ba khái niệm: `Contact` (đối tác) · `Debt` (khoản nợ, có **chiều*
 **dẫn xuất**, không lưu. Nghiệp vụ đầy đủ ở
 [docs/domain_model.md](docs/domain_model.md).
 
-Trạng thái: v1.0–v1.2 + `BF-PAY-02` đã ship; 8 lát cắt đã đi trọn vòng
+Trạng thái: v1.0–v1.2 + `BF-PAY-02` + `BF-OVW-05` đã ship; 9 lát cắt đã đi trọn vòng
 specs-driven (`node scripts/spec-status.js`), 6 `BF-*` ship theo quy trình rút
 gọn vì lý do lịch sử (xem `specs/README.md`).
 Xem [docs/feature-status.md](docs/feature-status.md).
@@ -81,8 +81,8 @@ lib/
   core/theme/       app_colors, app_typography, app_spacing, app_theme, app_icons,
                     context_ext — NƠI DUY NHẤT được có Color()/TextStyle() literal
                     hay icon glyph (Phosphor) literal
-  core/widgets/     MoneyText, AppCard, AppSectionHeader, DebtStatusBadge,
-                    ContactAvatar, AppEmptyState, AppToast
+  core/widgets/     MoneyText, AppCard, AppSectionHeader, AppCollapseHeader,
+                    DebtStatusBadge, ContactAvatar, AppEmptyState, AppToast
   data/db/          AppDatabase — sqflite open/migrate
   data/models/      Contact, Debt, Payment, AppSettings (@freezed) + enums
   data/repositories/ một repo mỗi bảng, CRUD-only, không import Riverpod
@@ -95,7 +95,7 @@ lib/
 
 ```
 flutter run
-flutter test                    # 724 test (2026-09-05)
+flutter test                    # 767 test (2026-09-15)
 flutter test test/utils/debt_calc_test.dart
 dart analyze
 dart format .

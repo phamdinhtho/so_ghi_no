@@ -192,7 +192,70 @@ void main() {
     final view = c.read(contactLedgerProvider(1)).requireValue!;
     expect(view.outstanding.map((l) => l.debt.id), [3, 1]);
     expect(view.settled.map((l) => l.debt.id), [2]);
+    expect(view.overpaid, isEmpty);
     expect(view.totals.receivable, 2000000);
+  });
+
+  group('BF-OVW-05 — ba nhóm: còn nợ · trả dư · đã xong (BR-48)', () {
+    Future<ContactLedgerView> viewOf(ProviderContainer c) async {
+      await c.read(contactsProvider.future);
+      await c.read(debtsProvider.future);
+      await c.read(paymentsProvider.future);
+      return c.read(contactLedgerProvider(1)).requireValue!;
+    }
+
+    test('AC-OVW-05-04 — khoản TRẢ DƯ vào overpaid, KHÔNG vào settled '
+        '(REQ-9.1, BR-15)', () async {
+      final view = await viewOf(
+        containerWith(
+          debts: [debt(id: 1, principal: 500000)],
+          payments: [payment(id: 1, debtId: 1, amount: 550000)],
+        ),
+      );
+
+      expect(view.overpaid.map((l) => l.debt.id), [1]);
+      expect(view.settled, isEmpty);
+      expect(view.outstanding, isEmpty);
+      // Never clamped on the way through (`BR-15`).
+      expect(view.overpaid.single.figures.remaining, -50000);
+    });
+
+    test('AC-OVW-05-06 — trả ĐÚNG BẰNG gốc vào settled (REQ-9)', () async {
+      final view = await viewOf(
+        containerWith(
+          debts: [debt(id: 1, principal: 500000)],
+          payments: [payment(id: 1, debtId: 1, amount: 500000)],
+        ),
+      );
+
+      expect(view.settled.map((l) => l.debt.id), [1]);
+      expect(view.overpaid, isEmpty);
+    });
+
+    test(
+      'trả một phần ở outstanding, và mỗi khoản nằm trong ĐÚNG MỘT nhóm',
+      () async {
+        final view = await viewOf(
+          containerWith(
+            debts: [
+              debt(id: 4, date: '2026-08-20'), // trả một phần
+              debt(id: 3, date: '2026-08-15', principal: 500000), // trả dư
+              debt(id: 2, date: '2026-08-10'), // đã xong
+              debt(id: 1, date: '2026-08-01'), // chưa trả
+            ],
+            payments: [
+              payment(id: 1, debtId: 4, amount: 100000),
+              payment(id: 2, debtId: 3, amount: 600000),
+              payment(id: 3, debtId: 2, amount: 1000000),
+            ],
+          ),
+        );
+
+        expect(view.outstanding.map((l) => l.debt.id), [4, 1]);
+        expect(view.overpaid.map((l) => l.debt.id), [3]);
+        expect(view.settled.map((l) => l.debt.id), [2]);
+      },
+    );
   });
 
   test('bỏ qua khoản của đối tác khác', () async {

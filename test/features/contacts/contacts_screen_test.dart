@@ -116,6 +116,16 @@ void main() {
         ],
       );
 
+      // Changed on purpose by `BF-OVW-05` (2026-09-15): a fully settled contact
+      // now sits inside the folded "Đã sạch nợ" group, so their row — and its
+      // label — only shows once the group is opened. The label rule this test
+      // guards is unchanged.
+      expect(find.text('Đã sạch nợ · 1 người'), findsOneWidget);
+      expect(find.text('sạch nợ'), findsNothing);
+
+      await tester.tap(find.text('Đã sạch nợ · 1 người'));
+      await tester.pumpAndSettle();
+
       expect(find.text('sạch nợ'), findsOneWidget);
       expect(find.text('bù trừ'), findsNothing);
     });
@@ -182,5 +192,122 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('bù trừ'), findsOneWidget);
+  });
+
+  // -------------------------------------------------------------------------
+  // BF-OVW-05 — nhóm "Đã sạch nợ" trên màn
+  // -------------------------------------------------------------------------
+  group('BF-OVW-05 — nhóm "Đã sạch nợ"', () {
+    const anhBa = Contact(id: 2, name: 'Anh Ba', colorIndex: 1, createdAt: 0);
+    const chuNam = Contact(id: 3, name: 'Chú Năm', colorIndex: 2, createdAt: 0);
+
+    Payment paid(int id, int debtId, int amount) => Payment(
+      id: id,
+      debtId: debtId,
+      amount: amount,
+      date: '2026-08-10',
+      createdAt: 0,
+    );
+
+    testWidgets(
+      'AC-OVW-05-08 — sổ ai cũng trả xong: "Không còn ai nợ", KHÔNG phải '
+      '"Không có đối tác nào khớp" (regression)',
+      (tester) async {
+        when(() => contactRepo.getAll()).thenAnswer((_) async => [chiHoa]);
+        await pump(
+          tester,
+          debts: [debt(id: 1)],
+          payments: [paid(1, 1, 1000000)],
+        );
+
+        expect(find.text('Không còn ai nợ'), findsOneWidget);
+        expect(find.text('Đã sạch nợ · 1 người'), findsOneWidget);
+        // The lie this would have told once `rows` became empty: the book is
+        // not being narrowed by anything.
+        expect(find.text('Không có đối tác nào khớp'), findsNothing);
+        expect(find.text('Chưa có ai trong sổ'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'AC-OVW-05-01 — người còn nợ ở trên, nhóm đếm đúng số người, chạm mở ra '
+      'thấy từng người (REQ-3.1, REQ-4)',
+      (tester) async {
+        when(
+          () => contactRepo.getAll(),
+        ).thenAnswer((_) async => [chiHoa, anhBa, chuNam]);
+        await pump(
+          tester,
+          debts: [
+            debt(id: 1, contactId: 1), // Chi Hoa — còn nợ
+            debt(id: 2, contactId: 2), // Anh Ba — trả xong
+            debt(id: 3, contactId: 3), // Chú Năm — trả xong
+          ],
+          payments: [paid(1, 2, 1000000), paid(2, 3, 1000000)],
+        );
+
+        expect(find.text('Chi Hoa'), findsOneWidget);
+        expect(find.text('Đã sạch nợ · 2 người'), findsOneWidget);
+        expect(find.text('Anh Ba'), findsNothing);
+        expect(find.text('Chú Năm'), findsNothing);
+        expect(find.text('Không còn ai nợ'), findsNothing);
+
+        await tester.tap(find.text('Đã sạch nợ · 2 người'));
+        await tester.pumpAndSettle();
+        expect(find.text('Anh Ba'), findsOneWidget);
+        expect(find.text('Chú Năm'), findsOneWidget);
+
+        // AF-03 — tap again folds it back, and the count stays.
+        await tester.tap(find.text('Đã sạch nợ · 2 người'));
+        await tester.pumpAndSettle();
+        expect(find.text('Anh Ba'), findsNothing);
+        expect(find.text('Đã sạch nợ · 2 người'), findsOneWidget);
+      },
+    );
+
+    testWidgets('REQ-3.2 — không ai sạch nợ thì không có dòng nhóm', (
+      tester,
+    ) async {
+      await pump(tester, debts: [debt(id: 1)]);
+      expect(find.textContaining('Đã sạch nợ'), findsNothing);
+    });
+
+    testWidgets(
+      'AC-OVW-05-07 — tất toán khoản cuối thì người đó vào nhóm NGAY (REQ-8)',
+      (tester) async {
+        when(
+          () => contactRepo.getAll(),
+        ).thenAnswer((_) async => [chiHoa, anhBa]);
+        await pump(
+          tester,
+          debts: [debt(id: 1, contactId: 1), debt(id: 2, contactId: 2)],
+          payments: [paid(1, 2, 1000000)],
+        );
+        expect(find.text('Đã sạch nợ · 1 người'), findsOneWidget);
+
+        when(
+          () => paymentRepo.create(
+            debtId: any(named: 'debtId'),
+            amount: any(named: 'amount'),
+            date: any(named: 'date'),
+            note: any(named: 'note'),
+          ),
+        ).thenAnswer((_) async => paid(9, 1, 1000000));
+        when(
+          () => paymentRepo.getAll(),
+        ).thenAnswer((_) async => [paid(1, 2, 1000000), paid(9, 1, 1000000)]);
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(ContactsScreen)),
+        );
+        await container
+            .read(paymentsProvider.notifier)
+            .add(debtId: 1, amount: 1000000, date: '2026-08-24');
+        await tester.pumpAndSettle();
+
+        expect(find.text('Đã sạch nợ · 2 người'), findsOneWidget);
+        expect(find.text('Không còn ai nợ'), findsOneWidget);
+      },
+    );
   });
 }
