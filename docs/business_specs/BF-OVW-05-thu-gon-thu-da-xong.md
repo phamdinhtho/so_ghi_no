@@ -166,6 +166,19 @@ tính năng là thu gọn, không phải xoá. Xoá hàng loạt vẫn nằm ngo
   - **When** người dùng mở Sổ nợ
   - **Then** đối tác đó hiện ở phần chính, **không** bị gom
 
+- **AC-OVW-05-11**
+  - **Given** một đối tác có một khoản **cho vay** còn nợ 300.000 và một khoản **đi vay**
+    còn nợ 300.000 — số dư ròng của họ bằng 0
+  - **When** người dùng mở Sổ nợ
+  - **Then** đối tác đó hiện ở phần chính, **không** bị gom — cả hai khoản vẫn đang
+    còn nợ, và số dư ròng bằng 0 **không** có nghĩa là sạch nợ (`BR-48`, `BR-21`)
+
+📌 **`AC-OVW-05-11` thêm 2026-09-15**, sau khi bảng trace của
+`specs/collapse_settled/requirements.md` chỉ nối được ca này về `-10` một cách gián
+tiếp. Nghiệp vụ đã đúng từ đầu (`BR-48` xét từng khoản), nhưng đây là bẫy
+implementation có xác suất cao nhất: code quyết theo **số dư ròng** sẽ gom nhầm một
+người vẫn đang nợ cả hai chiều. Một tiêu chí riêng thì có một test riêng.
+
 ## 9. Liên quan
 
 - `BF-OVW-02` — **mở rộng**: sổ của một đối tác vốn đã tách phần còn nợ và phần đã
