@@ -286,6 +286,34 @@ lại sự thật thì không được cãi lại thoả thuận đó.
 ⚠️ **Hệ quả phải biết trước**: trả một phần tổng nợ thì **không khoản nào tất toán**
 — mọi khoản cùng lùi lại một ít. Đó là cái người dùng nhìn thấy, và là cái giá của
 việc không khoản nào bị bỏ qua. Chủ dự án chốt 2026-09-07 sau khi được nêu rõ điểm này.
+
+## Thu gọn thứ đã xong
+
+**BR-47** — Thứ đã xong (`BR-48`) chỉ được **thu gọn** dưới một dòng **có đếm** —
+"Đã sạch nợ · 3 người", "Đã tất toán · 8 khoản" — mở ra được bằng **một** chạm.
+Nó **không bao giờ** biến mất khỏi danh sách. Mở app lên luôn thu gọn lại (trạng thái
+mở không ghi nhớ). Khi đang có từ khoá tìm kiếm thì **không gom**: mọi thứ khớp từ
+khoá hiện ra như nhau.
+*Vì sao có đếm, không ẩn hẳn*: `BR-35` — một sổ trông thiếu người thì trông giống
+hệt một sổ mất dữ liệu. Dòng đếm là thứ biến "khuất" thành "gọn".
+*Nó áp `BR-35` thế nào*: `BR-35` nói mở app lên "luôn thấy cả sổ". Với thu gọn, "cả
+sổ" nghĩa là **mọi người và mọi khoản đều được đếm và tới được trong một chạm** —
+không phải mọi dòng đều bày ra. Ghi rõ vì đây là chỗ hai luật chạm nhau, chốt
+2026-09-15.
+*Vì sao tìm kiếm tắt việc gom*: người gõ một cái tên là đang tìm **người đó**. Bắt họ
+mở thêm một nhóm mới thấy kết quả là làm tìm kiếm trả lời sai câu hỏi.
+
+**BR-48** — "Đã xong" nghĩa là:
+- **một khoản**: đã tất toán **và không trả dư**;
+- **một đối tác**: có **ít nhất một** khoản, và **mọi** khoản ở **cả hai chiều** đều
+  đã xong theo nghĩa trên.
+
+Đối tác **chưa có khoản nào** không phải "đã xong".
+*Vì sao loại trả dư*: khoản trả dư có số còn lại **âm** — một khoản tiền còn treo
+giữa hai người. Thu nó vào chỗ khuất là phiên bản nhẹ của đúng thứ `BR-15` cấm: làm
+mất tiền của người dùng một cách im lặng.
+*Vì sao loại người chưa có khoản*: *chưa từng nợ* khác *đã trả xong*. Thêm một người
+rồi thấy người đó biến vào nhóm "đã sạch nợ" thì trông như app nuốt mất người vừa thêm.
 *Vì sao*: xin lại một quyền đã bị từ chối là cách app đánh mất thiện chí nhanh nhất,
 và ở app này nó còn vô nghĩa — `BF-DEBT-03` đã hiển thị đủ thông tin về hạn ngay
 trong app. Thông báo là **tiện thêm**, không phải điều kiện để dùng sổ.

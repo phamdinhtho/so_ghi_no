@@ -78,12 +78,12 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 🔴 **Bump trước, code sau — nên `pubspec.yaml` đang đi trước nội dung.** Chủ dự án
 bump sớm 2026-09-15 để khoá số cho bản kế tiếp. Hệ quả phải nhớ: `lib/` ở HEAD vẫn
-**giống hệt** `1.1.0+3` cho tới khi `BF-PAY-03` land. **Không build `.aab` và không
+**giống hệt** `1.1.0+3` về hành vi cho tới khi `BF-OVW-05` land. **Không build `.aab` và không
 upload** trước lúc đó — một bản `1.2.0` không có gì mới sẽ **tiêu mất `versionCode 4`**
 (không dùng lại được, luật 2 ở trên) cho một lần upload tester không thấy khác gì,
 và đó đúng là kiểu "bản cập nhật cho có" mà đơn Production bị soi.
 
-📌 Nếu cuối cùng bản kế tiếp **không** chứa `BF-PAY-03` (ví dụ chỉ sửa lỗi cho kịp
+📌 Nếu cuối cùng bản kế tiếp **không** chứa tính năng mới nào (ví dụ chỉ sửa lỗi cho kịp
 hạn 20/09), sửa `versionName` về `1.1.1` trước khi build — `versionCode 4` giữ
 nguyên vì chưa upload thì chưa tiêu.
 
@@ -94,7 +94,7 @@ khoản — không có đường chia một số tiền cho nhiều khoản.
 
 | | |
 |---|---|
-| Mã dự kiến | `BF-PAY-03` — file `BF-*` ✅ · spec 3 gate ✅ (2026-09-07) · code **0/19 task** |
+| Nội dung | **`BF-OVW-05`** thu gọn thứ đã xong (tester #3) — **chốt 2026-09-15 làm trước** vì nhỏ, chắc kịp. `BF-PAY-03` (tester #2, code 1/19) sang **`1.3.0+5`** |
 | Hạn mềm | ≈ **2026-09-20** — để có ít nhất một bản nằm **trong** cửa sổ 14 ngày (bắt đầu ≈ 09/09); xem [release-checklist.md](release-checklist.md) § Trạng thái |
 | Bậc dự kiến | **MINOR** (người dùng thấy thao tác mới) |
 | Vì thế số dự kiến | `1.2.0+4`, **không** phải `1.1.1+4` như bảng nhịp ghi |

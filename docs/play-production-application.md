@@ -36,10 +36,10 @@ tính một bản đẩy **trước** khi đủ 12 người hay không — nhưn
 đặt cược vào cách đếm có lợi.
 
 Việc cụ thể: đẩy **ít nhất một bản** lên Closed testing trước ≈ **2026-09-20**
-(chừa ngày cho Google duyệt bản cập nhật trước ngày thứ 14). Ứng viên là `BF-PAY-03`
-— đúng thứ tester #2 hỏi, spec đã xong, `specs/split_payment/` 0/19 task. Nếu 19 task
-không kịp thì một bản nhỏ hơn **có thật** vẫn tốt hơn 0 bản — nhưng không phải bản
-rỗng chỉ để tăng số.
+(chừa ngày cho Google duyệt bản cập nhật trước ngày thứ 14). **Chốt 2026-09-15**: bản
+đó là `BF-OVW-05` (thu gọn thứ đã xong, tester #3) — chọn vì **nhỏ và chắc kịp**, không
+vì quan trọng hơn. `BF-PAY-03` (tester #2, code 1/19) đi ngay sau, và nếu kịp trước
+ngày thứ 14 thì thành bản thứ hai trong cửa sổ. Không phải bản rỗng chỉ để tăng số.
 
 ⚠️ **Phần lớn đơn này KHÔNG viết trước được, và đó không phải sự lười.** Sáu
 trong chín ô hỏi về **những việc đã xảy ra** trong đợt test: tester phản hồi
@@ -67,7 +67,8 @@ chỉnh rồi chờ. Đó là kịch bản đã trượt.
 |---|---|---|---|
 | ✅ `1.0.0+2` | **Đã upload 2026-08-29** | Toàn bộ tính năng hiện có | Bản mở màn. Đồng hồ 14 ngày tính từ khi **đủ tester opt-in**, không phải từ lúc upload |
 | ✅ `1.1.0+3` | **Đã phát hành 2026-09-07** | `BF-PAY-02` tất toán nhiều khoản (**tester yêu cầu**) · `BF-OVW-02` đóng nốt `AF-03` (nút *Ghi nợ* **trong** sổ đối tác) · `BF-DEBT-02` bấm tới được · sửa lỗi tràn dòng (`3c8d284`) · câu "file xuất là bản chụp" ở Cài đặt | 724/724 test, Google đã duyệt. Đi cùng **cả hai loại**: một lỗi *tự tìm ra* + một thứ **tester nói ra** |
-| `1.2.0+4` | 🔴 **Hạn mềm ≈ 2026-09-20** | Chia **một số tiền tuỳ ý** cho nhiều khoản của cùng một người — `BF-PAY-03`. Spec **xong cả 3 gate** 2026-09-07 (`specs/split_payment/`), code **0/19 task** | Phản hồi tester **#2**. Là bản **đầu tiên nằm trong** cửa sổ 14 ngày (bắt đầu ≈ 09/09) — xem cảnh báo dưới bảng trạng thái. MINOR vì người dùng thấy thao tác mới |
+| `1.2.0+4` | 🔴 **Hạn mềm ≈ 2026-09-20** | **`BF-OVW-05`** thu gọn thứ đã xong — nhỏ, không ghi tiền, chưa có `specs/` | Phản hồi tester **#3**. Chen lên trước vì chắc kịp hơn: là bản **đầu tiên nằm trong** cửa sổ 14 ngày (bắt đầu ≈ 09/09) |
+| `1.3.0+5` | Nếu kịp: trước ngày thứ 14 (≈ 23/09) | **`BF-PAY-03`** chia một số tiền cho nhiều khoản — spec 3 gate xong, code **1/19** | Phản hồi tester **#2**. Kịp thì là bản **thứ hai** trong cửa sổ — mẫu đã đậu của app kia có 4 |
 | `1.2.0+5` | ~Ngày 11–13 | `BF-SET-02` khoá app bằng PIN / sinh trắc học | Roadmap v1.3. Sổ nợ là dữ liệu nhạy cảm về mặt xã hội nên đây là tính năng riêng tư thật |
 
 📌 **Đổi so với kế hoạch 2026-08-29**: `AF-03` từng được xếp riêng vào `1.1.0+4`
@@ -202,12 +203,13 @@ Cần bằng chứng cụ thể: họ dùng qua mấy bản, chạm những nhó
 Mẫu đã đậu của app kia mở bằng `Yes, this round.` và liệt kê **tên tính năng
 thật**, không khen chung chung.
 
-### 1.4 Feedback nhận được và cách thu — 🟡 đã có **2** mẩu thật (2026-09-07)
+### 1.4 Feedback nhận được và cách thu — 🟡 đã có **3** mẩu thật (cập nhật 2026-09-15)
 
 | # | Ngày | Tester nói gì | Đã làm gì |
 |---|---|---|---|
 | 1 | trước 2026-09-01 | Muốn tất toán **nhiều khoản cùng lúc** thay vì bấm từng khoản | ✅ `BF-PAY-02`, ship trong `1.1.0+3` (07/09) |
-| 2 | 2026-09-07 | Một người có nhiều khoản trả **một số tiền tuỳ ý** — phải mở từng khoản gõ tay | ⏳ Mã dự kiến `BF-PAY-03`, xếp vào bản kế tiếp |
+| 2 | 2026-09-07 | Một người có nhiều khoản trả **một số tiền tuỳ ý** — phải mở từng khoản gõ tay | ⏳ `BF-PAY-03` — spec xong 3 gate, code 1/19 task (2026-09-15), nhắm `1.2.0+4` trước ≈ 20/09 |
+| 3 | 2026-09-15 | Hỏi app **có tính năng xoá lịch sử nợ không** | 📄 `BF-OVW-05` — nhu cầu thật là **sổ gọn**, nên làm **thu gọn thứ đã xong**, không xoá dữ liệu. Làm **trước** `BF-PAY-03` để chắc có bản trong cửa sổ 14 ngày |
 
 Nháp:
 
