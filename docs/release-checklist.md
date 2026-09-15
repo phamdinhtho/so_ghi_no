@@ -388,13 +388,13 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 | | |
 |---|---|
-| Ngày | 2026-09-07 |
+| Ngày | 2026-09-15 |
 | Đã lên Play? | 🟡 **Closed testing** — `1.1.0+3` phát hành 2026-09-07 (Google đã duyệt); trước đó `1.0.0+2` 2026-08-29. Chưa có Production |
 | `pubspec.yaml` | ✅ `1.1.0+3` — **đã phát hành 2026-09-07**; `.aab` lưu ở `play-store-assets/v1.1.0/so_ghi_no-1.1.0+3.aab`. Chưa bump tiếp: kiểm 2026-09-07 **không có code mới** sau bản này |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
-| Quyền Production | 🔴 **theo TỪNG APP** — phải chạy lại 12 tester × 14 ngày (xác nhận 2026-08-29) |
+| Quyền Production | 🟡 **theo TỪNG APP** (xác nhận 2026-08-29). Tiến độ 2026-09-15: ✅ 12 tester opt-in · ⏳ **6 / 14 ngày** · sớm nhất nộp đơn ≈ **2026-09-23** |
 | App trong Console | ✅ đã tạo 2026-08-29 |
 | Privacy policy URL | ✅ https://so-ghi-no-lyart.vercel.app (Vercel, 2026-08-29) |
 | Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship, cộng `BF-PAY-02` lấy sớm từ v1.3 (xem [feature-status.md](feature-status.md)) |
@@ -409,14 +409,22 @@ Chi tiết + bản nháp cho ô 1.4 / 3.1 của đơn:
 [play-production-application.md](play-production-application.md) — **viết lại lúc
 còn nhớ, đừng đợi tới lúc nộp.**
 
-🔴 **Đường găng vẫn là 12 tester.** Đồng hồ 14 ngày **chưa chạy**: đã có người
-opt-in nhưng chưa đủ 12, mà bộ đếm tính từ lúc đủ và **giữ liên tục**. Một bản tốt
-trên track không thay được số người thật sự cài và dùng.
+✅ **Đủ 12 tester — đồng hồ đang chạy.** Console 2026-09-15: 12 người opt-in
+liên tục **6 ngày**, tức bắt đầu ≈ 2026-09-09. Ngày thứ 14 ≈ **2026-09-23**.
 
-⚠️ **Bản kế tiếp (`1.1.1+4`) đang trống có chủ ý.** Ô ngày 7–9 chỉ lấp bằng phản
-hồi tester tiếp theo. Kiểm 2026-09-07: **không có code mới** sau `1.1.0+3`
-(`git diff c359666..HEAD` trên `lib/` `test/` `android/` rỗng), nên chưa có gì để
-bump — và đừng ship một bản chỉ để cho có: nó phải trả lời được *"tester nói gì,
+🔴 **Đường găng bây giờ đổi thành hai thứ khác:**
+
+1. **Chưa có bản cập nhật nào nằm trong cửa sổ 14 ngày.** `1.1.0+3` lên track 07/09,
+   trước khi đủ 12 người. Đẩy ít nhất một bản trước ≈ **2026-09-20** — ứng viên là
+   `BF-PAY-03` (`specs/split_payment/`, 0/19 task). Chi tiết ở
+   [play-production-application.md](play-production-application.md).
+2. **Đứng đúng ngưỡng 12/12, không dư ai.** Một người rời nhóm là bộ đếm về 0. Mời
+   thêm 2–3 người ngay.
+
+⚠️ **Bản kế tiếp là `1.2.0+4` và đã có nội dung thật**: `BF-PAY-03` chia một số tiền
+cho nhiều khoản, từ phản hồi tester #2. Spec xong 3 gate 2026-09-07, code chưa bắt
+đầu. Nếu không kịp trước ≈ 20/09 thì một bản nhỏ hơn **có thật** vẫn tốt hơn 0 bản —
+nhưng đừng ship một bản rỗng chỉ để cho có: nó phải trả lời được *"tester nói gì,
 bạn sửa gì"*.
 
 📌 Kế hoạch nhịp phát hành trong 14 ngày ở

@@ -83,7 +83,8 @@ khoản — không có đường chia một số tiền cho nhiều khoản.
 
 | | |
 |---|---|
-| Mã dự kiến | `BF-PAY-03` — **chưa có file `BF-*`, chưa có spec, chưa được code** |
+| Mã dự kiến | `BF-PAY-03` — file `BF-*` ✅ · spec 3 gate ✅ (2026-09-07) · code **0/19 task** |
+| Hạn mềm | ≈ **2026-09-20** — để có ít nhất một bản nằm **trong** cửa sổ 14 ngày (bắt đầu ≈ 09/09); xem [release-checklist.md](release-checklist.md) § Trạng thái |
 | Bậc dự kiến | **MINOR** (người dùng thấy thao tác mới) |
 | Vì thế số dự kiến | `1.2.0+4`, **không** phải `1.1.1+4` như bảng nhịp ghi |
 

@@ -12,13 +12,34 @@ Là mục cuối của [release-checklist.md](release-checklist.md) § A1.
 
 | | |
 |---|---|
-| Ngày | 2026-09-07 |
+| Ngày | 2026-09-15 |
 | Bản trên Closed testing | ✅ **`1.1.0+3`** — phát hành 2026-09-07, Google đã duyệt (trước đó `1.0.0+2`, 2026-08-29) |
-| Số bản đã đẩy trong đợt | **2** — và bản thứ hai sửa theo phản hồi tester |
-| Số tester đã opt-in | 🔴 **chưa đủ 12** — đã có người vào, chưa chốt con số chính xác ⚠️ điền số thật vào đây |
-| Ngày bắt đầu đếm 14 ngày | — **chưa chạy**, vì bộ đếm tính từ lúc đủ 12 người và giữ liên tục |
-| Ngày nộp đơn dự kiến | — (sớm nhất: ngày đủ 12 tester + 14 ngày) |
+| Số bản đã đẩy trong đợt | **2** — và bản thứ hai sửa theo phản hồi tester. ⚠️ Nhưng **cả hai đều trước** cửa sổ 14 ngày, xem cảnh báo dưới bảng |
+| Số tester đã opt-in | ✅ **12 / 12**, liên tục **6 ngày** (Console, 2026-09-15) |
+| Ngày bắt đầu đếm 14 ngày | ≈ **2026-09-09** — suy ngược từ "6 ngày" ngày 15/09, **đối chiếu Console**, đừng tin phép trừ này hơn con số Google hiện |
+| Ngày nộp đơn dự kiến | Sớm nhất ≈ **2026-09-23** (ngày thứ 14). `so_cham_cong` nộp **đúng** ngày thứ 14 và được duyệt trong ngày |
+| Bản đẩy **trong** cửa sổ 14 ngày | 🔴 **0** tính tới 2026-09-15 — còn ≈ 8 ngày |
 | Nội dung 9 ô | 🟡 ô **1.4** và **3.1** đã có nháp thật đầu tiên; 1.3 vẫn chờ hết đợt |
+
+**Ba điều kiện mở khoá nút *Đăng ký phát hành công khai*** — chép từ Console 2026-09-15:
+
+| Điều kiện | |
+|---|---|
+| Xuất bản một bản phát hành cho thử nghiệm khép kín | ✅ |
+| Có ít nhất 12 người kiểm thử chọn tham gia thử nghiệm khép kín | ✅ 12 |
+| Chạy thử nghiệm khép kín với ít nhất 12 người kiểm thử trong tối thiểu 14 ngày | ⏳ **6 / 14** |
+
+🔴 **Cảnh báo quan trọng nhất của đợt này: trong cửa sổ 14 ngày chưa có bản cập
+nhật nào.** `1.1.0+3` phát hành 07/09, cửa sổ bắt đầu ≈ 09/09. Chưa rõ Google có
+tính một bản đẩy **trước** khi đủ 12 người hay không — nhưng vòng 2 **đậu** của
+`so_cham_cong` có **4 bản nằm trong** cửa sổ, còn vòng 1 **trượt** có **0**. Đừng
+đặt cược vào cách đếm có lợi.
+
+Việc cụ thể: đẩy **ít nhất một bản** lên Closed testing trước ≈ **2026-09-20**
+(chừa ngày cho Google duyệt bản cập nhật trước ngày thứ 14). Ứng viên là `BF-PAY-03`
+— đúng thứ tester #2 hỏi, spec đã xong, `specs/split_payment/` 0/19 task. Nếu 19 task
+không kịp thì một bản nhỏ hơn **có thật** vẫn tốt hơn 0 bản — nhưng không phải bản
+rỗng chỉ để tăng số.
 
 ⚠️ **Phần lớn đơn này KHÔNG viết trước được, và đó không phải sự lười.** Sáu
 trong chín ô hỏi về **những việc đã xảy ra** trong đợt test: tester phản hồi
@@ -46,7 +67,7 @@ chỉnh rồi chờ. Đó là kịch bản đã trượt.
 |---|---|---|---|
 | ✅ `1.0.0+2` | **Đã upload 2026-08-29** | Toàn bộ tính năng hiện có | Bản mở màn. Đồng hồ 14 ngày tính từ khi **đủ tester opt-in**, không phải từ lúc upload |
 | ✅ `1.1.0+3` | **Đã phát hành 2026-09-07** | `BF-PAY-02` tất toán nhiều khoản (**tester yêu cầu**) · `BF-OVW-02` đóng nốt `AF-03` (nút *Ghi nợ* **trong** sổ đối tác) · `BF-DEBT-02` bấm tới được · sửa lỗi tràn dòng (`3c8d284`) · câu "file xuất là bản chụp" ở Cài đặt | 724/724 test, Google đã duyệt. Đi cùng **cả hai loại**: một lỗi *tự tìm ra* + một thứ **tester nói ra** |
-| `1.1.1+4` **hoặc `1.2.0+4`** | ~Ngày 7–9 | 🟢 **Đã có nội dung 2026-09-07**: chia **một số tiền tuỳ ý** cho nhiều khoản của cùng một người — mã dự kiến `BF-PAY-03`, chưa có file `BF-*`, chưa có spec | Phản hồi tester **#2**. Nếu làm `BF-PAY-03` thì bậc là **MINOR** → số thật là `1.2.0+4`; xem [versioning.md](versioning.md) § Đang chờ. Đây là vòng feedback thứ **2** — mẫu đã đậu của app kia có **4** bản |
+| `1.2.0+4` | 🔴 **Hạn mềm ≈ 2026-09-20** | Chia **một số tiền tuỳ ý** cho nhiều khoản của cùng một người — `BF-PAY-03`. Spec **xong cả 3 gate** 2026-09-07 (`specs/split_payment/`), code **0/19 task** | Phản hồi tester **#2**. Là bản **đầu tiên nằm trong** cửa sổ 14 ngày (bắt đầu ≈ 09/09) — xem cảnh báo dưới bảng trạng thái. MINOR vì người dùng thấy thao tác mới |
 | `1.2.0+5` | ~Ngày 11–13 | `BF-SET-02` khoá app bằng PIN / sinh trắc học | Roadmap v1.3. Sổ nợ là dữ liệu nhạy cảm về mặt xã hội nên đây là tính năng riêng tư thật |
 
 📌 **Đổi so với kế hoạch 2026-08-29**: `AF-03` từng được xếp riêng vào `1.1.0+4`
@@ -101,11 +122,15 @@ chạy **trên máy tester có sổ nợ thật**. Đừng né như app kia đã
 
 ## Tuyển tester — việc phải bắt đầu trước tiên
 
-- [ ] Gom **≥12 người** có tài khoản Google, sẵn sàng **giữ opt-in liên tục 14
+- [x] ✅ **2026-09-15: 12 người, liên tục 6 ngày** (Console). Gom **≥12 người** có tài khoản Google, sẵn sàng **giữ opt-in liên tục 14
       ngày** (rời nhóm giữa chừng là reset bộ đếm).
-- [ ] Tạo email list trong Console: **Test and release → Testing → Closed
+- [x] Tạo email list trong Console: **Test and release → Testing → Closed
       testing → Testers**.
 - [ ] Gửi link opt-in, **xác nhận từng người đã bấm vào và cài được**.
+      🟡 Nửa đầu xong: Console đếm **12 opt-in**. Nửa sau **chưa kiểm**: opt-in
+      không có nghĩa là đã cài và đang dùng — và 12 người opt-in rồi để đó chính
+      là lý do từ chối số một (*"Testers were not engaged"*). Hỏi từng người một
+      câu cụ thể về app (đã ghi được khoản nào chưa?) thay vì "cài chưa?".
 
 ⚠️ **Nói trước với họ: đừng đi tìm app trong CH Play, sẽ không thấy.** App ở
 closed testing **không được index cho tìm kiếm công khai** — [tài liệu Play
@@ -133,6 +158,11 @@ bằng tài khoản này rồi tải bằng tài khoản khác. Cả ba đều k
 
 📌 12 là số **tối thiểu**. Mời dư vài người, vì chỉ cần một người gỡ app là
 tụt xuống dưới ngưỡng.
+
+⚠️ **Hiện đang đứng đúng ở ngưỡng: 12 / 12, không dư ai.** Một người rời nhóm
+trước ≈ 2026-09-23 là bộ đếm về 0 và chạy lại 14 ngày. Mời thêm 2–3 người **ngay**
+— người mới opt-in không làm hỏng bộ đếm của 12 người đang có, còn thiếu một người
+thì có.
 
 📌 App này dễ tuyển hơn `so_cham_cong` ở một điểm: **không cần tài khoản, không
 cần dữ liệu công ty**. Ai cho bạn bè vay tiền hoặc đang nợ ai đó đều dùng thật
