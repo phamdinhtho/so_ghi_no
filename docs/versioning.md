@@ -74,40 +74,36 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-### `1.2.0+4` — MINOR, bump 2026-09-15, **chưa build**
-
-🔴 **Bump trước, code sau — nên `pubspec.yaml` đang đi trước nội dung.** Chủ dự án
-bump sớm 2026-09-15 để khoá số cho bản kế tiếp. Hệ quả phải nhớ: `lib/` ở HEAD vẫn
-**giống hệt** `1.1.0+3` về hành vi cho tới khi `BF-OVW-05` land — ✅ **đã land 2026-09-15** (767/767 test). Chủ dự án quyết **bỏ bước bấm tay trên máy ảo** cho bản này (2026-09-15), chỉ dựa vào unit + widget test — sẵn sàng build. **Không build `.aab` và không
-upload** trước lúc đó — một bản `1.2.0` không có gì mới sẽ **tiêu mất `versionCode 4`**
-(không dùng lại được, luật 2 ở trên) cho một lần upload tester không thấy khác gì,
-và đó đúng là kiểu "bản cập nhật cho có" mà đơn Production bị soi.
-
-📌 Nếu cuối cùng bản kế tiếp **không** chứa tính năng mới nào (ví dụ chỉ sửa lỗi cho kịp
-hạn 20/09), sửa `versionName` về `1.1.1` trước khi build — `versionCode 4` giữ
-nguyên vì chưa upload thì chưa tiêu.
-
-**Phản hồi tester #2 — 2026-09-07**: một người có **nhiều khoản** trả **một số
-tiền tuỳ ý** không khớp khoản nào. Hiện phải mở từng khoản gõ tay và tự cộng
-trừ: `BF-PAY-01` chỉ ghi cho **một** khoản, `BF-PAY-02` chỉ tất toán **trọn**
-khoản — không có đường chia một số tiền cho nhiều khoản.
+### `1.2.0+4` — MINOR, **đã build + verify 2026-09-15**, chưa upload
 
 | | |
 |---|---|
-| Nội dung | **`BF-OVW-05`** thu gọn thứ đã xong (tester #3) — **chốt 2026-09-15 làm trước** vì nhỏ, chắc kịp. `BF-PAY-03` (tester #2, code 1/19) sang **`1.3.0+5`** |
-| Hạn mềm | ≈ **2026-09-20** — để có ít nhất một bản nằm **trong** cửa sổ 14 ngày (bắt đầu ≈ 09/09); xem [release-checklist.md](release-checklist.md) § Trạng thái |
-| Bậc dự kiến | **MINOR** (người dùng thấy thao tác mới) |
-| Vì thế số dự kiến | `1.2.0+4`, **không** phải `1.1.1+4` như bảng nhịp ghi |
+| File | `play-store-assets/v1.2.0/so_ghi_no-1.2.0+4.aab` (49.9 MB) |
+| Build từ | commit `390907f` |
+| Chữ ký | ✅ `jar verified` · keystore release `CN=So Ghi No` |
+| Trong manifest | `package=com.soghino.so_ghi_no` · `versionCode=4` · `versionName=1.2.0` · 3 quyền như `1.1.0+3`, **không** `INTERNET` |
+| Test | 767/767 · `dart analyze` sạch |
+| Bấm tay máy ảo | ⛔ **bỏ** theo quyết định chủ dự án 2026-09-15 — ngoại lệ có lý do ở [release-checklist.md](release-checklist.md) bước 3b |
+| Release notes | ⏳ **chưa soạn** — `play-store-listing/v1.2.0.md` |
+| Upload | ⏳ **chưa** — hạn mềm ≈ **2026-09-20**, là bản **đầu tiên** nằm trong cửa sổ 14 ngày của closed testing |
 
-📌 **Bảng nhịp phát hành ghi `1.1.1+4` cho ô ngày 7–9 là ghi theo giả định bản
-đó chỉ sửa lỗi.** Nếu nội dung là `BF-PAY-03` thì bậc phải lên MINOR — đúng bài
-học đã gặp ở `1.0.1+3` → `1.1.0+3`. `versionCode` vẫn `4`: nó chỉ cần tăng.
-Chốt số thật lúc bump, và sửa lại bảng nhịp cho khớp.
+Nội dung so với `1.1.0+3`:
 
-📌 **Kiểm 2026-09-07: không có code mới sau `1.1.0+3`.**
-`git diff c359666..HEAD` trên `lib/` `test/` `pubspec.yaml` `android/` ra rỗng —
-commit duy nhất sau lúc build `.aab` là `1b96d02`, toàn docs/specs/ADR. Nên `lib/`
-ở HEAD **đúng bằng** thứ đang chạy trên máy tester, và chưa có gì để bump.
+| Nội dung | Bậc | Nguồn |
+|---|---|---|
+| `BF-OVW-05` — Sổ nợ thu gọn người đã sạch nợ, sổ đối tác thu gọn khoản đã tất toán; khoản trả dư có đoạn riêng luôn hiện | **MINOR** | `specs/collapse_settled/` · phản hồi tester **#3** |
+| TalkBack chạm đúp mở được nhóm thu gọn | nằm trong `BF-OVW-05` | lỗi tìm ra lúc viết test |
+| `DebtCalc.splitOrder` | không đổi hành vi — chưa có caller | T1 của `specs/split_payment/` |
+
+📌 **Lịch sử của số này.** Bump 2026-09-15 **trước** khi có code, ban đầu dành cho
+`BF-PAY-03`; cùng ngày đổi nội dung thành `BF-OVW-05` vì nhỏ và chắc kịp hạn
+(commit `be0d674`). Số vẫn đúng vì cả hai đều MINOR. `BF-PAY-03` (tester #2) sang
+**`1.3.0+5`**. Giữa lúc bump và lúc có code, docs cấm build — một `1.2.0` không có gì
+mới sẽ tiêu mất `versionCode 4` cho một bản tester không thấy khác gì.
+
+📌 Bảng nhịp phát hành từng ghi `1.1.1+4` cho ô ngày 7–9, theo giả định bản đó chỉ
+sửa lỗi. Nội dung thật là tính năng nên bậc là MINOR — cùng bài học `1.0.1+3` →
+`1.1.0+3`: bậc lấy theo thứ lớn nhất trong bản.
 
 ## Đã phát hành
 
