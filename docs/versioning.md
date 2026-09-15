@@ -74,7 +74,15 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-### `1.2.0+4` — MINOR, **đã build + verify 2026-09-15**, chưa upload
+### `1.3.0+5` — MINOR, dự kiến `BF-PAY-03`, **chưa bump**
+
+Chia một số tiền cho nhiều khoản (tester #2). `specs/split_payment/` code **1/19**.
+Bump lúc tính năng land, không bump trước — bài học của `1.2.0+4` là số đi trước nội
+dung thì docs phải cấm build suốt khoảng đó.
+
+## Đã phát hành
+
+### ~~`1.2.0+4`~~ — ✅ ĐÃ UPLOAD lên **Closed testing** 2026-09-15, **chờ Google duyệt**
 
 | | |
 |---|---|
@@ -84,8 +92,8 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 | Trong manifest | `package=com.soghino.so_ghi_no` · `versionCode=4` · `versionName=1.2.0` · 3 quyền như `1.1.0+3`, **không** `INTERNET` |
 | Test | 767/767 · `dart analyze` sạch |
 | Bấm tay máy ảo | ⛔ **bỏ** theo quyết định chủ dự án 2026-09-15 — ngoại lệ có lý do ở [release-checklist.md](release-checklist.md) bước 3b |
-| Release notes | ⏳ **chưa soạn** — `play-store-listing/v1.2.0.md` |
-| Upload | ⏳ **chưa** — hạn mềm ≈ **2026-09-20**, là bản **đầu tiên** nằm trong cửa sổ 14 ngày của closed testing |
+| Release notes | ✅ [play-store-listing/v1.2.0.md](play-store-listing/v1.2.0.md) — vi-VN 343/500 · en-US 403/500 |
+| Upload | ✅ **2026-09-15** — Closed testing, **chờ Google duyệt**. Bản **đầu tiên** nằm trong cửa sổ 14 ngày |
 
 Nội dung so với `1.1.0+3`:
 
@@ -104,8 +112,6 @@ mới sẽ tiêu mất `versionCode 4` cho một bản tester không thấy khá
 📌 Bảng nhịp phát hành từng ghi `1.1.1+4` cho ô ngày 7–9, theo giả định bản đó chỉ
 sửa lỗi. Nội dung thật là tính năng nên bậc là MINOR — cùng bài học `1.0.1+3` →
 `1.1.0+3`: bậc lấy theo thứ lớn nhất trong bản.
-
-## Đã phát hành
 
 ### ~~`1.1.0+3`~~ — ✅ ĐÃ LÊN **Closed testing** 2026-09-07, Google đã duyệt
 
@@ -184,6 +190,7 @@ Bảng này là **bản ghi có thẩm quyền** về việc `versionCode` nào 
 |---|---|---|---|---|
 | `1.0.0` | `2` | **Closed testing** | đã upload 2026-08-29 | Bản đầu tiên — toàn bộ scope v1.0 + v1.1 + v1.2. ⚠️ Còn lỗi tràn dòng khoản nợ, sửa ở `1.1.0+3` |
 | `1.1.0` | `3` | **Closed testing** | 2026-09-07 | `BF-PAY-02` tất toán nhiều khoản (**tester yêu cầu**) · `BF-OVW-02` `AF-03` nút *Ghi nợ* trong sổ đối tác · `BF-DEBT-02` bấm tới được · câu "bản chụp" ở Cài đặt · sửa lỗi tràn dòng |
+| `1.2.0` | `4` | **Closed testing** | đã upload 2026-09-15, **chờ duyệt** | `BF-OVW-05` thu gọn thứ đã xong (**tester #3 hỏi, upload cùng ngày**) |
 
 ## Liên quan
 

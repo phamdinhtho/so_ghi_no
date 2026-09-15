@@ -13,12 +13,12 @@ Là mục cuối của [release-checklist.md](release-checklist.md) § A1.
 | | |
 |---|---|
 | Ngày | 2026-09-15 |
-| Bản trên Closed testing | ✅ **`1.1.0+3`** — phát hành 2026-09-07, Google đã duyệt (trước đó `1.0.0+2`, 2026-08-29) |
-| Số bản đã đẩy trong đợt | **2** — và bản thứ hai sửa theo phản hồi tester. ⚠️ Nhưng **cả hai đều trước** cửa sổ 14 ngày, xem cảnh báo dưới bảng |
+| Bản trên Closed testing | ✅ **`1.2.0+4`** đã upload 2026-09-15, **chờ Google duyệt** · đang chạy trên máy tester: `1.1.0+3` (duyệt 2026-09-07) · trước đó `1.0.0+2` (2026-08-29) |
+| Số bản đã đẩy trong đợt | **3** — bản hai và bản ba đều trả lời phản hồi tester. Chỉ **bản ba** nằm trong cửa sổ 14 ngày |
 | Số tester đã opt-in | ✅ **12 / 12**, liên tục **6 ngày** (Console, 2026-09-15) |
 | Ngày bắt đầu đếm 14 ngày | ≈ **2026-09-09** — suy ngược từ "6 ngày" ngày 15/09, **đối chiếu Console**, đừng tin phép trừ này hơn con số Google hiện |
 | Ngày nộp đơn dự kiến | Sớm nhất ≈ **2026-09-23** (ngày thứ 14). `so_cham_cong` nộp **đúng** ngày thứ 14 và được duyệt trong ngày |
-| Bản đẩy **trong** cửa sổ 14 ngày | 🔴 **0** tính tới 2026-09-15 — còn ≈ 8 ngày |
+| Bản đẩy **trong** cửa sổ 14 ngày | 🟡 **1** — `1.2.0+4` upload 2026-09-15 (≈ ngày 7), **chờ duyệt**. `1.3.0+5` nếu kịp thì là bản thứ hai |
 | Nội dung 9 ô | 🟡 ô **1.4** và **3.1** đã có nháp thật đầu tiên; 1.3 vẫn chờ hết đợt |
 
 **Ba điều kiện mở khoá nút *Đăng ký phát hành công khai*** — chép từ Console 2026-09-15:
@@ -29,17 +29,15 @@ Là mục cuối của [release-checklist.md](release-checklist.md) § A1.
 | Có ít nhất 12 người kiểm thử chọn tham gia thử nghiệm khép kín | ✅ 12 |
 | Chạy thử nghiệm khép kín với ít nhất 12 người kiểm thử trong tối thiểu 14 ngày | ⏳ **6 / 14** |
 
-🔴 **Cảnh báo quan trọng nhất của đợt này: trong cửa sổ 14 ngày chưa có bản cập
-nhật nào.** `1.1.0+3` phát hành 07/09, cửa sổ bắt đầu ≈ 09/09. Chưa rõ Google có
-tính một bản đẩy **trước** khi đủ 12 người hay không — nhưng vòng 2 **đậu** của
-`so_cham_cong` có **4 bản nằm trong** cửa sổ, còn vòng 1 **trượt** có **0**. Đừng
-đặt cược vào cách đếm có lợi.
+✅ **Cảnh báo lớn nhất của đợt này đã được giải — 2026-09-15.** Cửa sổ 14 ngày
+(bắt đầu ≈ 09/09) từng có **0** bản cập nhật, vì `1.1.0+3` lên track 07/09, trước khi
+đủ 12 người. `1.2.0+4` (`BF-OVW-05`) đã upload ngày 15/09 ≈ ngày thứ 7, **chờ Google
+duyệt**. Vòng đậu của `so_cham_cong` có 4 bản trong cửa sổ, vòng trượt có 0.
 
-Việc cụ thể: đẩy **ít nhất một bản** lên Closed testing trước ≈ **2026-09-20**
-(chừa ngày cho Google duyệt bản cập nhật trước ngày thứ 14). **Chốt 2026-09-15**: bản
-đó là `BF-OVW-05` (thu gọn thứ đã xong, tester #3) — chọn vì **nhỏ và chắc kịp**, không
-vì quan trọng hơn. `BF-PAY-03` (tester #2, code 1/19) đi ngay sau, và nếu kịp trước
-ngày thứ 14 thì thành bản thứ hai trong cửa sổ. Không phải bản rỗng chỉ để tăng số.
+📌 Bản upload **chưa duyệt thì chưa tới máy tester**. Nếu tới ≈ 20/09 mà Console vẫn
+"đang xem xét", ghi lại ở đây — một bản duyệt sau ngày thứ 14 vẫn tốt, nhưng không còn
+là bản "trong đợt test" nữa. `BF-PAY-03` (`1.3.0+5`, code 1/19) nếu kịp thì là bản thứ
+hai. Không phải bản rỗng chỉ để tăng số.
 
 ⚠️ **Phần lớn đơn này KHÔNG viết trước được, và đó không phải sự lười.** Sáu
 trong chín ô hỏi về **những việc đã xảy ra** trong đợt test: tester phản hồi
@@ -67,7 +65,7 @@ chỉnh rồi chờ. Đó là kịch bản đã trượt.
 |---|---|---|---|
 | ✅ `1.0.0+2` | **Đã upload 2026-08-29** | Toàn bộ tính năng hiện có | Bản mở màn. Đồng hồ 14 ngày tính từ khi **đủ tester opt-in**, không phải từ lúc upload |
 | ✅ `1.1.0+3` | **Đã phát hành 2026-09-07** | `BF-PAY-02` tất toán nhiều khoản (**tester yêu cầu**) · `BF-OVW-02` đóng nốt `AF-03` (nút *Ghi nợ* **trong** sổ đối tác) · `BF-DEBT-02` bấm tới được · sửa lỗi tràn dòng (`3c8d284`) · câu "file xuất là bản chụp" ở Cài đặt | 724/724 test, Google đã duyệt. Đi cùng **cả hai loại**: một lỗi *tự tìm ra* + một thứ **tester nói ra** |
-| `1.2.0+4` | 🔴 **Hạn mềm ≈ 2026-09-20** | **`BF-OVW-05`** thu gọn thứ đã xong — nhỏ, không ghi tiền, chưa có `specs/` | Phản hồi tester **#3**. Chen lên trước vì chắc kịp hơn: là bản **đầu tiên nằm trong** cửa sổ 14 ngày (bắt đầu ≈ 09/09) |
+| ✅ `1.2.0+4` | **Đã upload 2026-09-15**, chờ duyệt | **`BF-OVW-05`** thu gọn thứ đã xong — 767/767 test | Phản hồi tester **#3**, và upload **cùng ngày** tester hỏi. Bản **đầu tiên nằm trong** cửa sổ 14 ngày (≈ ngày 7) |
 | `1.3.0+5` | Nếu kịp: trước ngày thứ 14 (≈ 23/09) | **`BF-PAY-03`** chia một số tiền cho nhiều khoản — spec 3 gate xong, code **1/19** | Phản hồi tester **#2**. Kịp thì là bản **thứ hai** trong cửa sổ — mẫu đã đậu của app kia có 4 |
 | `1.2.0+5` | ~Ngày 11–13 | `BF-SET-02` khoá app bằng PIN / sinh trắc học | Roadmap v1.3. Sổ nợ là dữ liệu nhạy cảm về mặt xã hội nên đây là tính năng riêng tư thật |
 
@@ -209,14 +207,14 @@ thật**, không khen chung chung.
 |---|---|---|---|
 | 1 | trước 2026-09-01 | Muốn tất toán **nhiều khoản cùng lúc** thay vì bấm từng khoản | ✅ `BF-PAY-02`, ship trong `1.1.0+3` (07/09) |
 | 2 | 2026-09-07 | Một người có nhiều khoản trả **một số tiền tuỳ ý** — phải mở từng khoản gõ tay | ⏳ `BF-PAY-03` — spec xong 3 gate, code 1/19 task (2026-09-15), nhắm `1.2.0+4` trước ≈ 20/09 |
-| 3 | 2026-09-15 | Hỏi app **có tính năng xoá lịch sử nợ không** | 📄 `BF-OVW-05` — nhu cầu thật là **sổ gọn**, nên làm **thu gọn thứ đã xong**, không xoá dữ liệu. Làm **trước** `BF-PAY-03` để chắc có bản trong cửa sổ 14 ngày |
+| 3 | 2026-09-15 | Hỏi app **có tính năng xoá lịch sử nợ không** | ✅ `BF-OVW-05` — nhu cầu thật là **sổ gọn**, nên làm **thu gọn thứ đã xong**, không xoá dữ liệu. Upload trong `1.2.0+4` **cùng ngày** (chờ duyệt) |
 
 Nháp:
 
 ```
-Feedback so far, all from real use: settle several debts in one action, and split a single payment across one person’s debts. I ask each tester directly rather than using a form, so it arrives as a message, not a report.
+Feedback so far, all from real use: settle several debts in one action, split one payment across a person’s debts, and clear out old history. I ask each tester directly rather than using a form, so it arrives as a message, not a report.
 ```
-*(220/300 ký tự.* ⚠️ **Câu cuối phải sửa cho khớp cách thu
+*(236/300 ký tự.* ⚠️ **Câu cuối phải sửa cho khớp cách thu
 phản hồi thật** — nhắn tin, gọi điện, hay gặp mặt? Nó phải nhất quán với ô 1.1.)
 
 📌 Nháp cố tình **không nói số người**, vì chưa rõ hai mẩu này đến từ một người
@@ -257,16 +255,20 @@ conversation.
 Mẫu đã đậu mở bằng **số bản đã phát hành**, rồi từng bản một, mỗi bản một lỗi
 thật. Bảng nhịp phát hành ở đầu file này tồn tại để ô này có gì mà viết.
 
-Nháp sau bản thứ hai:
+Nháp sau bản thứ ba (viết 2026-09-15, lúc `1.2.0+4` vừa upload, **chờ duyệt**):
 
 ```
-Two releases so far. A tester asked to settle several debts at once, so the second release added multi-select settling. It also fixed a debt row that overflowed when the date and the amount were both long, and added an Edit button on a debt screen that had no way in.
+Three releases so far, each answering a tester. One asked to settle several debts at once; release two added it. Another asked how to delete old history. What they needed was a tidier book, so release three folds away what is paid off, without deleting anything.
 ```
-*(267/300 ký tự.)*
+*(262/300 ký tự.)*
 
-⚠️ **Chưa đủ mạnh để nộp.** Mới **1** vòng *phản hồi → cập nhật* trên **2** bản;
-mẫu đã đậu của `so_cham_cong` có **4** bản. Cần ít nhất một vòng nữa (`1.1.1+4`),
-và nó phải đến từ tester chứ không phải từ danh sách việc còn tồn.
+📌 Hai chi tiết cố tình **không** đưa vào nháp mà vẫn đúng: lỗi tràn dòng (tự tìm ra —
+thuộc ô **3.2**) và nút Sửa khoản nợ bị mất đường vào (cũng tự tìm ra). Ô 3.1 hỏi
+"sửa gì **theo phản hồi**", nên chỉ kể thứ tester nói.
+
+⚠️ **Mạnh hơn, nhưng chưa bằng mẫu đã đậu.** Giờ có **2** vòng *phản hồi → cập nhật* trên
+**3** bản, trong đó **1** bản nằm trong cửa sổ 14 ngày; mẫu của `so_cham_cong` có **4** bản
+trong cửa sổ. `BF-PAY-03` (`1.3.0+5`) trước ngày thứ 14 là cách rẻ nhất để thêm một vòng.
 
 ### 3.2 Vì sao app đã sẵn sàng lên Production — ❌ chỉ viết được SAU
 

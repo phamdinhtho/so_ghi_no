@@ -394,8 +394,8 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 | | |
 |---|---|
 | Ngày | 2026-09-15 |
-| Đã lên Play? | 🟡 **Closed testing** — `1.1.0+3` phát hành 2026-09-07 (Google đã duyệt); trước đó `1.0.0+2` 2026-08-29. Chưa có Production |
-| `pubspec.yaml` | 🟡 **`1.2.0+4`** — **`.aab` đã build + verify chữ ký 2026-09-15** (`BF-OVW-05`), lưu ở `play-store-assets/v1.2.0/so_ghi_no-1.2.0+4.aab`. **Chưa upload** — còn thiếu release notes `play-store-listing/v1.2.0.md`. Bản đang chạy trên track vẫn là `1.1.0+3` |
+| Đã lên Play? | 🟡 **Closed testing** — `1.2.0+4` đã upload 2026-09-15, **chờ duyệt**; đang chạy `1.1.0+3` (duyệt 2026-09-07); trước đó `1.0.0+2` 2026-08-29. Chưa có Production |
+| `pubspec.yaml` | ✅ `1.2.0+4` — **đã upload Closed testing 2026-09-15**, chờ duyệt. Bump tiếp (`1.3.0+5`, `BF-PAY-03`) chưa làm |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
@@ -419,18 +419,17 @@ liên tục **6 ngày**, tức bắt đầu ≈ 2026-09-09. Ngày thứ 14 ≈ *
 
 🔴 **Đường găng bây giờ đổi thành hai thứ khác:**
 
-1. **Chưa có bản cập nhật nào nằm trong cửa sổ 14 ngày.** `1.1.0+3` lên track 07/09,
-   trước khi đủ 12 người. Đẩy ít nhất một bản trước ≈ **2026-09-20** — ứng viên là
-   `BF-OVW-05` (thu gọn thứ đã xong — nhỏ, làm trước), rồi `BF-PAY-03` nếu kịp. Chi tiết ở
+1. ✅ **Đã có một bản trong cửa sổ 14 ngày**: `1.2.0+4` (`BF-OVW-05`) upload
+   2026-09-15 ≈ ngày thứ 7, **chờ duyệt**. Bản chưa duyệt chưa tới máy tester — nếu
+   tới ≈ 20/09 vẫn "đang xem xét" thì ghi lại ở
    [play-production-application.md](play-production-application.md).
 2. **Đứng đúng ngưỡng 12/12, không dư ai.** Một người rời nhóm là bộ đếm về 0. Mời
    thêm 2–3 người ngay.
 
-⚠️ **Bản kế tiếp là `1.2.0+4` = `BF-OVW-05`** thu gọn thứ đã xong (tester #3), chốt
-2026-09-15 làm **trước** vì nhỏ và chắc kịp ≈ 20/09. `BF-PAY-03` (tester #2, code
-1/19) thành `1.3.0+5`, kịp trước ngày thứ 14 thì là bản thứ hai trong cửa sổ. Đừng
-ship một bản rỗng chỉ để cho có: mỗi bản phải trả lời được *"tester nói gì, bạn sửa
-gì"*.
+⚠️ **Bản kế tiếp là `1.3.0+5` = `BF-PAY-03`** chia một số tiền cho nhiều khoản (tester
+#2), code 1/19. Kịp trước ngày thứ 14 (≈ 23/09) thì là bản thứ hai trong cửa sổ.
+**Không** được bỏ bấm tay trên máy ảo như `1.2.0+4`: nó thêm cả nút lẫn màn mới, đúng
+loại lỗi bước 3b sinh ra để bắt. Đừng ship một bản rỗng chỉ để cho có.
 
 📌 Kế hoạch nhịp phát hành trong 14 ngày ở
 [play-production-application.md](play-production-application.md) — đọc trước
