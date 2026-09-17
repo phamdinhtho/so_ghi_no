@@ -21,7 +21,8 @@ hiện được.
 
 ## Hiện có
 
-8 folder, tương ứng 7 mã `BF-*` của v1.0 + 1 (`all_settle`) của v1.1. **Đừng đọc
+11 folder: 7 mã `BF-*` của v1.0, `all_settle` của v1.1, và ba của v1.3 —
+`collapse_settled`, `split_payment` (đang code), `delete_settled`. **Đừng đọc
 bảng tiến độ ở đây** — không có bảng nào, và đó là chủ đích: một bảng chép tay
 lệch ngay lần đầu ai đó tick một checkbox mà quên sửa bảng. Chạy
 `node scripts/spec-status.js`.
@@ -36,8 +37,14 @@ lệch ngay lần đầu ai đó tick một checkbox mà quên sửa bảng. Ch�
 | `overview` | `BF-OVW-01` |
 | `contact_ledger` | `BF-OVW-02` |
 | `settings` | `BF-SET-01` |
+| `collapse_settled` | `BF-OVW-05` (v1.3) |
+| `split_payment` | `BF-PAY-03` (v1.3) |
+| `delete_settled` | `BF-DEBT-05` (v1.3) |
 
 ### Tại sao chỉ 8/15 `BF-*` đã ship có folder ở đây
+
+📌 Số liệu mục này là ảnh chụp lúc viết, trước ba folder v1.3 ở bảng trên. Lý do
+lệch vẫn đúng; ba folder mới đều đi trọn quy trình.
 
 `feature-status.md` liệt kê 15 `BF-*` đã đi vào code, nhưng `specs/` chỉ có 8
 folder. Sự lệch này **không phải lỗi workflow** — nó phản ánh lịch sử triển

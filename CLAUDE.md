@@ -17,8 +17,8 @@ Ba khái niệm: `Contact` (đối tác) · `Debt` (khoản nợ, có **chiều*
 **dẫn xuất**, không lưu. Nghiệp vụ đầy đủ ở
 [docs/domain_model.md](docs/domain_model.md).
 
-Trạng thái: v1.0–v1.2 + `BF-PAY-02` + `BF-OVW-05` đã ship; 9 lát cắt đã đi trọn vòng
-specs-driven (`node scripts/spec-status.js`), 6 `BF-*` ship theo quy trình rút
+Trạng thái: v1.0–v1.2 + `BF-PAY-02` + `BF-OVW-05` đã ship; `BF-DEBT-05` code xong
+2026-09-17, chưa vào bản build; 10 lát cắt đã đi trọn vòng specs-driven (`node scripts/spec-status.js`), 6 `BF-*` ship theo quy trình rút
 gọn vì lý do lịch sử (xem `specs/README.md`).
 Xem [docs/feature-status.md](docs/feature-status.md).
 
@@ -95,7 +95,7 @@ lib/
 
 ```
 flutter run
-flutter test                    # 767 test (2026-09-15)
+flutter test                    # 829 test (2026-09-17)
 flutter test test/utils/debt_calc_test.dart
 dart analyze
 dart format .

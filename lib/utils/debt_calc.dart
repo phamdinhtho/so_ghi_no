@@ -202,6 +202,32 @@ abstract final class DebtCalc {
     return total;
   }
 
+  /// Original amounts per direction — what was lent and what was borrowed,
+  /// **regardless of what has been paid**.
+  ///
+  /// For describing history that is about to be destroyed (`BF-DEBT-05`,
+  /// `BR-50`), never for a balance: nothing here subtracts a payment, so it must
+  /// never be shown as something still owed. That is also why it takes no
+  /// payments at all.
+  ///
+  /// The two sides come back separately and are never added or netted —
+  /// "1.400.000" or "600.000" would describe neither side (`BR-21`).
+  static ({int lend, int borrow}) principalByDirection(Iterable<Debt> debts) {
+    var lend = 0;
+    var borrow = 0;
+    for (final debt in debts) {
+      // Exhaustive `switch`, not `if lend … else …`: a third direction would be
+      // a compile error here instead of being silently counted as borrowed.
+      switch (debt.direction) {
+        case DebtDirection.lend:
+          lend += debt.principal;
+        case DebtDirection.borrow:
+          borrow += debt.principal;
+      }
+    }
+    return (lend: lend, borrow: borrow);
+  }
+
   /// Net position: `> 0` they owe the user, `< 0` the user owes them, `0` clear.
   ///
   /// This nets the two directions **for display only**. It does not settle

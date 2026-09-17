@@ -41,6 +41,7 @@ task thật.
 | [BF-DEBT-03](business_specs/BF-DEBT-03-canh-bao-han.md) | Cảnh báo hạn trả | ✅ đã ship | `utils/debt_calc.dart` (`isDueSoon`, `daysUntilDue`, `dueSoonCount`) · `core/widgets/debt_status_badge.dart` · `features/overview/overview_screen.dart` |
 | [BF-RMD-01](business_specs/BF-RMD-01-thong-bao-nhac-han.md) | Nhắc hạn trả nợ | ✅ đã ship — **bản đơn giản** | `utils/reminder_schedule.dart` (thuần) · `data/notifications/reminder_service.dart` (nền tảng) · `features/settings/widgets/reminder_section.dart` |
 | [BF-OVW-05](business_specs/BF-OVW-05-thu-gon-thu-da-xong.md) | Gọn sổ: thu gọn thứ đã xong | ✅ đã ship 2026-09-15 — đã upload Closed testing trong `1.2.0+4` 2026-09-15, **chờ duyệt** | `utils/debt_calc.dart` (`isDone`, `isContactDone`) · `providers/app_providers.dart` (`LedgerView.settledRows`, `ledgerSettledExpandedProvider`, `ContactLedgerView.overpaid`) · `core/widgets/app_collapse_header.dart` · `features/contacts/contacts_screen.dart` · `features/contact_ledger/contact_ledger_screen.dart` (`_settledExpanded`) |
+| [BF-DEBT-05](business_specs/BF-DEBT-05-xoa-nhieu-khoan-da-xong.md) | Xoá nhiều khoản đã xong | ✅ code xong 2026-09-17 — 18/18 task, phủ 18/18 `AC-*`; **chưa vào bản build nào**, **chưa bấm tay trên máy ảo** | `data/repositories/debt_repository.dart` (`deleteMany`) · `utils/debt_calc.dart` (`principalByDirection`) · `providers/app_providers.dart` (`DebtsNotifier.deleteMany`) · `features/delete_settled/` — `delete_settled_{plan,action,dialog}.dart`, `delete_selection_bar.dart` · lối vào + chế độ chọn ở `features/contact_ledger/contact_ledger_screen.dart` (`_deleting`, `_deleteTicked`, nút *Chọn để xoá* cạnh dòng "Đã tất toán · N khoản") |
 
 ### `BF-RMD-01` — hai điều code map không nói ra
 
@@ -114,6 +115,25 @@ Hai màn hình đó **tồn tại và chạy**, nhưng chúng là phần của f
   thuộc lát cắt khác không có gì kêu khi thiếu — **đối chiếu listing với bảng
   này trước mỗi lần upload**, bảng cuối `play-store-listing/v*.md` không được
   dẫn `BF-*` nào chưa `✅`.
+
+### Ba điều về `BF-DEBT-05` mà code map không nói ra
+
+**`planDeleteSettled` là chỗ DUY NHẤT quyết khoản nào bị xoá.** Dấu tích trên màn
+chỉ là yêu cầu: hàm thuần này lọc lại đúng đối tác, `DebtCalc.isDone` (không phải
+`status == settled` — cái đó cuốn luôn khoản **trả dư**), và còn trong sổ, ngay
+trước mỗi lần hiện hộp xác nhận. Ai thêm một đường xoá nhiều khác mà không đi qua
+nó là viết cách thứ hai để quyết "xoá gì".
+
+**Hai chế độ chọn trên cùng một màn giữ state ở hai chỗ khác nhau, có chủ đích.**
+Chọn để tất toán là provider app-scoped (hai màn cùng tích một tập khoản); chọn để
+xoá là `setState` trong `_ContactLedgerScreenState` (một màn, một người — provider
+sẽ mang dấu tích sang sổ người khác). Chúng loại trừ nhau ở AppBar và ở nút lối
+vào; đừng "thống nhất" hai cái về một chỗ mà không đọc `specs/delete_settled/design.md`.
+
+**`AC-DEBT-05-11` (hết hoặc không) chỉ được test một nửa.** Test màn chứng minh
+repository ném lỗi thì không mất gì, còn chế độ và dấu tích. Việc một lỗi **giữa**
+transaction rollback các câu lệnh trước đó dựa vào `db.transaction` của sqflite —
+sqflite ffi không có cách sạch để ép nó, xem đầu `debt_repository_test.dart`.
 
 ### Một điều về `BF-OVW-03` mà code map không nói ra
 

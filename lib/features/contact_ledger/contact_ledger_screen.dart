@@ -12,6 +12,8 @@ import '../all_settle/settle_bar.dart';
 import '../all_settle/settle_selection_bar.dart';
 import '../contacts/widgets/contact_form_sheet.dart';
 import '../debt_entry/debt_entry_screen.dart';
+import '../delete_settled/delete_selection_bar.dart';
+import '../delete_settled/delete_settled_action.dart';
 import 'debt_detail_screen.dart';
 import 'widgets/contact_balance_header.dart';
 import 'widgets/debt_line_row.dart';
@@ -53,16 +55,89 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
   /// so on every launch (`REQ-5`).
   bool _settledExpanded = false;
 
-  /// Closes the group when this same State is handed a different contact.
+  /// Whether "chọn để xoá" is on — picking settled debts to delete
+  /// (`BF-DEBT-05`).
+  ///
+  /// Widget state, **unlike** settle mode's app-scoped providers, on purpose.
+  /// Settle mode is shared because two screens tick the same debts; this mode
+  /// exists on one screen, one contact at a time. A shared provider would carry
+  /// ticks from one person's book into the next — the same reason
+  /// [_settledExpanded] lives here — and leaving the screen dropping every tick
+  /// (REQ-5) comes for free when the State goes away.
+  bool _deleting = false;
+
+  /// Settled debts ticked for deletion, by id — a request, not a decision.
+  ///
+  /// Never read raw: `build` intersects it with the ids currently in
+  /// `view.settled`, so a debt that stops being done drops out of the count and
+  /// the ticks by itself, and `planDeleteSettled` checks everything again before
+  /// anything is written (REQ-6.3).
+  Set<int> _deleteTicked = const {};
+
+  /// Closes the group — and drops any delete selection — when this same State
+  /// is handed a different contact.
   ///
   /// Navigation today always pushes a fresh route, so a new State and a closed
   /// group come for free. But if Flutter ever reuses this State for another
   /// `contactId`, "open" would silently carry over into someone else's book —
   /// the very thing keeping this flag out of a shared provider was meant to stop.
+  /// For ticks, carrying over would be worse: they would point at another
+  /// person's debts.
   @override
   void didUpdateWidget(covariant ContactLedgerScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.contactId != widget.contactId) _settledExpanded = false;
+    if (oldWidget.contactId != widget.contactId) {
+      _settledExpanded = false;
+      _deleting = false;
+      _deleteTicked = const {};
+    }
+  }
+
+  /// Enters "chọn để xoá" from a clean slate, with the settled group open so
+  /// nothing can be ticked out of sight (REQ-2, `AC-DEBT-05-15`).
+  ///
+  /// The group is left open on exit as well: folding it back would hide the rows
+  /// the user was just looking at.
+  void _enterDelete() => setState(() {
+    _deleting = true;
+    _deleteTicked = const {};
+    _settledExpanded = true;
+  });
+
+  /// Leaves the mode without deleting anything (REQ-5, `AC-DEBT-05-13`).
+  void _exitDelete() => setState(() {
+    _deleting = false;
+    _deleteTicked = const {};
+  });
+
+  void _toggleDeleteTick(int debtId) => setState(() {
+    final next = {..._deleteTicked};
+    if (!next.remove(debtId)) next.add(debtId);
+    _deleteTicked = next;
+  });
+
+  /// "Chọn tất cả" / "Bỏ chọn tất cả" over exactly this contact's settled debts
+  /// (REQ-3.1).
+  void _toggleDeleteAll(Set<int> settledIds, Set<int> ticked) => setState(() {
+    _deleteTicked = ticked.length == settledIds.length
+        ? const {}
+        : {...settledIds};
+  });
+
+  /// Confirms and deletes; the mode ends only when something was deleted.
+  ///
+  /// On `kept` — cancelled, failed, nothing left — mode and ticks stay, so the
+  /// user can adjust or retry (REQ-8, REQ-9.1). When the contact went too, this
+  /// screen is already on its way out through [_leaveIfGone].
+  Future<void> _runDelete(Contact contact, Set<int> ticked) async {
+    final outcome = await runDeleteSettled(
+      context,
+      ref,
+      contact: contact,
+      ticked: ticked,
+    );
+    if (!mounted) return;
+    if (outcome == DeleteSettledOutcome.deleted) _exitDelete();
   }
 
   /// Leaves the screen when the contact no longer exists (`EC-08`).
@@ -120,7 +195,9 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
     _BalanceItem(view),
     if (view.outstanding.isNotEmpty)
       _SectionItem('Còn nợ · ${view.outstanding.length} khoản'),
-    ...view.outstanding.map((line) => _DebtItem(line, selectable: true)),
+    ...view.outstanding.map(
+      (line) => _DebtItem(line, selectable: true, deletable: false),
+    ),
     // `BF-OVW-05` REQ-9.1 — overpaid debts get a section of their own that never
     // folds. A negative remaining is money still hanging between two people
     // (`BR-15`); it belongs in plain sight, and it is not "còn nợ" either.
@@ -129,13 +206,58 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
     // `selectable: false` — a finished debt has nothing left to settle, so it
     // gets no checkbox (`REQ-6`, `AC-PAY-02-03`). Taken from which section the
     // provider put it in rather than re-deciding `status` here.
-    ...view.overpaid.map((line) => _DebtItem(line, selectable: false)),
+    // `deletable: false` too — an overpaid debt still has money hanging on it,
+    // so it never joins a bulk delete (`BR-49`, `AC-DEBT-05-02`).
+    ...view.overpaid.map(
+      (line) => _DebtItem(line, selectable: false, deletable: false),
+    ),
     // Counts `settled` only — the overpaid ones are not folded away, so they
     // must not be counted as if they were.
     if (view.settled.isNotEmpty) _CollapseItem(view.settled.length),
-    if (_settledExpanded)
-      ...view.settled.map((line) => _DebtItem(line, selectable: false)),
+    // Forced open while picking: a ticked row folded out of sight is a row
+    // about to be deleted that the user cannot see (`AC-DEBT-05-15`).
+    if (_settledExpanded || _deleting)
+      ...view.settled.map(
+        (line) => _DebtItem(line, selectable: false, deletable: true),
+      ),
   ];
+
+  /// One debt row, in whichever picking mode is on.
+  ///
+  /// In a picking mode the whole row is a tick target, not a link: navigating to
+  /// the debt detail would abandon every tick made so far. A row the mode cannot
+  /// tick keeps opening normally. From an outstanding debt's detail nothing can
+  /// reach a ticked settled one, so this does not open a way round the delete
+  /// plan (`EC-09`).
+  ///
+  /// At most one of [tickForSettle] and [tickForDelete] is ever true: the two
+  /// modes exclude each other, and no debt is both outstanding and done.
+  Widget _debtRow(
+    DebtLine line, {
+    required bool tickForSettle,
+    required bool tickForDelete,
+    required Set<int> settleSelection,
+    required Set<int> deleteTicked,
+  }) {
+    final id = line.debt.id;
+    return DebtLineRow(
+      line: line,
+      onTap: tickForSettle
+          ? () => toggleSettleSelection(ref, [id])
+          : tickForDelete
+          ? () => _toggleDeleteTick(id)
+          : () => _openDebt(id),
+      showCheckbox: tickForSettle || tickForDelete,
+      isChecked: tickForDelete
+          ? deleteTicked.contains(id)
+          : settleSelection.contains(id),
+      onCheck: tickForSettle
+          ? (_) => toggleSettleSelection(ref, [id])
+          : tickForDelete
+          ? (_) => _toggleDeleteTick(id)
+          : null,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -158,13 +280,27 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
     // leads to a mode where every row refuses to be ticked.
     final canSettle = ledger.valueOrNull?.outstanding.isNotEmpty ?? false;
 
+    // The delete ticks that still mean something: ids no longer in the settled
+    // group — deleted, reopened — fall out here, before they reach a count, a
+    // checkbox or the action (REQ-6.3). Set membership, not money.
+    final settledIds = {
+      for (final line in ledger.valueOrNull?.settled ?? const <DebtLine>[])
+        line.debt.id,
+    };
+    final deleteTicked = _deleteTicked.intersection(settledIds);
+
     return PopScope(
       // Back exits the mode instead of the screen — the behaviour every
       // multi-select list has, and the one that keeps a stray back-swipe from
-      // silently discarding a long selection (REQ-4).
-      canPop: !selecting,
+      // silently discarding a long selection (REQ-4; `BF-DEBT-05` REQ-5.1).
+      canPop: !selecting && !_deleting,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) exitSettleMode(ref);
+        if (didPop) return;
+        if (_deleting) {
+          _exitDelete();
+        } else {
+          exitSettleMode(ref);
+        }
       },
       child: _buildScaffold(
         context,
@@ -174,6 +310,8 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
         selection: selection,
         totals: totals,
         canSettle: canSettle,
+        settledIds: settledIds,
+        deleteTicked: deleteTicked,
       ),
     );
   }
@@ -186,6 +324,8 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
     required Set<int> selection,
     required SettleTotals totals,
     required bool canSettle,
+    required Set<int> settledIds,
+    required Set<int> deleteTicked,
   }) {
     return Scaffold(
       bottomNavigationBar: selecting
@@ -194,13 +334,22 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
               total: totals.net,
               onSettle: () => runSettleSelected(context, ref),
             )
+          : _deleting && contact != null
+          ? DeleteSelectionBar(
+              selectedCount: deleteTicked.length,
+              allSelected:
+                  settledIds.isNotEmpty &&
+                  deleteTicked.length == settledIds.length,
+              onToggleAll: () => _toggleDeleteAll(settledIds, deleteTicked),
+              onDelete: () => _runDelete(contact, deleteTicked),
+            )
           : null,
       // `AF-03`: the shortest path to "ghi thêm một khoản cho người này" — the
       // user is usually standing next to them when this screen is open. Hidden
       // until the contact has loaded (a form for nobody is worse than no form)
       // and while picking debts to settle (it would sit on the settle bar, and
       // nobody records a new debt halfway through ticking old ones).
-      floatingActionButton: contact != null && !selecting
+      floatingActionButton: contact != null && !selecting && !_deleting
           ? FloatingActionButton.extended(
               onPressed: _recordDebt,
               tooltip: 'Ghi khoản nợ cho người này',
@@ -225,18 +374,23 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
         actions: [
           // Hidden while picking: the settle bar needs the width, and renaming
           // someone is not an action anyone reaches for mid-selection.
-          if (contact != null && !selecting)
+          if (contact != null && !selecting && !_deleting)
             IconButton(
               onPressed: () => ContactFormSheet.show(context, initial: contact),
               icon: const Icon(AppIcons.edit),
               tooltip: 'Sửa đối tác',
             ),
-          if (canSettle)
+          // The two picking modes never overlap: a row with a checkbox must
+          // mean one thing, and getting it wrong here deletes data
+          // (`BF-DEBT-05` REQ-4, `AC-DEBT-05-16`).
+          if (canSettle && !_deleting)
             SettleBar(
               selectedCount: totals.count,
               onToggleMode: () => toggleSettleMode(ref),
               onSettle: () => runSettleSelected(context, ref),
             ),
+          if (_deleting)
+            TextButton(onPressed: _exitDelete, child: const Text('Xong')),
         ],
       ),
       body: ledger.when(
@@ -308,11 +462,38 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
                   settledCount: data.settled.length + data.overpaid.length,
                 ),
               ),
-              _CollapseItem(:final count) => AppCollapseHeader(
-                label: 'Đã tất toán · $count khoản',
-                expanded: _settledExpanded,
-                onToggle: () =>
-                    setState(() => _settledExpanded = !_settledExpanded),
+              // While picking, the group cannot fold: a plain header instead of
+              // a toggle that would either do nothing (a broken button) or hide
+              // ticked rows (`AC-DEBT-05-15`).
+              _CollapseItem(:final count) when _deleting => AppSectionHeader(
+                'Đã tất toán · $count khoản',
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.md,
+                  bottom: AppSpacing.sm,
+                ),
+              ),
+              // The entry sits beside the group it acts on, not in the app
+              // bar: the bar already holds the name, "Sửa đối tác" and "Chọn để
+              // tất toán". A sibling of the header, not a child — the header
+              // wraps itself in `excludeSemantics`, which would hide a nested
+              // button from TalkBack.
+              _CollapseItem(:final count) => Row(
+                children: [
+                  Expanded(
+                    child: AppCollapseHeader(
+                      label: 'Đã tất toán · $count khoản',
+                      expanded: _settledExpanded,
+                      onToggle: () =>
+                          setState(() => _settledExpanded = !_settledExpanded),
+                    ),
+                  ),
+                  if (!selecting)
+                    TextButton.icon(
+                      onPressed: _enterDelete,
+                      icon: const Icon(AppIcons.delete),
+                      label: const Text('Chọn để xoá'),
+                    ),
+                ],
               ),
               _SectionItem(:final label) => AppSectionHeader(
                 label,
@@ -323,24 +504,17 @@ class _ContactLedgerScreenState extends ConsumerState<ContactLedgerScreen> {
                   bottom: AppSpacing.sm,
                 ),
               ),
-              _DebtItem(:final line, :final selectable) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: DebtLineRow(
-                  line: line,
-                  // In settle mode the whole row is a tick target, not a link:
-                  // navigating to the debt detail here would abandon every tick
-                  // made so far. A settled row keeps opening normally — it is
-                  // not part of the selection either way.
-                  onTap: selecting && selectable
-                      ? () => toggleSettleSelection(ref, [line.debt.id])
-                      : () => _openDebt(line.debt.id),
-                  showCheckbox: selecting && selectable,
-                  isChecked: selection.contains(line.debt.id),
-                  onCheck: selecting && selectable
-                      ? (_) => toggleSettleSelection(ref, [line.debt.id])
-                      : null,
+              _DebtItem(:final line, :final selectable, :final deletable) =>
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: _debtRow(
+                    line,
+                    tickForSettle: selecting && selectable,
+                    tickForDelete: _deleting && deletable,
+                    settleSelection: selection,
+                    deleteTicked: deleteTicked,
+                  ),
                 ),
-              ),
             },
           );
         },
@@ -374,10 +548,19 @@ final class _CollapseItem extends _LedgerItem {
 }
 
 final class _DebtItem extends _LedgerItem {
-  const _DebtItem(this.line, {required this.selectable});
+  const _DebtItem(
+    this.line, {
+    required this.selectable,
+    required this.deletable,
+  });
 
   final DebtLine line;
 
   /// Whether settle mode may tick this row — true for outstanding debts only.
   final bool selectable;
+
+  /// Whether "chọn để xoá" may tick this row — true for finished debts only,
+  /// never overpaid ones (`BF-DEBT-05`, `BR-49`). Never true together with
+  /// [selectable].
+  final bool deletable;
 }

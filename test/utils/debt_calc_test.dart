@@ -319,4 +319,67 @@ void main() {
       expect(DebtCalc.totalReceivable([d], over), 0);
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // BF-DEBT-05 — xoá nhiều khoản đã xong
+  // ---------------------------------------------------------------------------
+
+  /// Gốc theo chiều — thứ hộp xác nhận xoá in ra (`BR-50`, `AC-DEBT-05-05`).
+  ///
+  /// Trong 5 ca biên bắt buộc của `docs/testing.md`, chỉ ca **hai chiều** áp dụng
+  /// cho hàm này. Ba ca trả một phần / trả đúng bằng / trả dư không áp dụng **về
+  /// cấu trúc**: hàm không nhận `payments`, gốc là lịch sử và không đổi theo lần
+  /// trả. Ca khoản 0 đồng không tồn tại (`BR-02` + `CHECK (principal > 0)`). Ca đến
+  /// hạn hôm nay không áp dụng — không có ngày nào ở đây. Ba ca trả **được** phủ ở
+  /// `test/features/delete_settled/delete_settled_plan_test.dart`, qua `isDone` —
+  /// chỗ thực sự quyết khoản nào bị xoá.
+  group(
+    'principalByDirection — hai chiều không cộng, không trừ (BR-21, BR-50)',
+    () {
+      test(
+        'hai chiều tách riêng: không có 1.400.000 hay 600.000 (AC-DEBT-05-05)',
+        () {
+          final totals = DebtCalc.principalByDirection([
+            debt(id: 1, direction: DebtDirection.lend, principal: 1000000),
+            debt(id: 2, direction: DebtDirection.borrow, principal: 400000),
+          ]);
+
+          expect(totals.lend, 1000000);
+          expect(totals.borrow, 400000);
+          // Hai con số sai mà một phép gộp sẽ sinh ra — không cái nào được xuất hiện.
+          expect([totals.lend, totals.borrow], isNot(contains(1400000)));
+          expect([totals.lend, totals.borrow], isNot(contains(600000)));
+        },
+      );
+
+      test('chỉ cho vay: phía vay bằng 0', () {
+        final totals = DebtCalc.principalByDirection([
+          debt(id: 1, direction: DebtDirection.lend, principal: 250000),
+        ]);
+        expect(totals, (lend: 250000, borrow: 0));
+      });
+
+      test('chỉ đi vay: phía cho vay bằng 0 — không bị dồn sang lend', () {
+        final totals = DebtCalc.principalByDirection([
+          debt(id: 1, direction: DebtDirection.borrow, principal: 700000),
+        ]);
+        expect(totals, (lend: 0, borrow: 700000));
+      });
+
+      test('nhiều khoản cùng chiều cộng đúng, kiểu int', () {
+        final totals = DebtCalc.principalByDirection([
+          debt(id: 1, direction: DebtDirection.lend, principal: 300000),
+          debt(id: 2, direction: DebtDirection.lend, principal: 450000),
+          debt(id: 3, direction: DebtDirection.borrow, principal: 120000),
+          debt(id: 4, direction: DebtDirection.borrow, principal: 80000),
+        ]);
+        expect(totals, (lend: 750000, borrow: 200000));
+        expect(totals.lend, isA<int>());
+      });
+
+      test('rỗng: cả hai bằng 0', () {
+        expect(DebtCalc.principalByDirection(const []), (lend: 0, borrow: 0));
+      });
+    },
+  );
 }

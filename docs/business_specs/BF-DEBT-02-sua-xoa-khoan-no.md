@@ -147,3 +147,5 @@ thì không ai mở nữa.
 - `BF-CT-01` — **tương tác**: xoá đối tác cũng xoá khoản nợ, theo đường khác
   (EC-07).
 - `BF-OVW-01`, `BF-OVW-02` — **bị ảnh hưởng**: mọi tổng và số dư tính lại.
+- `BF-DEBT-05` — **được mở rộng**: xoá nhiều khoản **đã xong** trong một thao tác.
+  Khoản còn nợ và khoản trả dư vẫn chỉ xoá được theo `AF-01` ở đây.

@@ -40,6 +40,9 @@ nợ, ở hai khoản khác nhau. Đối tác không có "vai" cố định.
 
 **BR-08** — Đối tác đã sạch nợ **vẫn giữ** trong sổ, không tự xoá. Lịch sử là giá
 trị chính của app này.
+*Phạm vi*: luật này cấm **app tự** xoá. **Người dùng chủ động** xoá — một khoản, nhiều
+khoản đã xong (`BR-49`), hay cả đối tác (`BR-09`) — là hợp lệ, miễn là qua xác nhận
+nêu cái gì và bao nhiêu sẽ mất. Chốt 2026-09-17, khi mở `BF-DEBT-05`.
 
 **BR-09** — Xoá đối tác thì xoá theo **toàn bộ** khoản nợ và lần trả của họ. Đây
 là mất dữ liệu thật, không hoàn tác được, không có bản sao trên server — nên phải
@@ -240,6 +243,9 @@ hỏng cả kênh.
 **BR-41** — Người dùng từ chối quyền thông báo thì tính năng **im lặng tắt**: không
 hỏi lại, không banner nhắc nhở, và **mọi cảnh báo trong app vẫn nguyên**. Bật lại
 được từ Cài đặt, do người dùng chủ động.
+*Vì sao*: xin lại một quyền đã bị từ chối là cách app đánh mất thiện chí nhanh nhất,
+và ở app này nó còn vô nghĩa — `BF-DEBT-03` đã hiển thị đủ thông tin về hạn ngay
+trong app. Thông báo là **tiện thêm**, không phải điều kiện để dùng sổ.
 
 ## Chia một số tiền cho nhiều khoản
 
@@ -314,6 +320,29 @@ giữa hai người. Thu nó vào chỗ khuất là phiên bản nhẹ của đ�
 mất tiền của người dùng một cách im lặng.
 *Vì sao loại người chưa có khoản*: *chưa từng nợ* khác *đã trả xong*. Thêm một người
 rồi thấy người đó biến vào nhóm "đã sạch nợ" thì trông như app nuốt mất người vừa thêm.
-*Vì sao*: xin lại một quyền đã bị từ chối là cách app đánh mất thiện chí nhanh nhất,
-và ở app này nó còn vô nghĩa — `BF-DEBT-03` đã hiển thị đủ thông tin về hạn ngay
-trong app. Thông báo là **tiện thêm**, không phải điều kiện để dùng sổ.
+
+## Xoá nhiều khoản
+
+**BR-49** — Xoá nhiều khoản cùng lúc chỉ nhận khoản **đã xong** (`BR-48`) và chỉ
+trong sổ của **một** đối tác. Khoản còn nợ và khoản trả dư không bao giờ vào được
+lựa chọn — chúng chỉ xoá được từng khoản một, qua xác nhận riêng của chúng.
+*Vì sao chỉ đã xong*: khoản đã xong không còn đồng nào treo giữa hai người, nên xoá
+nó chỉ mất **lịch sử**, không mất **tiền**. Khoản trả dư thì còn (`BR-15`): cuốn nó
+vào một loạt xoá là làm mất tiền mà không ai nhìn thấy.
+*Vì sao một đối tác*: xác nhận phải đọc được trong một lần nhìn. Một loạt xoá trên cả
+sổ nêu số khoản của hàng chục người là một con số không ai kiểm được. Chốt 2026-09-17.
+
+**BR-50** — Xác nhận xoá nhiều khoản phải nêu: **số khoản**, **số lần trả** sẽ mất
+theo, và **tổng gốc tách theo chiều**; phải nói không hoàn tác được và mời **xuất
+sổ ra trước** (`BR-31` cùng tinh thần). Khi các khoản đang chọn là **mọi** khoản của
+đối tác, xác nhận hỏi thêm có **xoá luôn đối tác** không — **mặc định là không**.
+*Vì sao tách theo chiều*: cộng gốc cho vay với gốc đi vay thành một số là con số
+không mang nghĩa gì, và trừ nhau thì còn tệ hơn (`BR-21`).
+*Vì sao mặc định không xoá đối tác*: `BR-08` — app không tự bỏ một người khỏi sổ.
+Người dùng được **hỏi**, không bị **quyết thay**. Chốt 2026-09-17.
+
+**BR-51** — Xoá nhiều khoản là **một** thao tác: xoá hết, hoặc không xoá gì.
+*Vì sao khác `BF-PAY-02`*: tất toán nhiều khoản giữ lại lần trả đã ghi được khi một
+khoản sau lỗi, vì mỗi lần trả là một giao dịch thật. Xoá thì ngược lại: xoá được một
+nửa thì thứ người dùng vừa xác nhận không còn khớp với thứ đã xảy ra, và không có bản
+nào để đối chiếu xem nửa nào đã mất (`BR-32` cùng tinh thần).

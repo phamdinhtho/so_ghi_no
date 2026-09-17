@@ -105,6 +105,7 @@ là **bắt buộc** của v1.x, không phải "làm nếu còn thời gian".
 | [BF-PAY-02](BF-PAY-02-tat-toan-nhieu-khoan-cung-luc.md) | Tất toán nhiều khoản cùng lúc | ✅ đã ship (app `1.1.0`) |
 | [BF-PAY-03](BF-PAY-03-chia-mot-so-tien-cho-nhieu-khoan.md) | Chia một số tiền cho nhiều khoản | 📄 có spec — `specs/split_payment/` xong 3 gate, code **1/19** task (2026-09-15). Từ phản hồi tester #2 |
 | [BF-OVW-05](BF-OVW-05-thu-gon-thu-da-xong.md) | Gọn sổ: thu gọn thứ đã xong | ✅ đã ship 2026-09-15 — phủ **11/11** `AC-*` (`specs/collapse_settled/`); đã upload trong app `1.2.0+4` 2026-09-15, chờ duyệt. Từ phản hồi tester #3 |
+| [BF-DEBT-05](BF-DEBT-05-xoa-nhieu-khoan-da-xong.md) | Xoá nhiều khoản đã xong | ✅ đã ship (code) 2026-09-17 — phủ **18/18** `AC-*` (`specs/delete_settled/`); **chưa vào bản build nào**. Tiếp nối câu hỏi tester #3 mà `BF-OVW-05` §10 để lại; mã `-04` đã giữ cho Lãi suất |
 
 ### v2.0+ — cần bàn lại mô hình trước khi làm
 

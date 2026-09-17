@@ -143,6 +143,19 @@ class DebtsNotifier extends AsyncNotifier<List<Debt>> {
     ref.invalidate(paymentsProvider);
     state = AsyncData(await _repo.getAll());
   }
+
+  /// See [DebtRepository.deleteMany] — all of [ids] or none (`BR-51`).
+  ///
+  /// Payments go with their debts in the DB, so the payment cache is dropped:
+  /// otherwise every screen keeps counting payments that no longer exist
+  /// (`docs/state.md`, "Deleting a debt"). If the repository throws, neither
+  /// line after it runs and both caches stay as they were — which is right,
+  /// because the transaction rolled the book back too.
+  Future<void> deleteMany(Set<int> ids) async {
+    await _repo.deleteMany(ids);
+    ref.invalidate(paymentsProvider);
+    state = AsyncData(await _repo.getAll());
+  }
 }
 
 final debtsProvider = AsyncNotifierProvider<DebtsNotifier, List<Debt>>(

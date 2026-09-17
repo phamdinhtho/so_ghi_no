@@ -203,3 +203,6 @@ người vẫn đang nợ cả hai chiều. Một tiêu chí riêng thì có m�
   vẫn muốn **xoá**, đó là một `BF-*` riêng và phải chốt trước là nó có đi ngược
   `BR-08` không — kèm hộp xác nhận nêu bao nhiêu khoản và bao nhiêu lần trả sẽ mất, và
   mời xuất file trước.
+  → **Đã chốt 2026-09-17**: không đi ngược — `BR-08` chỉ cấm app **tự** xoá. Tách
+  thành [BF-DEBT-05](BF-DEBT-05-xoa-nhieu-khoan-da-xong.md), trong sổ một đối tác, chỉ
+  khoản đã xong (`BR-49`–`BR-51`).
