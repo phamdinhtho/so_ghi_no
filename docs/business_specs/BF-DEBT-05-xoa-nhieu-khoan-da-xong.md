@@ -1,6 +1,6 @@
 # BF-DEBT-05 — Xoá nhiều khoản đã xong
 
-> **Version**: v1.3 · **Trạng thái**: ✅ code xong 2026-09-17 (`specs/delete_settled/`, 18/18 `AC-*`) — chưa vào bản build nào
+> **Version**: v1.3 · **Trạng thái**: ✅ code xong 2026-09-17 (`specs/delete_settled/`, 18/18 `AC-*`) — trong app `1.3.0+5`, chưa upload
 > **Liên quan mô hình**: [../domain_model.md](../domain_model.md) — `Contact`, `Debt`, `Payment`
 
 ## 1. Business Goal

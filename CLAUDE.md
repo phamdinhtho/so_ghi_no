@@ -17,8 +17,9 @@ Ba khái niệm: `Contact` (đối tác) · `Debt` (khoản nợ, có **chiều*
 **dẫn xuất**, không lưu. Nghiệp vụ đầy đủ ở
 [docs/domain_model.md](docs/domain_model.md).
 
-Trạng thái: v1.0–v1.2 + `BF-PAY-02` + `BF-OVW-05` đã ship; `BF-DEBT-05` code xong
-2026-09-17, chưa vào bản build; 10 lát cắt đã đi trọn vòng specs-driven (`node scripts/spec-status.js`), 6 `BF-*` ship theo quy trình rút
+Trạng thái: v1.0–v1.2 + `BF-PAY-02` + `BF-OVW-05` đã ship; `BF-DEBT-05` trong
+`1.3.0+5` (tag `v1.3.0+5`, build 2026-09-17, chưa upload); 10 lát cắt đã đi trọn
+vòng specs-driven (`node scripts/spec-status.js`), 6 `BF-*` ship theo quy trình rút
 gọn vì lý do lịch sử (xem `specs/README.md`).
 Xem [docs/feature-status.md](docs/feature-status.md).
 

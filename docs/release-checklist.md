@@ -334,7 +334,7 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 3. [ ] `dart analyze` sạch + `flutter test`.
 
-   📌 Trạng thái 2026-09-15: **767/767 pass** (2026-09-05: 724/724 · 2026-09-01: 711/711).
+   📌 Trạng thái 2026-09-17: **829/829 pass** (2026-09-15: 767/767 · 2026-09-05: 724/724 · 2026-09-01: 711/711).
 
    ⚠️ **Test xanh không chứng minh feature bấm tới được.** 2026-09-05 phát hiện
    `BF-DEBT-02` (sửa/xoá khoản nợ) đã ✅ và đã lên Closed testing trong
@@ -347,6 +347,11 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
    dựa vào test. Chấp nhận được **với lát cắt đó** vì `BF-OVW-05` không thêm đường
    vào nào (nhóm thu gọn hiện tự động) và widget test dựng đúng hai màn thật. Không
    phải tiền lệ cho tính năng có nút/màn mới — `BF-PAY-03` thêm cả hai.
+
+   ✅ **`1.3.0+5` (2026-09-17) làm lại 3b đầy đủ** — `BF-DEBT-05` có lối vào mới. Chạy
+   bằng `adb` + `uiautomator dump` (tìm nút theo `content-desc`, không đoán toạ độ —
+   form Ghi nợ đổi bố cục sau khi chọn chiều, toạ độ cứng nhập nhầm ô). Chi tiết đã đi
+   qua: [versioning.md](versioning.md) mục `1.3.0+5`.
 
    Trước đó là 696/697, và cái fail duy nhất là một quả bom hẹn giờ:
    `debt_edit_screen_test.dart` không ghim `currentDateProvider` trong khi
@@ -372,6 +377,14 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
       `so_ghi_no-<versionName>+<versionCode>.aab`. Lý do bắt buộc có
       `versionCode` trong tên:
       [play-store-assets/README.md](play-store-assets/README.md).
+
+   6b. [ ] **Tag git** vào **đúng commit đã build** (cây làm việc sạch lúc build):
+      ```bash
+      git tag -a "v<versionName>+<versionCode>" <commit> -F <ghi-chú>
+      ```
+      Ghi chú của tag nêu sha256 của `.aab`, chữ ký, manifest, số test. Tag là thứ
+      trả lời được "bản trên Play build từ code nào" — `.aab` không vào git, còn
+      `versionName` thì Play cho phép lặp. Thêm 2026-09-17; `v1.3.0+5` là tag đầu tiên.
 7. [ ] Nếu **quyền hoặc data practices đổi** → cập nhật Data safety form
       **trước khi** upload.
 
@@ -393,9 +406,9 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 | | |
 |---|---|
-| Ngày | 2026-09-15 |
+| Ngày | 2026-09-17 |
 | Đã lên Play? | 🟡 **Closed testing** — `1.2.0+4` đã upload 2026-09-15, **chờ duyệt**; đang chạy `1.1.0+3` (duyệt 2026-09-07); trước đó `1.0.0+2` 2026-08-29. Chưa có Production |
-| `pubspec.yaml` | ✅ `1.2.0+4` — **đã upload Closed testing 2026-09-15**, chờ duyệt. Bump tiếp (`1.3.0+5`, `BF-PAY-03`) chưa làm |
+| `pubspec.yaml` | ✅ `1.3.0+5` (`BF-DEBT-05`) — **đã build + verify 2026-09-17, tag `v1.3.0+5`, CHƯA UPLOAD**. Bump tiếp (`1.4.0+6`, `BF-PAY-03`) chưa làm |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
@@ -426,10 +439,16 @@ liên tục **6 ngày**, tức bắt đầu ≈ 2026-09-09. Ngày thứ 14 ≈ *
 2. **Đứng đúng ngưỡng 12/12, không dư ai.** Một người rời nhóm là bộ đếm về 0. Mời
    thêm 2–3 người ngay.
 
-⚠️ **Bản kế tiếp là `1.3.0+5` = `BF-PAY-03`** chia một số tiền cho nhiều khoản (tester
-#2), code 1/19. Kịp trước ngày thứ 14 (≈ 23/09) thì là bản thứ hai trong cửa sổ.
-**Không** được bỏ bấm tay trên máy ảo như `1.2.0+4`: nó thêm cả nút lẫn màn mới, đúng
-loại lỗi bước 3b sinh ra để bắt. Đừng ship một bản rỗng chỉ để cho có.
+✅ **Bản kế tiếp `1.3.0+5` = `BF-DEBT-05`** (xoá nhiều khoản đã xong, phần còn lại của
+câu hỏi tester #3) — **đã build + verify + bấm tay máy ảo 2026-09-17, chưa upload**.
+Upload trước ngày thứ 14 (≈ 23/09) thì là bản thứ hai trong cửa sổ. ⚠️ **Nếu `1.2.0+4`
+vẫn "đang xem xét" lúc upload**: xem trên Console bản mới sẽ **thay thế** bản đang xét
+hay **xếp hàng sau** nó — chưa kiểm chứng ở repo này, ghi lại kết quả vào đây. Thay thế
+cũng không mất gì cho tester: `1.3.0+5` chứa luôn nội dung của `1.2.0+4`.
+
+⚠️ **Sau đó là `1.4.0+6` = `BF-PAY-03`** chia một số tiền cho nhiều khoản (tester #2),
+code 1/19. **Không** được bỏ bấm tay trên máy ảo: nó thêm cả nút lẫn màn mới. Đừng ship
+một bản rỗng chỉ để cho có.
 
 📌 Kế hoạch nhịp phát hành trong 14 ngày ở
 [play-production-application.md](play-production-application.md) — đọc trước
