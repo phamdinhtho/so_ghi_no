@@ -74,11 +74,20 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-### `1.3.0+5` — MINOR, dự kiến `BF-PAY-03`, **chưa bump**
+### `1.3.0+5` — MINOR, `BF-DEBT-05`, **đã bump 2026-09-17**
+
+Xoá nhiều khoản đã xong (tiếp nối câu hỏi tester #3). `specs/delete_settled/` **18/18**,
+code land ở `ba43e2c`. Bump **sau** khi tính năng land, đúng bài học của `1.2.0+4`.
+
+📌 **Số này từng ghi cho `BF-PAY-03`** (chia một số tiền cho nhiều khoản, tester #2),
+khi đó chưa bump. `BF-DEBT-05` land trước nên lấy số; `BF-PAY-03` (code **1/19**)
+sang **`1.4.0+6`**. Cùng kiểu đổi nội dung như `1.2.0+4` — cả hai đều MINOR nên bậc
+không đổi.
+
+### `1.4.0+6` — MINOR, dự kiến `BF-PAY-03`, **chưa bump**
 
 Chia một số tiền cho nhiều khoản (tester #2). `specs/split_payment/` code **1/19**.
-Bump lúc tính năng land, không bump trước — bài học của `1.2.0+4` là số đi trước nội
-dung thì docs phải cấm build suốt khoảng đó.
+Bump lúc tính năng land, không bump trước.
 
 ## Đã phát hành
 
