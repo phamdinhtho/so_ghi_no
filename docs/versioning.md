@@ -74,7 +74,14 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 
 ## Đang chờ phát hành
 
-### `1.3.0+5` — MINOR, `BF-DEBT-05` — ✅ **ĐÃ BUILD + VERIFY 2026-09-17, CHƯA UPLOAD**
+### `1.4.0+6` — MINOR, dự kiến `BF-PAY-03`, **chưa bump**
+
+Chia một số tiền cho nhiều khoản (tester #2). `specs/split_payment/` code **1/19**.
+Bump lúc tính năng land, không bump trước.
+
+## Đã phát hành
+
+### ~~`1.3.0+5`~~ — ✅ ĐÃ UPLOAD lên **Closed testing** (Alpha) 2026-09-17 — MINOR, `BF-DEBT-05`
 
 | | |
 |---|---|
@@ -85,7 +92,7 @@ cat build/app/intermediates/merged_manifest/release/*/AndroidManifest.xml \
 | Test | 829/829 · `dart analyze` sạch |
 | Bấm tay máy ảo | ✅ **đạt** — Pixel_Tablet, bản debug từ `ba43e2c`: lối vào *Chọn để xoá* · chọn tất cả · hộp xác nhận 2 khoản (có ô xoá đối tác, đang tắt) rồi 1 khoản (không có ô) · Huỷ giữ tích · xoá 1 khoản · xoá kèm đối tác (màn tự rời, toast sống qua route) · back thoát **chế độ**, không thoát màn |
 | Release notes | ✅ [play-store-listing/v1.3.0.md](play-store-listing/v1.3.0.md) — vi-VN 425/500 · en-US 473/500 |
-| Upload | ⏳ **chưa** |
+| Upload | ✅ **2026-09-17** — Closed testing, track **Alpha**. Console ghi: `5 (1.3.0)` · *Bắt đầu phát hành đầy đủ* |
 
 Xoá nhiều khoản đã xong (tiếp nối câu hỏi tester #3). `specs/delete_settled/` **18/18**,
 code land ở `ba43e2c`. Bump **sau** khi tính năng land, đúng bài học của `1.2.0+4`.
@@ -97,13 +104,6 @@ chưa có tag; commit nguồn chỉ ghi được chắc chắn cho `1.2.0+4` (`3
 khi đó chưa bump. `BF-DEBT-05` land trước nên lấy số; `BF-PAY-03` (code **1/19**)
 sang **`1.4.0+6`**. Cùng kiểu đổi nội dung như `1.2.0+4` — cả hai đều MINOR nên bậc
 không đổi.
-
-### `1.4.0+6` — MINOR, dự kiến `BF-PAY-03`, **chưa bump**
-
-Chia một số tiền cho nhiều khoản (tester #2). `specs/split_payment/` code **1/19**.
-Bump lúc tính năng land, không bump trước.
-
-## Đã phát hành
 
 ### ~~`1.2.0+4`~~ — ✅ ĐÃ UPLOAD lên **Closed testing** 2026-09-15, **chờ Google duyệt**
 
@@ -214,7 +214,7 @@ Bảng này là **bản ghi có thẩm quyền** về việc `versionCode` nào 
 | `1.0.0` | `2` | **Closed testing** | đã upload 2026-08-29 | Bản đầu tiên — toàn bộ scope v1.0 + v1.1 + v1.2. ⚠️ Còn lỗi tràn dòng khoản nợ, sửa ở `1.1.0+3` |
 | `1.1.0` | `3` | **Closed testing** | 2026-09-07 | `BF-PAY-02` tất toán nhiều khoản (**tester yêu cầu**) · `BF-OVW-02` `AF-03` nút *Ghi nợ* trong sổ đối tác · `BF-DEBT-02` bấm tới được · câu "bản chụp" ở Cài đặt · sửa lỗi tràn dòng |
 | `1.2.0` | `4` | **Closed testing** | đã upload 2026-09-15, **chờ duyệt** | `BF-OVW-05` thu gọn thứ đã xong (**tester #3 hỏi, upload cùng ngày**) |
-| `1.3.0` | `5` | — | **chưa upload** (build 2026-09-17, tag `v1.3.0+5`) | `BF-DEBT-05` xoá nhiều khoản đã xong (phần còn lại của câu hỏi tester #3) |
+| `1.3.0` | `5` | **Closed testing** (Alpha) | đã upload 2026-09-17 (tag `v1.3.0+5`), *Bắt đầu phát hành đầy đủ* | `BF-DEBT-05` xoá nhiều khoản đã xong (phần còn lại của câu hỏi tester #3) |
 
 ## Liên quan
 

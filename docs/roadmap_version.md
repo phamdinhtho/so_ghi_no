@@ -147,7 +147,7 @@ khi ghi đè.
 | `BF-PAY-02` | ✅ Tất toán nhiều khoản cùng lúc — **ship sớm trong app `1.1.0`** |
 | `BF-PAY-03` | 📄 Chia một số tiền cho nhiều khoản — **thêm 2026-09-07 từ phản hồi tester**, spec 3 gate xong, code 1/19 |
 | `BF-OVW-05` | ✅ Gọn sổ: thu gọn thứ đã xong — **thêm và code xong 2026-09-15 từ phản hồi tester**, đi cùng app `1.2.0+4` |
-| `BF-DEBT-05` | ✅ Xoá nhiều khoản đã xong — **thêm và code xong 2026-09-17**, tiếp nối `BF-OVW-05` §10; vào app **`1.3.0+5`** (tag `v1.3.0+5`, đã build 2026-09-17, chưa upload); `BF-PAY-03` sang `1.4.0+6` |
+| `BF-DEBT-05` | ✅ Xoá nhiều khoản đã xong — **thêm và code xong 2026-09-17**, tiếp nối `BF-OVW-05` §10; vào app **`1.3.0+5`** (tag `v1.3.0+5`, build + đã upload Closed testing (Alpha) 2026-09-17); `BF-PAY-03` sang `1.4.0+6` |
 
 **`BF-PAY-02` ra khỏi hàng trước lượt của nó (2026-09-01), và đó là chủ ý.**
 Nó là tính năng duy nhất trong bucket này **không thêm dependency, không đổi

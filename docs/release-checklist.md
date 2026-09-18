@@ -408,7 +408,7 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 |---|---|
 | Ngày | 2026-09-17 |
 | Đã lên Play? | 🟡 **Closed testing** — `1.2.0+4` đã upload 2026-09-15, **chờ duyệt**; đang chạy `1.1.0+3` (duyệt 2026-09-07); trước đó `1.0.0+2` 2026-08-29. Chưa có Production |
-| `pubspec.yaml` | ✅ `1.3.0+5` (`BF-DEBT-05`) — **đã build + verify 2026-09-17, tag `v1.3.0+5`, CHƯA UPLOAD**. Bump tiếp (`1.4.0+6`, `BF-PAY-03`) chưa làm |
+| `pubspec.yaml` | ✅ `1.3.0+5` (`BF-DEBT-05`) — **đã build + verify, tag `v1.3.0+5`, đã upload Closed testing (Alpha) 2026-09-17** — Console: *Bắt đầu phát hành đầy đủ*. Bump tiếp (`1.4.0+6`, `BF-PAY-03`) chưa làm |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
@@ -439,12 +439,16 @@ liên tục **6 ngày**, tức bắt đầu ≈ 2026-09-09. Ngày thứ 14 ≈ *
 2. **Đứng đúng ngưỡng 12/12, không dư ai.** Một người rời nhóm là bộ đếm về 0. Mời
    thêm 2–3 người ngay.
 
-✅ **Bản kế tiếp `1.3.0+5` = `BF-DEBT-05`** (xoá nhiều khoản đã xong, phần còn lại của
-câu hỏi tester #3) — **đã build + verify + bấm tay máy ảo 2026-09-17, chưa upload**.
-Upload trước ngày thứ 14 (≈ 23/09) thì là bản thứ hai trong cửa sổ. ⚠️ **Nếu `1.2.0+4`
-vẫn "đang xem xét" lúc upload**: xem trên Console bản mới sẽ **thay thế** bản đang xét
-hay **xếp hàng sau** nó — chưa kiểm chứng ở repo này, ghi lại kết quả vào đây. Thay thế
-cũng không mất gì cho tester: `1.3.0+5` chứa luôn nội dung của `1.2.0+4`.
+✅ **`1.3.0+5` = `BF-DEBT-05`** (xoá nhiều khoản đã xong, phần còn lại của câu hỏi
+tester #3) — **đã build + verify + bấm tay máy ảo, đã upload Closed testing (Alpha)
+2026-09-17** ≈ ngày thứ 9. Console ghi `5 (1.3.0)` · *Bắt đầu phát hành đầy đủ*. Đây
+là **bản thứ hai trong cửa sổ 14 ngày**, cách `1.2.0+4` hai ngày.
+
+⚠️ **Còn mở:** lúc upload `1.2.0+4` vẫn đang chờ duyệt, và chưa ghi lại Console đã
+**thay thế** nó hay **xếp hàng sau** nó. Xem trang release của track Alpha rồi ghi kết
+quả vào đây. Thay thế cũng không mất gì cho tester: `1.3.0+5` chứa luôn nội dung của
+`1.2.0+4` — nhưng với đơn Production thì hai bản **đều tới máy tester** và một bản bị
+thay trước khi duyệt là hai thứ khác nhau.
 
 ⚠️ **Sau đó là `1.4.0+6` = `BF-PAY-03`** chia một số tiền cho nhiều khoản (tester #2),
 code 1/19. **Không** được bỏ bấm tay trên máy ảo: nó thêm cả nút lẫn màn mới. Đừng ship
