@@ -184,8 +184,9 @@ Những thứ foundation còn thiếu và **sẽ chặn** một feature cụ th�
    có `flutter_localizations` (cho date picker tiếng Việt) nhưng không có `.arb`.
    Chấp nhận được khi app chỉ có một ngôn ngữ; sẽ phải làm lại nếu thêm ngôn ngữ.
 4. ~~Chưa có icon / tên app / signing.~~ **Không còn là khoảng trống cho việc
-   dùng riêng.** Tên app = "Sổ Ghi Nợ"; icon là cặp mũi tên hai chiều trên nền
-   indigo, sinh bằng code ở `tool/generate_app_icon.dart` →
+   dùng riêng.** Tên app = "Sổ Ghi Nợ"; icon là quyển sổ có ký hiệu $ và cây bút
+   trên nền xanh lá `#17A566` của so_cham_cong (đổi 2026-09-21; trước đó là cặp
+   mũi tên hai chiều trên nền indigo), sinh bằng code ở `tool/generate_app_icon.dart` →
    `flutter_launcher_icons` trải ra mọi mật độ (không PNG nào sửa bằng tay).
 
    ✅ **Signing đóng hẳn 2026-08-29** — không còn debug key. Keystore thật ở

@@ -45,12 +45,16 @@ import 'package:flutter_test/flutter_test.dart';
 /// synthetically loaded family is not something to rely on for an asset that
 /// ships; naming the face outright removes the question.
 void main() {
-  // Brand tokens. Kept as literals here rather than imported from
-  // `lib/core/theme/` on purpose: this is a build tool, and an image that ships
-  // to a store listing should not silently change because someone retuned an
-  // in-app colour. If the brand moves, move it here deliberately.
-  const indigo = Color(0xFF3B4CB8);
-  const indigoDeep = Color(0xFF2A357F);
+  // Icon palette — `so_cham_cong`'s launcher colours, matching
+  // `generate_app_icon.dart`, NOT the in-app tokens (whose primary is indigo).
+  // Kept as literals here rather than imported from `lib/core/theme/` on
+  // purpose: this is a build tool, and an image that ships to a store listing
+  // should not silently change because someone retuned an in-app colour. If the
+  // brand moves, move it here deliberately.
+  const green = Color(0xFF17A566);
+  const greenDeep = Color(0xFF0E7C4D);
+  const deepGreen = Color(0xFF0B5637);
+  const mint = Color(0xFFD3F3E1);
   const white = Color(0xFFFFFFFF);
 
   const boldFamily = 'StoreAssetBold';
@@ -164,34 +168,138 @@ void main() {
 
   // ---- The mark ------------------------------------------------------------
 
-  void arrow(
-    Canvas canvas, {
-    required Offset from,
-    required Offset to,
-    required double stroke,
-    required double barb,
-  }) {
+  /// The `$` sign, out of strokes — see `generate_app_icon.dart` for why it is
+  /// not text, and why `$` rather than `₫`.
+  void dollar(Canvas canvas, {required Offset origin, required Color color}) {
     final paint = Paint()
-      ..color = white
+      ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
+      ..strokeWidth = 36
       ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
       ..isAntiAlias = true;
 
-    canvas.drawLine(from, to, paint);
+    const rx = 64.0;
+    const ry = 54.0;
+    // Where the S's two ends stop, as an angle off the horizontal. Bigger opens
+    // the S up; smaller curls the ends in until they touch the bowls.
+    const tail = 0.61;
+    const sweep = 3 * math.pi / 2 - tail;
 
-    final travel = math.atan2(to.dy - from.dy, to.dx - from.dx);
-    for (final spread in [math.pi - 0.61, math.pi + 0.61]) {
-      final angle = travel + spread;
+    final upper = Rect.fromCenter(
+      center: origin + const Offset(0, -ry),
+      width: rx * 2,
+      height: ry * 2,
+    );
+    final lower = Rect.fromCenter(
+      center: origin + const Offset(0, ry),
+      width: rx * 2,
+      height: ry * 2,
+    );
+    canvas.drawPath(
+      Path()
+        ..arcTo(upper, -tail, -sweep, true)
+        ..arcTo(lower, -math.pi / 2, sweep, false),
+      paint,
+    );
+
+    // Two short stubs, not a line through the S: a bar across the middle splits
+    // both bowls in half and at 48px turns the S into a hatched blob.
+    const stem = 146.0;
+    for (final sign in [-1.0, 1.0]) {
       canvas.drawLine(
-        to,
-        to + Offset(math.cos(angle) * barb, math.sin(angle) * barb),
+        origin + Offset(0, sign * stem),
+        origin + Offset(0, sign * 2 * ry),
         paint,
       );
     }
   }
 
-  /// The same two-arrow mark as the launcher icon, drawn in a 1024×1024 space
+  /// A pen with its nib at [tip], leaning [angle] radians clockwise, outlined in
+  /// the field colour so it cuts cleanly away from the white cover.
+  void pen(Canvas canvas, {required Offset tip, required double angle}) {
+    const half = 38.0;
+    const cone = 100.0;
+    const barrel = 300.0;
+    const point = 27.0;
+    const pointHalf = half * point / cone;
+
+    canvas.save();
+    canvas.translate(tip.dx, tip.dy);
+    canvas.rotate(angle);
+
+    final barrelRect = RRect.fromLTRBAndCorners(
+      -half,
+      -cone - barrel,
+      half,
+      -cone + 1,
+      topLeft: const Radius.circular(18),
+      topRight: const Radius.circular(18),
+    );
+    final silhouette = Path()
+      ..addPolygon(const [
+        Offset(0, 0),
+        Offset(-half, -cone),
+        Offset(half, -cone),
+      ], true)
+      ..addRRect(barrelRect);
+
+    canvas.drawPath(
+      silhouette,
+      Paint()
+        ..color = green
+        ..isAntiAlias = true,
+    );
+    canvas.drawPath(
+      silhouette,
+      Paint()
+        ..color = green
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 34
+        ..strokeJoin = StrokeJoin.round
+        ..isAntiAlias = true,
+    );
+    canvas.drawRRect(
+      barrelRect,
+      Paint()
+        ..color = deepGreen
+        ..isAntiAlias = true,
+    );
+    canvas.drawRect(
+      const Rect.fromLTRB(
+        -half,
+        -cone - barrel + 48,
+        half,
+        -cone - barrel + 74,
+      ),
+      Paint()..color = white,
+    );
+    canvas.drawPath(
+      Path()..addPolygon(const [
+        Offset(-pointHalf, -point),
+        Offset(pointHalf, -point),
+        Offset(half, -cone),
+        Offset(-half, -cone),
+      ], true),
+      Paint()
+        ..color = mint
+        ..isAntiAlias = true,
+    );
+    canvas.drawPath(
+      Path()..addPolygon(const [
+        Offset(0, 0),
+        Offset(-pointHalf, -point),
+        Offset(pointHalf, -point),
+      ], true),
+      Paint()
+        ..color = deepGreen
+        ..isAntiAlias = true,
+    );
+
+    canvas.restore();
+  }
+
+  /// The same book-and-pen mark as the launcher icon, drawn in a 1024×1024 space
   /// centred on (512, 512). Callers scale and translate it into place.
   ///
   /// Duplicated from `generate_app_icon.dart` rather than shared. The two files
@@ -199,26 +307,53 @@ void main() {
   /// and a shared helper would mean a tweak meant for one silently reshapes the
   /// other, on an asset already published to a store.
   void drawMark(Canvas canvas) {
-    const cx = 512.0;
-    const cy = 512.0;
-    const stroke = 84.0;
-    const barb = 118.0;
-    const gapY = 132.0;
+    canvas.save();
+    canvas.translate(512, 512);
+    canvas.scale(1.12);
+    canvas.translate(13, 9);
 
-    arrow(
-      canvas,
-      from: const Offset(cx - 286, cy - gapY),
-      to: const Offset(cx + 286, cy - gapY),
-      stroke: stroke,
-      barb: barb,
+    const cover = Rect.fromLTRB(-300, -290, 140, 250);
+    final coverShape = RRect.fromRectAndCorners(
+      cover,
+      topLeft: const Radius.circular(24),
+      bottomLeft: const Radius.circular(24),
+      topRight: const Radius.circular(48),
+      bottomRight: const Radius.circular(48),
     );
-    arrow(
-      canvas,
-      from: const Offset(cx + 210, cy + gapY),
-      to: const Offset(cx - 210, cy + gapY),
-      stroke: stroke,
-      barb: barb,
+
+    canvas.drawRRect(
+      RRect.fromLTRBAndCorners(
+        cover.left + 20,
+        cover.top + 20,
+        cover.right + 20,
+        cover.bottom + 22,
+        topRight: const Radius.circular(48),
+        bottomRight: const Radius.circular(48),
+        bottomLeft: const Radius.circular(24),
+      ),
+      Paint()
+        ..color = mint
+        ..isAntiAlias = true,
     );
+    canvas.drawRRect(
+      coverShape,
+      Paint()
+        ..color = white
+        ..isAntiAlias = true,
+    );
+
+    canvas.save();
+    canvas.clipRRect(coverShape);
+    canvas.drawRect(
+      Rect.fromLTRB(cover.left, cover.top, cover.left + 58, cover.bottom),
+      Paint()..color = deepGreen,
+    );
+    canvas.restore();
+
+    dollar(canvas, origin: const Offset(-72, -22), color: green);
+    pen(canvas, tip: const Offset(20, 216), angle: 0.61);
+
+    canvas.restore();
   }
 
   void markAt(Canvas canvas, {required Offset centre, required double box}) {
@@ -283,7 +418,7 @@ void main() {
       await writePng('$dir/icon-512.png', 512, 512, (canvas) {
         canvas.drawRect(
           const Rect.fromLTWH(0, 0, 512, 512),
-          Paint()..color = indigo,
+          Paint()..color = green,
         );
         markAt(canvas, centre: const Offset(256, 256), box: 512);
       });
@@ -301,7 +436,7 @@ void main() {
             ..shader = Gradient.linear(
               const Offset(0, 0),
               const Offset(1024, 500),
-              const [indigo, indigoDeep],
+              const [green, greenDeep],
             ),
         );
 
@@ -310,8 +445,8 @@ void main() {
         // opacity — at 15% it read as a second logo.
         canvas.save();
         canvas.clipRect(rect);
-        canvas.saveLayer(rect, Paint()..color = const Color(0x14FFFFFF));
-        markAt(canvas, centre: const Offset(905, 250), box: 620);
+        canvas.saveLayer(rect, Paint()..color = const Color(0x0FFFFFFF));
+        markAt(canvas, centre: const Offset(960, 250), box: 600);
         canvas.restore();
         canvas.restore();
 

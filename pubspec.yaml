@@ -140,7 +140,9 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   image_path: "assets/branding/icon.png"
   min_sdk_android: 21
-  # Nền adaptive là màu token, không phải ảnh: Android bo/che layer nền theo hình
-  # của launcher, và một màu phẳng thì không bao giờ bị cắt sai.
-  adaptive_icon_background: "#3B4CB8"
+  # Nền adaptive là màu phẳng, không phải ảnh: Android bo/che layer nền theo hình
+  # của launcher, và một màu phẳng thì không bao giờ bị cắt sai. Xanh lá
+  # `#17A566` là màu nền icon của so_cham_cong (cùng họ app); KHÔNG phải màu
+  # primary trong app (indigo) — xem đầu `tool/generate_app_icon.dart`.
+  adaptive_icon_background: "#17A566"
   adaptive_icon_foreground: "assets/branding/icon_foreground.png"

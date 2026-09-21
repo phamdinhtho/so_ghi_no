@@ -22,7 +22,16 @@ grid, the radii and the card shadows** are copied from that app rather than
 approximated. A "close enough" neutral is what makes two apps look
 related-but-not-quite, which reads worse than either extreme.
 
-The accent is the one thing **not** shared, and the rule below is why.
+The accent is the one thing **not** shared inside the app, and the rule below is
+why.
+
+**One exception, outside the UI: the launcher icon and the Play Store icon and
+feature graphic.** Since 2026-09-21 they use `so_cham_cong`'s green (`#17A566`,
+with its deep green `#0B5637` and mint `#D3F3E1`) — a book, a `$` and a pen. The
+green-means-*phải thu* rule only bites where a debt amount is on screen, and the
+home screen has none. Do **not** carry that green into the app: in-app, primary
+stays indigo. Source is `tool/generate_app_icon.dart` (+
+`tool/generate_store_assets.dart`), which document the reasoning.
 
 ## The one rule that shapes everything
 
