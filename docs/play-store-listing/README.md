@@ -15,6 +15,8 @@ Quy trình phát hành: [../release-checklist.md](../release-checklist.md).
 | [v1.0.0.md](v1.0.0.md) | Bản đầu tiên lên Play | 🔒 Đã upload `1.0.0+2` lên Closed testing 2026-08-29 |
 | [v1.1.0.md](v1.1.0.md) | `BF-PAY-02` + sửa lỗi tràn dòng | 🔒 Đã upload `1.1.0+3` lên Closed testing 2026-09-07; chỉ có ô "Có gì mới" là mới |
 | [v1.2.0.md](v1.2.0.md) | `BF-OVW-05` thu gọn thứ đã xong | 🔒 Đã upload `1.2.0+4` lên Closed testing 2026-09-15, chờ duyệt; chỉ có ô "Có gì mới" là mới |
+| [v1.3.0.md](v1.3.0.md) | `BF-DEBT-05` xoá nhiều khoản đã xong | 🔒 Đã upload `1.3.0+5` lên Closed testing 2026-09-17; chỉ có ô "Có gì mới" là mới |
+| [v1.4.0.md](v1.4.0.md) | `BF-DEBT-04` lát 1+2 — lãi suất | 🟢 Đã upload `1.4.0+6` lên Closed testing (Alpha) 2026-09-22; chỉ có ô "Có gì mới" là mới |
 | [privacy-policy.md](privacy-policy.md) | Chính sách quyền riêng tư | 🟢 Đã deploy <https://so-ghi-no-lyart.vercel.app> 2026-08-29; file này là con trỏ tới [../privacy-site/index.html](../privacy-site/index.html) (nguồn sự thật duy nhất) |
 
 **Khi phát hành version mới**: tạo file mới, đổi 🟢 sang nó, hạ file cũ xuống
