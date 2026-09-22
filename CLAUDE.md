@@ -21,10 +21,12 @@ Trạng thái: v1.0–v1.2 + `BF-PAY-02` + `BF-OVW-05` đã ship; `BF-DEBT-05` t
 `1.3.0+5` (tag `v1.3.0+5`, build + upload Closed testing 2026-09-17); 10 lát cắt đã đi trọn
 vòng specs-driven (`node scripts/spec-status.js`), 6 `BF-*` ship theo quy trình rút
 gọn vì lý do lịch sử (xem `specs/README.md`). **`BF-DEBT-04` lát cắt 1 (lãi cơ bản) và 2
-(lãi nâng cao: kép · quá hạn · từ hạn trả) code xong 2026-09-21, chưa ship**, cùng công tắc
+(lãi nâng cao: kép · quá hạn · từ hạn trả) code xong 2026-09-21**, cùng công tắc
 Cài đặt "Hiện 4 số sau dấu phẩy" (mặc định tắt = đồng nguyên) — DB `_version = 3`,
-`backupFormatVersion = 2`; lát 3–4 (phí/giải ngân · lịch trả) chưa làm; chưa upload trước khi
-rà pháp chế + khai báo Play (ADR-0004 hàng 4).
+`backupFormatVersion = 2`; lát 3–4 (phí/giải ngân · lịch trả) chưa làm. Đã build + upload
+**Closed testing (Alpha)** trong `1.4.0+6` 2026-09-22, sau khi rà lại khai báo Play
+(ADR-0004 hàng 4) — giữ nguyên "Không cung cấp tính năng tài chính"; **chưa lên
+Production**.
 Xem [docs/feature-status.md](docs/feature-status.md).
 
 ## Cấu trúc repo — phẳng, một tầng specs

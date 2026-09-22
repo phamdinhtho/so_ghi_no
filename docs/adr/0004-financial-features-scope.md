@@ -95,6 +95,10 @@ quyền và cách kiểm lại nằm ở [permissions-manifest.md](../permission
     thêm lãi kép, lãi quá hạn suất riêng và **ba loại phí** (trả trước hạn, phạt chậm, bảo
     hiểm); xem [0005](0005-interest-model.md) § "Sửa đổi 2026-09-21". Hàng 4 phải đọc lại với
     phạm vi mới (chủ dự án rà, không chặn spec/code, chặn upload).
+    **Cập nhật 2026-09-22**: chủ dự án đã rà lại hàng 4 với phạm vi nâng cao trước khi
+    upload `1.4.0+6` lên Closed testing (Alpha) — kết luận không đổi: lãi giữa hai người
+    quen không tự nó biến app thành bên cho vay, giữ nguyên khai báo "Không cung cấp
+    tính năng tài chính". Chưa rà lại lần nữa trước khi lên Production.
   - `BF-CT-02` — nhắc nợ qua SMS/gọi (hàng 7). **Đã bỏ 2026-09-05** (`F-004`).
     Nếu ai muốn hồi sinh ý đó, nó là một mã mới với ADR mới: chạm NĐ 91/2020
     (chống tin nhắn rác) và chính sách quyền SMS/Call log của Play — là P0 theo
