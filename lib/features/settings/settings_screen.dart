@@ -9,6 +9,7 @@ import '../../core/widgets/app_toast.dart';
 import '../../providers/app_providers.dart';
 import '../backup/backup_section.dart';
 import 'widgets/currency_section.dart';
+import 'widgets/interest_display_section.dart';
 import 'widgets/payee_account_section.dart';
 import 'widgets/reminder_section.dart';
 
@@ -70,6 +71,10 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const AppSectionHeader('Đơn vị tiền'),
             _Group(child: CurrencySection(settings: data)),
+            // `BF-DEBT-04` `BR-62`. Next to the currency because it is the same
+            // kind of thing: how a number is written, not what it is.
+            const AppSectionHeader('Hiển thị lãi'),
+            _Group(child: InterestDisplaySection(settings: data)),
             // `BF-RMD-01`. Above the payee account because it is about the
             // ledger the user already has, not about a new piece of information
             // they have to go and look up.

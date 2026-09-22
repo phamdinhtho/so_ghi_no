@@ -42,6 +42,12 @@ list without crowding the 20px corner.
 
 ## `MoneyText` — read this before rendering any amount
 
+> Interest has its own constructor, `MoneyText.van(van: …)`, for the one amount kept to
+> 4 decimals (`BF-DEBT-04`). Same sign, word and colour as any other amount — never
+> render interest with `Text(formatVan(…))` next to a direction. It follows the Cài đặt
+> switch **Hiện 4 số sau dấu phẩy** (`showInterestDecimalsProvider`, off = whole đồng)
+> unless given an explicit `rounded:`; plain strings use `formatVanShown(…, decimals:)`.
+
 It exists so the direction rule is enforced in one place rather than re-argued at
 every call site. **An amount is never communicated by colour alone.**
 

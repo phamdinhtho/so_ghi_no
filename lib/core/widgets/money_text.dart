@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/debt_direction.dart';
 import '../../providers/app_providers.dart';
+import '../../utils/debt_calc.dart' show Van;
 import '../../utils/number_format.dart';
 import '../theme/app_typography.dart';
 import '../theme/context_ext.dart';
@@ -46,11 +47,38 @@ class MoneyText extends ConsumerWidget {
     this.size = MoneySize.medium,
     this.showLabel = false,
     this.muted = false,
-  }) : assert(
+  }) : van = null,
+       rounded = false,
+       assert(
          direction == null || !signed,
          'Dùng direction HOẶC signed, không dùng cả hai — hai cách mã hoá '
          'chiều nợ cùng lúc sẽ mâu thuẫn khi số dư âm.',
        );
+
+  /// An **interest** amount, kept to 4 decimals (`BR-54`) — the one amount in the
+  /// app finer than a whole đồng. It renders exactly like any other amount here,
+  /// with the same sign, word and colour for the direction (rule 4), so interest
+  /// next to a principal cannot drift into a different look. [rounded] shows it
+  /// as whole đồng, once, half up (`BR-62`); that changes what is *shown* and
+  /// nothing else. Left `null` it follows the Cài đặt switch
+  /// ([showInterestDecimalsProvider]): whole đồng unless the user asked for 4
+  /// decimals.
+  const MoneyText.van({
+    super.key,
+    required Van this.van,
+    this.direction,
+    this.size = MoneySize.medium,
+    this.showLabel = false,
+    this.muted = false,
+    this.rounded,
+  }) : amount = 0,
+       signed = false;
+
+  /// Set only by [MoneyText.van]; `null` for an ordinary whole-đồng [amount].
+  final Van? van;
+
+  /// Only with [van]: show it rounded to whole đồng. `null` = follow the setting.
+  final bool? rounded;
 
   /// Đồng. May be negative (a netted balance, or an overpaid remaining).
   final int amount;
@@ -91,7 +119,11 @@ class MoneyText extends ConsumerWidget {
     null => amount,
   };
 
-  bool get _isReceivable => _signedValue >= 0;
+  /// Interest carries the same direction rule as [_signedValue], in vạn.
+  int get _signedVan =>
+      direction == DebtDirection.borrow ? -van!.units : van!.units;
+
+  bool get _isReceivable => van != null ? _signedVan >= 0 : _signedValue >= 0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -109,7 +141,15 @@ class MoneyText extends ConsumerWidget {
 
     // A netted balance already carries its sign; a directional amount gets one
     // from [_signedValue]; a bare amount is rendered as-is.
-    final text = signed
+    final showRounded = rounded ?? !ref.watch(showInterestDecimalsProvider);
+    final text = van != null
+        ? (showRounded
+              ? formatSignedMoney(
+                  Van(_signedVan).roundedDong,
+                  currencySymbol: symbol,
+                )
+              : formatSignedVan(Van(_signedVan), currencySymbol: symbol))
+        : signed
         ? formatSignedMoney(amount, currencySymbol: symbol)
         : direction == null
         ? formatMoney(amount, currencySymbol: symbol)

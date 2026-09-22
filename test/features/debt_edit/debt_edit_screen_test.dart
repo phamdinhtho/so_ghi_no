@@ -161,6 +161,13 @@ void main() {
   group('mở form — REQ-1', () {
     testWidgets('điền sẵn cả 4 trường sửa được', (tester) async {
       await pump(tester);
+      // Ô Ghi chú nằm dưới thẻ Lãi suất nên ngoài khung nhìn 800x600 của test.
+      await tester.scrollUntilVisible(
+        find.text('tiền vật liệu'),
+        200,
+        // Mỗi TextField cũng chứa một Scrollable: chỉ đích danh của ListView.
+        scrollable: find.byType(Scrollable).first,
+      );
 
       // Số gốc đã nhóm nghìn như sau khi gõ, không phải "1000000".
       expect(find.text('1.000.000'), findsOneWidget);

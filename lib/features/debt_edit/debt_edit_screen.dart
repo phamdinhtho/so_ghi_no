@@ -8,6 +8,7 @@ import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/debt_status_badge.dart';
 import '../../core/widgets/money_text.dart';
 import '../../data/models/debt.dart';
+import '../../data/models/interest_terms.dart';
 import '../../data/models/payment.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/date_format.dart';
@@ -17,6 +18,8 @@ import '../debt_entry/debt_entry_screen.dart';
 import '../debt_entry/debt_entry_validation.dart';
 import '../debt_entry/widgets/amount_field.dart';
 import '../debt_entry/widgets/date_field.dart';
+import '../interest_core/interest_draft.dart';
+import '../interest_core/interest_section.dart';
 import 'widgets/delete_debt_dialog.dart';
 import 'widgets/direction_lock_notice.dart';
 import 'widgets/save_warnings_dialog.dart';
@@ -78,6 +81,17 @@ class _DebtEditScreenState extends ConsumerState<DebtEditScreen> {
   /// form never fills in for the user (`BR-11`, REQ-5.2).
   String? _dueDate;
 
+  /// The interest half of the form, primed from the stored terms — in the unit
+  /// the user entered them (`BR-64`).
+  InterestDraft _interest = const InterestDraft();
+
+  /// [_dueDate] equals what the term would give, so it follows the term and the
+  /// date when either changes (`REQ-2.3`). A due date that does not match is one
+  /// the user typed, and is left alone (`REQ-2.4`).
+  bool _dueFromTerm = false;
+
+  bool _interestShowErrors = false;
+
   String? _amountError;
 
   bool _saving = false;
@@ -110,7 +124,40 @@ class _DebtEditScreenState extends ConsumerState<DebtEditScreen> {
     _note.text = debt.note ?? '';
     _date = debt.date;
     _dueDate = debt.dueDate;
+    _interest = InterestDraft.fromTerms(debt.interest);
+    final months = debt.interest?.termMonths;
+    _dueFromTerm =
+        months != null && debt.dueDate == DebtCalc.termEnd(debt.date, months);
   }
+
+  void _onInterestChanged(InterestDraft next) {
+    setState(() {
+      final sync = syncDueDate(
+        before: _interest,
+        after: next,
+        date: _date,
+        dueDate: _dueDate,
+        fromTerm: _dueFromTerm,
+      );
+      _interest = next;
+      _dueDate = sync.dueDate;
+      _dueFromTerm = sync.fromTerm;
+      if (!next.termMissing && next.advancedError(sync.dueDate) == null) {
+        _interestShowErrors = false;
+      }
+    });
+  }
+
+  /// The debt already has a payment and its interest counts **from the due date**
+  /// (`BR-59`): the start of the interest is that date, so it can be moved but not
+  /// removed. Not clearing it here is the whole guard — the terms are locked, so no
+  /// draft check would catch it, and a debt with such terms and no due date is one
+  /// `DebtCalc.interestBalance` refuses to calculate (`AC-DEBT-04-57`).
+  ///
+  /// While the terms are still editable the user may clear it and is told on save.
+  bool _dueDateMandatory(DebtDetailView view) =>
+      view.payments.isNotEmpty &&
+      view.debt.interest?.startsFrom == InterestStart.dueDate;
 
   String? get _dueDateWarning => dueDateBeforeDebtDate(_date, _dueDate)
       ? 'Hạn trả trước ngày phát sinh — có phải hai ngày bị nhập lẫn?'
@@ -137,12 +184,13 @@ class _DebtEditScreenState extends ConsumerState<DebtEditScreen> {
   List<String> _warningsFor(Debt updated, List<Payment> payments) {
     final warnings = <String>[];
 
-    final remaining = DebtCalc.remaining(updated, payments);
+    final today = ref.read(currentDateProvider);
+    final remaining = DebtCalc.remaining(updated, payments, today: today);
     if (remaining < 0) {
       // Not clamped, and said out loud as a negative number: the money is still
       // the user's and hiding it behind a `0` is how it goes missing (`BR-15`,
       // REQ-4.1). Exactly `0` is legal and common, so it raises nothing.
-      final over = DebtCalc.overpayBy(updated, payments, 0);
+      final over = DebtCalc.overpayBy(updated, payments, 0, today: today);
       warnings.add(
         'Gốc mới thấp hơn tổng đã trả: số còn lại sẽ là '
         '${formatMoney(remaining)}, tức là trả dư ${formatMoney(over)}. '
@@ -180,8 +228,32 @@ class _DebtEditScreenState extends ConsumerState<DebtEditScreen> {
       return;
     }
 
+    // Locked once a payment exists (`REQ-3.1`): the stored terms are kept exactly,
+    // whatever the draft holds. Otherwise the draft must be valid — a rate above
+    // zero with no term is refused here, at the form (`REQ-2.1`).
+    final locked = view.payments.isNotEmpty;
+    if (!locked &&
+        (_interest.rateInvalid ||
+            _interest.termMissing ||
+            _interest.advancedError(_dueDate) != null)) {
+      setState(() => _interestShowErrors = true);
+      return;
+    }
+    if (!locked && _interest.isOn) {
+      final typed = parseAmountInput(_amount.text)!;
+      if (typed > Van.maxDong) {
+        setState(
+          () =>
+              _amountError = 'Khoản có lãi tối đa ${formatMoney(Van.maxDong)}',
+        );
+        _amountFocus.requestFocus();
+        return;
+      }
+    }
+
     final note = _note.text.trim();
     final updated = view.debt.copyWith(
+      interest: locked ? view.debt.interest : _interest.toTerms(),
       // `int` đồng, straight from the field (`BR-01`).
       principal: parseAmountInput(_amount.text)!,
       date: _date,
@@ -387,21 +459,53 @@ class _DebtEditScreenState extends ConsumerState<DebtEditScreen> {
             firstDate: DateTime(2000),
             lastDate: _today,
             initialPickerDate: _date,
-            onChanged: (value) => setState(() => _date = value!),
+            onChanged: (value) => setState(() {
+              _date = value!;
+              final sync = syncDueDateAfterDateChange(
+                draft: _interest,
+                date: _date,
+                dueDate: _dueDate,
+                fromTerm: _dueFromTerm,
+              );
+              _dueDate = sync.dueDate;
+              _dueFromTerm = sync.fromTerm;
+            }),
           ),
           const SizedBox(height: AppSpacing.lg),
           DateField(
             label: 'Hạn trả',
             value: _dueDate,
-            emptyLabel: 'Không có hạn',
+            emptyLabel: _dueDateMandatory(view) ? null : 'Không có hạn',
             // Clearing it is a real edit that takes the debt straight out of
-            // every overdue list (`EC-04`, REQ-5).
-            clearable: true,
+            // every overdue list (`EC-04`, REQ-5) — except when the (locked)
+            // interest counts from it: see [_dueDateMandatory].
+            clearable: !_dueDateMandatory(view),
             firstDate: DateTime(2000),
             lastDate: DateTime(_today.year + 10, _today.month, _today.day),
             initialPickerDate: _date,
             warningText: _dueDateWarning,
-            onChanged: (value) => setState(() => _dueDate = value),
+            onChanged: (value) => setState(() {
+              _dueDate = value;
+              _dueFromTerm = false;
+            }),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          InterestSection(
+            draft: _interest,
+            onChanged: _onInterestChanged,
+            principal: parseAmountInput(_amount.text),
+            date: _date,
+            dueDate: _dueDate,
+            showErrors: _interestShowErrors,
+            // `REQ-3.1`: a debt that already has a payment cannot change its
+            // rate, unit, method — or the advanced options (compound, overdue
+            // rate, start) — that would rewrite what each earlier payment was
+            // applied to (`BR-59`, `AC-DEBT-04-58`).
+            locked: view.payments.isNotEmpty,
+            lockedReason:
+                'Khoản này đã có lần trả nên không đổi được lãi suất hay cách tính, '
+                'kể cả lãi kép, lãi quá hạn và mốc tính lãi. '
+                'Muốn đổi thì xoá các lần trả trước, hoặc ghi một khoản mới.',
           ),
           const SizedBox(height: AppSpacing.lg),
           TextField(

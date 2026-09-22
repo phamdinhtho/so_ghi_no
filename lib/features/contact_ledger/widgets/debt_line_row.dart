@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/widgets/app_card.dart';
 
 import '../../../core/theme/app_spacing.dart';
@@ -9,6 +11,7 @@ import '../../../core/widgets/money_text.dart';
 import '../../../data/models/debt_direction.dart';
 import '../../../providers/app_providers.dart';
 import '../../../utils/date_format.dart';
+import '../../../utils/number_format.dart';
 import '../../../core/theme/app_icons.dart';
 
 /// One debt in a contact's ledger: which way it goes, when it started, what is
@@ -18,7 +21,7 @@ import '../../../core/theme/app_icons.dart';
 /// never the payment list. Hand this widget a `Debt` and every payment in the
 /// app and its `build()` would have to call `DebtCalc` five times, which is one
 /// review away from someone writing `principal - paid` right here instead.
-class DebtLineRow extends StatelessWidget {
+class DebtLineRow extends ConsumerWidget {
   const DebtLineRow({
     super.key,
     required this.line,
@@ -50,7 +53,7 @@ class DebtLineRow extends StatelessWidget {
   final ValueChanged<bool?>? onCheck;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final debt = line.debt;
     final figures = line.figures;
     final isLend = debt.direction == DebtDirection.lend;
@@ -59,6 +62,14 @@ class DebtLineRow extends StatelessWidget {
     // `status == settled` is the same condition as `remaining <= 0`; taken from
     // the record so this row never re-decides it.
     final isSettled = figures.status == DebtStatus.settled;
+    // A debt with interest shows gốc and lãi as two figures, never one merged
+    // total (`BR-57`, `REQ-10.1`). Read only when there is interest, so a debt
+    // without it never touches the provider — or `Van`.
+    final interest = debt.interest == null
+        ? null
+        : ref.watch(interestBalanceProvider(debt.id));
+    final symbol = ref.watch(currencySymbolProvider);
+    final decimals = ref.watch(showInterestDecimalsProvider);
 
     return AppCard(
       onTap: onTap,
@@ -122,6 +133,29 @@ class DebtLineRow extends StatelessWidget {
                       ),
                   ],
                 ),
+                if (interest != null && !isSettled)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Wrap(
+                      spacing: AppSpacing.md,
+                      children: [
+                        Text(
+                          // U+00A0 between label and figure: they wrap together or
+                          // not at all, so "gốc" is never left alone on a line.
+                          'gốc ${formatVanShown(interest.principal, decimals: decimals, currencySymbol: symbol)}',
+                          style: context.text.bodyMedium?.copyWith(
+                            color: context.colors.onSurfaceMuted,
+                          ),
+                        ),
+                        Text(
+                          'lãi ${formatVanShown(interest.interest, decimals: decimals, currencySymbol: symbol)}',
+                          style: context.text.bodyMedium?.copyWith(
+                            color: context.colors.onSurfaceMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (note != null && note.trim().isNotEmpty)
                   Text(
                     note,

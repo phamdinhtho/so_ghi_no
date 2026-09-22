@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../data/models/contact.dart';
 import '../../providers/app_providers.dart';
+import '../../utils/debt_calc.dart';
 import '../backup/backup_flows.dart';
 import 'delete_settled_dialog.dart';
 import 'delete_settled_plan.dart';
@@ -56,15 +57,30 @@ Future<DeleteSettledOutcome> runDeleteSettled(
       ticked: ticked,
       debts: debts.requireValue,
       payments: payments.requireValue,
+      today: ref.read(currentDateProvider),
     );
     // The bar already disables "Xoá" at zero; this is the second layer, for a
     // tick whose debt stopped being done (`AC-DEBT-05-18`, `-17`).
     if (plan.debtIds.isEmpty) return DeleteSettledOutcome.kept;
 
+    // Only when one of the debts has interest, so a book without it shows the
+    // dialog exactly as before (`BF-DEBT-04` `REQ-11.3`).
+    final chosen = debts.requireValue
+        .where((d) => plan.debtIds.contains(d.id))
+        .toList();
+    final paidInterest = chosen.any((d) => d.interest != null)
+        ? DebtCalc.interestPaidByDirection(
+            chosen,
+            payments.requireValue,
+            ref.read(currentDateProvider),
+          )
+        : null;
+
     final choice = await showDeleteSettledDialog(
       context,
       plan: plan,
       contactName: contact.name,
+      interestPaid: paidInterest,
     );
     if (!context.mounted) return DeleteSettledOutcome.kept;
 

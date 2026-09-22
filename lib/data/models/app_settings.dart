@@ -31,11 +31,19 @@ abstract class AppSettings with _$AppSettings {
     /// to `true` would have the app asking for a permission the user never went
     /// looking for.
     @Default(false) bool remindersEnabled,
+
+    /// `BF-DEBT-04` `BR-62`. Whether interest figures are **shown** with their exact
+    /// 4 decimals. Off by default: most people read a debt in whole đồng, and the
+    /// exact figure is one switch away for whoever wants to check the arithmetic.
+    /// It changes what is displayed and nothing else — what is calculated, stored
+    /// and settled on is identical either way.
+    @Default(false) bool showInterestDecimals,
   }) = _AppSettings;
 
   static const keyThemeMode = 'theme_mode';
   static const keyCurrencyCode = 'currency_code';
   static const keyRemindersEnabled = 'reminders_enabled';
+  static const keyShowInterestDecimals = 'show_interest_decimals';
 
   /// Builds from raw `key -> value` rows. Unknown keys are ignored and missing
   /// keys fall back to the defaults, so a settings row written by a newer build
@@ -50,6 +58,8 @@ abstract class AppSettings with _$AppSettings {
     // Anything other than the literal 'true' reads as off, so a corrupt or
     // half-written row fails closed — silence rather than surprise alarms.
     remindersEnabled: rows[keyRemindersEnabled] == 'true',
+    // Same fail-closed reading: anything but the literal 'true' is off.
+    showInterestDecimals: rows[keyShowInterestDecimals] == 'true',
     payee: PayeeAccount.fromRows(rows),
   );
 
@@ -57,6 +67,7 @@ abstract class AppSettings with _$AppSettings {
     keyThemeMode: themeMode.name,
     keyCurrencyCode: currencyCode,
     keyRemindersEnabled: remindersEnabled.toString(),
+    keyShowInterestDecimals: showInterestDecimals.toString(),
     // Spread rather than three lines here, so that clearing the account stays
     // one decision in one place — see `PayeeAccount.toRows` for why the empty
     // rows have to be written instead of omitted.

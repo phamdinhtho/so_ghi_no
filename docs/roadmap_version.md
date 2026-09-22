@@ -188,11 +188,11 @@ là tính năng riêng tư thật, không phải trang trí.
 
 | Mã | Tính năng |
 |---|---|
-| `BF-DEBT-04` | Lãi suất |
+| `BF-DEBT-04` | Lãi suất và phí (3 cách tính, lãi quá hạn, 3 loại phí) — **kéo sớm 2026-09-21** từ yêu cầu tester; **lát cắt 1 (lãi cơ bản) và lát 2 (lãi nâng cao) code xong 2026-09-21**, lát 3–4 (phí/giải ngân · lịch trả) chưa làm; [ADR-0005](adr/0005-interest-model.md) đã Accepted, file `BF-*` đã viết, làm **sau `BF-PAY-03`** (`1.4.0+6`). Đổi schema + `backupFormatVersion` nên là bậc **MINOR** lớn; chưa upload trước khi rà xong Play/pháp chế |
 | `BF-EXP-03` | Ảnh chứng từ kèm khoản nợ |
 | `BF-OVW-04` | Nhiều sổ độc lập |
 
-Cả ba đang **cố tình nằm ngoài** mô hình dữ liệu — xem "Cố tình KHÔNG có trong
+Cả ba (trừ `BF-DEBT-04`, đã có ADR Accepted) đang **cố tình nằm ngoài** mô hình dữ liệu — xem "Cố tình KHÔNG có trong
 mô hình" ở [domain_model.md](domain_model.md). Không cái nào là "thêm một cột":
 
 - **Lãi suất** cần lịch tính, ngày chốt, quy tắc làm tròn — một mô hình riêng.

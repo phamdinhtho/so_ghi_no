@@ -111,7 +111,7 @@ là **bắt buộc** của v1.x, không phải "làm nếu còn thời gian".
 
 | Mã | Tính năng | Trạng thái |
 |---|---|---|
-| `BF-DEBT-04` | Lãi suất | ⬜ chưa có file |
+| [BF-DEBT-04](BF-DEBT-04-lai-suat.md) | Lãi suất và phí (3 cách tính, lãi quá hạn, 3 loại phí) | 🟡 lát cắt 1 (lãi cơ bản, `specs/interest_core/`) và lát 2 (lãi nâng cao, `specs/interest_advanced/`) code xong 2026-09-21; lát 3–4 (phí/giải ngân · lịch trả) chưa làm. Kéo sớm từ yêu cầu tester; [ADR-0005](../adr/0005-interest-model.md) Accepted. Chưa upload trước khi rà Play/pháp chế (ADR-0004 hàng 4) |
 | `BF-EXP-03` | Ảnh chứng từ kèm khoản nợ | ⬜ chưa có file |
 | `BF-OVW-04` | Nhiều sổ độc lập | ⬜ chưa có file |
 

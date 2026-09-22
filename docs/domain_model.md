@@ -107,7 +107,10 @@ Toàn sổ: `netPosition = Σ balance(mọi contact)`.
 
 Mỗi dòng dưới đây là một quyết định, không phải một việc chưa làm:
 
-- **Lãi suất**. Sinh lãi cần lịch tính, ngày chốt, cách làm tròn — một mô hình
+- **Lãi suất** — *đã đổi 2026-09-21*: `BF-DEBT-04` thêm lãi như một mô hình riêng (bảng
+  `interest_terms`, lãi là giá trị dẫn xuất, ngoại lệ hẹp của `BR-01`); xem
+  [adr/0005-interest-model.md](adr/0005-interest-model.md). Lý do cũ vẫn đúng: sinh lãi
+  cần lịch tính, ngày chốt, cách làm tròn — một mô hình
   riêng, không phải một cột thêm vào `Debt`.
 - **Nhiều loại tiền trên cùng một sổ**. Có `currencyCode` trong cài đặt để đổi
   nhãn hiển thị, nhưng mọi số trong DB cùng một đơn vị. Cộng hai loại tiền

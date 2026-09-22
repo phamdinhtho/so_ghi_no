@@ -14,6 +14,9 @@ Mã không bao giờ dùng lại. Luật bị bỏ thì để lại dòng, đán
 
 **BR-01** — Mọi giá trị tiền là **số nguyên, đơn vị đồng**. Không có phần thập
 phân ở bất kỳ đâu: nhập, lưu, tính, hiển thị, xuất file.
+**Một ngoại lệ hẹp (2026-09-21)**: *lãi tích luỹ* của khoản có lãi (`BR-54`) giữ độ
+chính xác tới **4 số thập phân** của đồng. Vẫn là số nguyên (đơn vị 0,0001 đồng),
+vẫn không `double`; gốc, số tiền trả, và mọi thứ nhập/lưu/xuất **vẫn là đồng nguyên**.
 *Vì sao*: VND thực tế không dùng đơn vị nhỏ hơn đồng, và số thực làm phép so
 "đã trả hết chưa" sai một cách khó phát hiện. Xem
 [../adr/0002-money-as-int.md](../adr/0002-money-as-int.md).
@@ -346,3 +349,240 @@ Người dùng được **hỏi**, không bị **quyết thay**. Chốt 2026-09-
 khoản sau lỗi, vì mỗi lần trả là một giao dịch thật. Xoá thì ngược lại: xoá được một
 nửa thì thứ người dùng vừa xác nhận không còn khớp với thứ đã xảy ra, và không có bản
 nào để đối chiếu xem nửa nào đã mất (`BR-32` cùng tinh thần).
+
+## Lãi suất
+
+Nguồn: [ADR-0005](../adr/0005-interest-model.md), Accepted 2026-09-21.
+
+**BR-52** — **Lãi là không bắt buộc, lãi suất mặc định là 0%** (chủ dự án, 2026-09-21).
+0% nghĩa là **không có lãi**, và là hành vi hôm nay nguyên vẹn: mọi khoản đã có và mọi
+khoản tạo mới để nguyên 0% hoạt động y hệt trước khi có tính năng này — không hỏi kỳ
+hạn, không hỏi cách tính, không hiện dòng lãi. Chỉ khi người dùng **chủ động nhập lãi
+suất lớn hơn 0** thì các phần của tính năng lãi mới xuất hiện.
+*Vì sao*: một cuốn sổ đã ghi từ trước không được đổi con số nào chỉ vì app cập nhật.
+
+**BR-53** — Lãi mặc định là **lãi đơn** (không có lãi trên lãi), trừ cách thứ ba có nhập gốc. Mỗi khoản có
+lãi chọn **một trong ba cách tính**, ghi ở khoản (chủ dự án, 2026-09-21):
+- **Theo nợ hiện tại (giảm dần)** — mỗi ngày lãi tính trên **gốc còn lại** của ngày đó;
+  trả bớt gốc thì các ngày sau lãi giảm theo.
+- **Cố định trên dư nợ ban đầu** — mỗi ngày lãi tính trên **gốc ban đầu**, **không giảm**
+  khi trả bớt gốc, cho tới khi khoản tất toán (`BR-61`) hoặc trả dư (`BR-56`).
+- **Có nhập gốc (lãi kép)** — như giảm dần, nhưng lãi tới mỗi tháng tròn được **nhập vào
+  gốc** để tính tiếp; xem `BR-65`.
+
+Ba cách **dùng chung một công thức ngày**, chỉ khác số gốc đem nhân.
+*Vì sao*: người dùng phải tự kiểm lại con số bằng máy tính bỏ túi — cả hai cách đều
+kiểm được bằng một phép nhân. Hai cách này là hai thoả thuận khác nhau ngoài đời, nên
+app không chọn thay: người dùng chọn theo đúng điều đã thoả thuận. **Mặc định: giảm dần
+theo nợ hiện tại** (chốt 2026-09-21).
+
+**BR-54** — Lãi **không làm tròn về đồng ở bước nào**: giữ chính xác tới **4 số thập
+phân** của đồng (biểu diễn bằng số nguyên đơn vị 0,0001 đồng — ngoại lệ hẹp của `BR-01`);
+mỗi phép chia chỉ cắt phần dưới 0,0001 đồng nên sai số cộng dồn không nhìn thấy được.
+**Cách đếm thời gian** (chốt 2026-09-21): **mỗi tháng tròn kể từ mốc bắt đầu tính = đúng
+lãi tháng** (gốc không đổi thì 20.000.000đ × 2% = 400.000đ, dù tháng 28 hay 31 ngày);
+**ngày lẻ** chưa đủ một tháng tròn = lãi tháng ÷ 30 mỗi ngày. Khi gốc đổi giữa chừng, các
+đoạn được đếm cùng cách (tháng tròn + ngày lẻ) để cộng lại khớp. Ngày so theo ngày lịch,
+không theo giờ. Quy ước đếm chi tiết (dự kiến 30/360) chốt ở `/spec-design`.
+*Thay* `× 12 / 365` của ADR-0005 Q4.
+*Vì sao*: làm tròn từng ngày về đồng nguyên làm lệch cả khoản (gốc nhỏ có thể lệch
+~2,7%); người dùng đối chiếu bằng máy tính bỏ túi sẽ thấy số app khác số họ.
+Thay quyết định "làm tròn xuống từng ngày" của ADR-0005 Q2 (chủ dự án, 2026-09-21).
+
+**BR-62** — **Làm tròn chỉ ở kết quả cuối, và chỉ khi người dùng bấm.** Mặc định số lãi
+(và số phải trả có lãi) hiện **chính xác 4 số thập phân**. Có một **nút làm tròn**: bấm
+thì kết quả cuối hiện thành **đồng nguyên**, làm tròn **gần nhất** (từ 0,5 trở lên thì
+lên), **một lần trên tổng**, không phải từng ngày. Làm tròn chỉ là **cách hiển thị** — không
+lưu, không đổi phép tính bên dưới (`BR-55`). **Đã chốt 2026-09-21**: làm tròn
+**gần nhất**; một công tắc chung cho mọi khoản có lãi trên màn hình; **không nhớ** lựa chọn
+(vào lại luôn là chính xác 4 số thập phân). **Tất toán và "trả dư" luôn xét trên số đã làm
+tròn gần nhất về đồng**, kể cả khi người dùng chưa bấm nút — nút chỉ đổi cách **hiện**. Trả
+đúng số nút làm tròn hiện ra thì tất toán; dư hoặc thiếu dưới 0,5đ không bị coi là trả dư
+hay còn nợ. Phần trả vượt lãi trừ vào gốc theo số chính xác.
+**Sửa đổi 2026-09-21 (chủ dự án) — công tắc ở Cài đặt.** Thêm công tắc **"Hiện 4 số sau dấu
+phẩy"**, mặc định **TẮT**: TẮT = mọi số lãi **hiện đồng nguyên** (làm tròn gần nhất, một lần);
+BẬT = hiện đủ 4 số thập phân. Nút **Làm tròn** trên từng màn vẫn còn nhưng nay **bắt đầu từ
+công tắc** (TẮT thì chip đã chọn sẵn, chạm để xem 4 số cho màn đó) và vẫn chỉ lật cho màn đó.
+Điều này **đảo hai câu ở trên**: mặc định hiển thị không còn là 4 số, và lựa chọn **được nhớ**
+— ở công tắc; chỉ chip là không nhớ. Vẫn chỉ là **cách hiện**: phép tính, số lưu, tất toán và
+"trả dư" không đổi (`BR-55`). Áp cho mọi chỗ hiện lãi: xem trước, chi tiết khoản, dòng trong sổ,
+phiếu nhắc nợ, hộp xoá nhiều khoản. Công tắc đi theo file sao lưu như giao diện/đơn vị tiền
+(`AC-DEBT-04-60`…`-62`).
+
+**BR-63** — Khoản có lãi có **kỳ hạn tính bằng số tháng**, do người dùng **ghi rõ** hoặc
+**chọn** (gợi ý sẵn 6 · 12 · 24 · 36 · 60 tháng, cho nhập số tháng khác). Kỳ hạn cho ra **hạn trả**
+mặc định của khoản (ngày phát sinh cộng số tháng) và cho phép hiện **lãi dự kiến cả kỳ**
+cùng **tổng phải trả khi đáo hạn** (gốc + lãi dự kiến + phí, `BR-70`). Kỳ hạn **chỉ bắt buộc khi lãi suất > 0**; lãi 0% thì không hỏi. Hạn trả điền từ kỳ hạn
+không mâu thuẫn `BR-11` (hệ thống không tự gán hạn): kỳ hạn là số **người dùng tự nhập**.
+*Vì sao*: "vay bao lâu" là phần đầu tiên của mọi thoả thuận lãi; thiếu nó thì "lãi bao
+nhiêu" không có nghĩa. **Đã chốt 2026-09-21**: sau kỳ hạn lãi
+**chạy tiếp cùng lãi suất** (hoặc lãi quá hạn riêng nếu có, `BR-66`) tới khi tất toán; **hạn
+trả là nguồn duy nhất** cho mọi phép so ngày — kỳ hạn chỉ là công cụ nhập giúp điền hạn
+trả, sửa tay hạn trả thì lãi dự kiến theo hạn trả thực; cuối tháng: 31/1 cộng 1 tháng = ngày
+cuối tháng 2.
+
+**BR-55** — **Lãi tích luỹ là dẫn xuất**, không lưu: nó là hàm của gốc, lãi suất, ngày
+bắt đầu tính, các lần trả và **ngày đang xem**. Cùng một khoản, hôm nay và ngày mai có
+thể khác nhau dù không ai trả gì.
+*Vì sao*: lưu nó là tạo nguồn sự thật thứ hai (`BR-18` cùng tinh thần).
+
+**BR-56** — Mỗi lần trả **trả lãi tích luỹ trước, gốc sau**. Trả chỉ đủ lãi thì gốc
+không đổi; trả dư sau khi hết cả lãi lẫn gốc thì phần dư là số âm trên gốc (`BR-15`)
+và **lãi dừng** từ ngày đó.
+*Vì sao*: thứ tự thông thường trong dân sự khi không có thoả thuận khác. ⚖️ Chủ dự
+án tự xác nhận với pháp chế trước khi upload.
+
+**BR-57** — **Gốc và lãi luôn hiện riêng**, không gộp thành một số, ở mọi nơi có hiện
+số còn lại của khoản có lãi — kể cả phiếu nhắc nợ (`BF-RMD-02`). Người nhận có
+quyền biết bao nhiêu là gốc.
+
+**BR-58** — Lãi suất trên **20%/năm** thì app **cảnh báo một lần lúc nhập**, nêu phần
+vượt trần có thể không đòi được theo BLDS 2015 Điều 468 và ghi rõ *app không tư vấn
+pháp luật* — nhưng **vẫn cho lưu**. Mức 20% là hằng có tên, không phải cài đặt.
+*Vì sao không chặn*: sổ ghi thoả thuận của người dùng, không phán thoả thuận đó
+(`BR-15` cùng tinh thần: cảnh báo, không kẹp). *Vì sao không cho chỉnh trần*: người
+đổi trần là người tắt cảnh báo cho chính mình.
+
+**BR-59** — **Mốc bắt đầu tính lãi** chọn **lúc tạo lãi** cho khoản: *từ ngày phát
+sinh* (lãi vay — mặc định) hoặc *từ hạn trả* (lãi phạt trễ). Cùng lúc chọn **cách tính
+lãi** (`BR-53`: giảm dần hay cố định). Cả hai **không đổi được** sau khi khoản đã có lần
+trả đầu tiên, vì đổi là viết lại lịch sử — đặc biệt cách tính, vì nó đổi số gốc đem nhân
+của mọi ngày đã qua.
+
+**BR-60** — Lãi áp dụng cho **cả hai chiều** (`BR-03`): khoản cho vay có lãi và khoản
+đi vay có lãi tính cùng một công thức. Các tổng và số dư đối tác (`BR-21`) gộp **cả
+gốc lẫn lãi** của từng chiều, và vẫn tách chiều như cũ.
+
+**BR-61** — Khoản có lãi chỉ **đã tất toán** khi **cả gốc, lãi tích luỹ lẫn phí** (`BR-67`) đã trả hết
+(mở rộng `BR-18`); từ đó lãi dừng và khoản thoát cảnh báo hạn (`BR-20`).
+
+**BR-64** — Lãi suất người dùng nhập **theo tháng hoặc theo năm**, chọn đơn vị ngay lúc
+nhập (ví dụ *2,78%/tháng*), cho tới **4 số thập phân** của %. Hệ thống **nhớ đơn vị đã
+nhập** và hiện lại đúng như vậy. Khi tính, **năm = 12 × tháng**, nên 2,78%/tháng và
+33,36%/năm cho **cùng một kết quả**. Cảnh báo vượt trần (`BR-58`) xét trên lãi suất quy ra
+**năm**: 2,78%/tháng = 33,36%/năm nên **có** cảnh báo.
+*Vì sao nhớ đơn vị*: người dùng nghĩ và nói bằng đơn vị họ đã thoả thuận; đổi sang đơn vị
+khác là làm họ không nhận ra chính con số của mình.
+
+**BR-65** — **Lãi kép (có nhập gốc)** là cách tính thứ ba của `BR-53`: như *giảm dần*,
+nhưng lãi tới mỗi **tháng tròn** kể từ mốc bắt đầu tính được **nhập vào gốc**, để tháng
+sau tính lãi trên cả phần đã nhập. Phần lãi lẻ chưa đủ một tháng thì chưa nhập. Không kết
+hợp với *cố định* (cố định là gốc đem nhân không đổi — mâu thuẫn).
+Chỉ chọn được khi người dùng **xác nhận hai bên đã thoả thuận nhập lãi vào gốc**, kèm
+cảnh báo: lãi trên lãi có thể không đòi được theo luật (⚖️) và *app không tư vấn pháp
+luật* — cảnh báo, **không chặn** (`BR-58` cùng tinh thần).
+**Thứ tự khi có lần trả** (chốt ở lát 2, `AC-DEBT-04-53`): trả **lãi đã nhập gốc trước**, rồi
+lãi chưa nhập, rồi mới tới gốc — lãi cũ nhất trước, và cũng là phần làm gốc tính lãi giảm sớm
+nhất. Phần lãi đã trả **không nhập gốc nữa**, nên các tháng sau tính trên gốc nhỏ hơn.
+Tháng tròn đếm từ **mốc bắt đầu tính** (`BR-59`), theo cùng số ngày 30/360 (`BR-54`).
+*Vì sao đảo quyết định "không lãi kép" của ADR-0005 Q1*: chủ dự án muốn ghi cả khoản có
+thoả thuận nhập gốc (2026-09-21). Lý do gốc — "app không có chỗ ghi hai bên đã thoả thuận"
+— được giải bằng chính ô xác nhận này.
+
+**BR-66** — **Lãi quá hạn suất riêng**: khoản có lãi có thể ghi thêm một lãi suất **áp dụng
+từ ngày sau hạn trả** (đến hạn hôm nay chưa quá hạn — `BR-20`), nhập theo tháng hoặc năm
+như `BR-64`. **Để trống** = lãi tiếp tục theo lãi suất trong hạn. Dùng đúng cách tính đã
+chọn (`BR-53`). **Không dùng** với mốc *từ hạn trả* (`BR-59`): khi đó lãi suất duy nhất đã
+là lãi quá hạn. Cảnh báo trần (`BR-58`) xét **cả hai** lãi suất. ⚖️ Chủ dự án tự xác nhận
+mức trần lãi quá hạn (ADR-0005: BLDS 2015 Điều 466 khoản 5) trước khi upload.
+
+**BR-67** — **Phí** là khoản **tuỳ chọn, mặc định không có** (`BR-52` cùng tinh thần),
+gắn với một khoản nợ và **cộng vào số phải trả**, hiện **riêng** với gốc và lãi (mở rộng
+`BR-57`: ba số — gốc, lãi, phí — không bao giờ gộp; `BR-60` gộp cả ba theo từng chiều).
+Ba loại, mỗi loại bật riêng:
+- **Phí trả nợ trước hạn** — x% của **phần gốc** người dùng trả **trước hạn trả** (ngày trả
+  nhỏ hơn hạn trả; trả đúng ngày hạn thì không tính). Phí này **trừ ngay
+  trong chính lần trả**: lần trả P áp theo `BR-68`; phần R còn lại sau khi trả phí cũ và lãi
+  được chia thành gốc g và phí x%·g sao cho g + x%·g = R. Nhờ vậy trả đúng **số tiền tất
+  toán** (`BR-69`) thì hết nợ, không còn phí treo. **Đã chốt 2026-09-21**.
+- **Phí phạt chậm trả** — **số tiền cố định** (đồng nguyên), tính **một lần** từ ngày sau
+  hạn trả nếu khoản chưa tất toán. Không phải lãi (`BR-66` là lãi).
+- **Phí bảo hiểm khoản vay** — **số tiền cố định** (đồng nguyên) người dùng nhập, ghi **một
+  lần** khi tạo; cách thu chọn **cộng vào số phải trả** hoặc **khấu trừ khi giải ngân** (`BR-76`).
+
+Phí theo % giữ 4 số thập phân như lãi (`BR-54`) và đi theo nút làm tròn (`BR-62`); phí cố
+định là đồng nguyên (`BR-01`). Phí **không sinh lãi** và không nhập gốc.
+*Vì sao ghi phí riêng, không gộp vào lãi*: người nhận phiếu có quyền biết bao nhiêu là
+gốc, lãi, phí (`BR-57`); gộp phí vào lãi là che mất một khoản mà luật đối xử khác lãi.
+⚖️ Phí, nhất là bảo hiểm, đưa app **tới sát ranh giới bên cho vay** ở ADR-0004 — chủ dự
+án rà lại trước khi upload.
+
+**BR-68** — Mỗi lần trả áp vào theo thứ tự **phí → lãi → gốc** (mở rộng `BR-56`). Trả
+chưa đủ phí thì phí còn lại, lãi và gốc không đổi. **Đã chốt 2026-09-21**; ⚖️ chủ
+dự án xác nhận thứ tự này với pháp chế trước khi upload.
+
+**BR-69** — **Số tiền tất toán hôm nay** luôn được hiện cho khoản có lãi hoặc phí, và
+**không chỉ là gốc còn lại**: nó là **phí còn nợ + lãi tích luỹ đến hôm nay + gốc còn lại
++ phí trả nợ trước hạn** (nếu hôm nay còn trước hạn trả và khoản có loại phí đó). Trả đúng
+số này thì khoản **tất toán** (`BR-61`).
+*Vì sao*: người chuẩn bị tiền để trả hết không nên lấy con số gốc rồi bị thiếu lúc trả.
+
+**BR-70** — **Tổng chi phí của khoản** = tổng gốc + tổng lãi + tổng phí, luôn hiện **tách
+ba số**. Khi chưa tất toán, lãi và phí phía sau là **dự kiến** và ghi nhãn như vậy
+(`BR-63`); khi đã tất toán, là số thực đã trả.
+*Vì sao*: lãi suất trên thoả thuận và chi phí thực tế của khoản vay có thể rất khác nhau
+khi có phí; muốn biết vay đắt bao nhiêu thì không chỉ nhìn con số lãi suất.
+
+**BR-71** — **Phương thức trả** chọn cho khoản có lãi và có kỳ hạn: **trả tự do** (mặc định
+— không có lịch, đúng hành vi hôm nay), **trả gốc đều**, hoặc **trả góp đều**. Hai phương
+thức có lịch chỉ dùng được với cách tính *giảm dần* (`BR-53`); với *cố định* chỉ có trả tự
+do hoặc *gốc đều* (mỗi kỳ gốc G/N + lãi G × lãi tháng, nên tổng mỗi kỳ bằng nhau); với
+*lãi kép* chỉ có trả tự do (lãi đã nhập gốc thì không có "lãi mỗi kỳ" để trả). Lãi 0% thì
+không có lịch. Chọn lúc tạo, **khoá sau lần trả đầu tiên** (`BR-59` cùng tinh thần).
+- **Trả gốc đều**: mỗi kỳ trả gốc bằng nhau (G ÷ số kỳ), lãi kỳ = dư nợ đầu kỳ × lãi tháng
+  → tổng mỗi kỳ **giảm dần**.
+- **Trả góp đều**: tổng mỗi kỳ **cố định**; phần lãi giảm dần, phần gốc tăng dần.
+*Vì sao tách khỏi cách tính lãi*: cách tính (`BR-53`) trả lời "lãi tính trên gốc nào"; phương
+thức trả trả lời "trả theo lịch nào". Ngoài đời chúng là hai thoả thuận khác nhau.
+
+**BR-72** — **Lịch trả là giá trị dẫn xuất, không lưu** (`BR-55` cùng tinh thần): tính từ
+gốc, lãi suất, cách tính, kỳ hạn, phương thức và ngày phát sinh. Các lần trả **vẫn ghi tự
+do** (`BR-13`, `BR-14`); "kỳ đã trả" được suy ra bằng cách áp **tổng đã trả** vào các kỳ
+theo thứ tự từ kỳ cũ nhất. Trả thiếu một kỳ thì kỳ đó là *trả một phần*. Lịch là **dự
+kiến**; số thật vẫn luôn tính từ các lần trả (`BR-53`–`BR-56`), nên lịch và số thật chỉ
+khác nhau khi người dùng trả sớm, muộn hoặc lệch số.
+
+**BR-73** — **Kỳ** là mỗi tháng tròn kể từ ngày phát sinh; **ngày thanh toán** là cùng
+ngày đó mỗi tháng (tháng không có ngày đó thì lấy ngày cuối tháng); **kỳ cuối = hạn trả**.
+Mỗi dòng lịch gồm: số kỳ, ngày, gốc kỳ, lãi kỳ, tổng kỳ, dư nợ sau kỳ. Phần lệch do làm
+tròn dồn vào **kỳ cuối** để dư nợ sau kỳ cuối đúng bằng 0. Phí **không tách vào từng kỳ**:
+hiện ở dòng riêng (`BR-67`).
+
+**BR-74** — **Trả thêm gốc** khi khoản có lịch (trả vượt số kỳ đó, hoặc trả gốc ngoài
+lịch): khoản chọn **một** cách xử lý — **giảm tiền mỗi kỳ** (giữ số tháng, tính lại số
+mỗi kỳ; **mặc định**) hoặc **giảm số tháng** (giữ tiền mỗi kỳ, lịch ngắn lại). Lịch
+được tính lại **từ kỳ kế tiếp**. Chọn lúc tạo, khoá sau lần trả đầu tiên. Mặc
+định **đã chốt 2026-09-21**.
+*Vì sao phải chọn*: hai cách cho kết quả rất khác nhau; app không được im lặng chọn thay.
+
+**BR-75** — **Kỳ trễ** chỉ **đánh dấu** kỳ đó chưa trả đủ khi đã qua ngày thanh toán; lãi
+quá hạn (`BR-66`) và phí phạt chậm (`BR-67`) chỉ tính **sau hạn trả cuối**, không tính
+theo từng kỳ. **Đã chốt 2026-09-21**; nhắc hạn **theo từng kỳ** (`BF-RMD-01`) để **sau**.
+
+**BR-76** — **Số tiền giải ngân (thực nhận)**: phí bảo hiểm (`BR-67`) chọn **một** cách thu:
+**cộng vào số phải trả**, hoặc **khấu trừ khi giải ngân** — khi đó **thực nhận = gốc −
+phí**, người nợ **vẫn nợ đủ gốc** và lãi tính trên **gốc hợp đồng**, không trên thực nhận.
+Khoản có khấu trừ hiện **số thực nhận**; phí khấu trừ **không cộng** vào số phải trả nhưng
+**có tính** vào tổng chi phí (`BR-70`). Chỉ phí bảo hiểm có cách thu này.
+*Vì sao*: "nợ 10 triệu nhưng chỉ cầm 9 triệu" là chuyện có thật ở vay cá nhân; ghi gốc 10
+mà không ghi 9 là giấu đi chi phí thực của khoản vay.
+
+**BR-77** — **Hai tầng: cơ bản và nâng cao** (chủ dự án, 2026-09-21). Mọi thứ của tính năng
+lãi chia hai tầng để người dùng đa số nhập nhanh:
+- **Cơ bản** — luôn thấy: lãi suất + đơn vị (`BR-64`), kỳ hạn (`BR-63`), cách tính *giảm
+  dần* hoặc *cố định* (`BR-53`), xem trước lãi, làm tròn kết quả (`BR-62`), cảnh báo vượt
+  trần (`BR-58`).
+- **Nâng cao** — chỉ hiện khi người dùng **chủ động mở**: lãi kép (`BR-65`), lãi quá hạn suất
+  riêng (`BR-66`), mốc bắt đầu tính (`BR-59`), phí và cách thu (`BR-67`, `BR-76`), phương
+  thức trả và cách xử lý trả thêm gốc (`BR-71`, `BR-74`).
+
+Ba luật đi kèm: (a) **mặc định của mọi mục nâng cao = hành vi cơ bản**, nên không mở nâng
+cao vẫn lưu được một khoản hoàn chỉnh; (b) lãi 0% thì **không hiện** gì của hai tầng ngoài
+chính ô lãi suất (`BR-52`); (c) thứ **đã bật** trong nâng cao **không bao giờ bị ẩn** — khi
+tầng nâng cao đóng, vẫn tóm tắt từng mục đang bật và cho biết có bao nhiêu mục. Lựa chọn
+không hợp lệ (`BR-71`) hiện mờ **kèm lý do**, không biến mất.
+Màn xem khoản cũng hai tầng: số cần biết hôm nay — **gốc, lãi, phí còn nợ và số tiền tất
+toán** (`BR-57`, `BR-69`) — luôn hiện; lịch trả, tổng chi phí (`BR-70`), điều khoản lãi được
+gập lại. Phí còn nợ **không** được gập vì nó là một phần số phải trả.
+*Vì sao*: một form nhồi đủ lãi, phí, lịch cho người chỉ muốn ghi "vay 10 triệu, lãi 2%/tháng"
+là form họ bỏ; còn giấu thứ đang bật thì họ không hiểu vì sao số ra khác.

@@ -7,6 +7,7 @@ import 'package:so_ghi_no/data/models/app_settings.dart';
 import 'package:so_ghi_no/data/models/contact.dart';
 import 'package:so_ghi_no/data/models/debt.dart';
 import 'package:so_ghi_no/data/models/debt_direction.dart';
+import 'package:so_ghi_no/data/models/interest_terms.dart';
 import 'package:so_ghi_no/data/models/payee_account.dart';
 import 'package:so_ghi_no/data/models/payment.dart';
 
@@ -474,5 +475,339 @@ void main() {
         throwsBackupError('không đúng định dạng'),
       );
     });
+  });
+
+  group('BF-DEBT-04 — lãi suất trong file sao lưu (format 2)', () {
+    const withInterest = Debt(
+      id: 12,
+      contactId: 1,
+      direction: DebtDirection.lend,
+      principal: 10000000,
+      date: '2026-09-21',
+      dueDate: '2027-09-21',
+      createdAt: 1700000000004,
+      interest: InterestTerms(
+        ratePpm: 27800,
+        rateUnit: InterestRateUnit.month,
+        method: InterestMethod.fixed,
+        termMonths: 12,
+      ),
+    );
+
+    test(
+      'khoản có lãi: khứ hồi giữ đủ điều khoản, khoản không lãi vẫn null',
+      () {
+        final data = decodeBackup(encodeAll(debts: const [lend, withInterest]));
+
+        expect(data.debts, [lend, withInterest]);
+        expect(data.debts.first.interest, isNull);
+      },
+    );
+
+    test('khoản không lãi KHÔNG có khoá interest — cùng byte với format 1', () {
+      final root =
+          jsonDecode(encodeAll(debts: const [lend])) as Map<String, Object?>;
+      final debt = (root['debts']! as List).single as Map<String, Object?>;
+
+      expect(debt.containsKey('interest'), isFalse);
+      expect(root['format'], 2);
+    });
+
+    test(
+      'file format 1 (không có lãi) vẫn nhập được — mọi khoản thành không lãi',
+      () {
+        final data = decodeWith((root) => root['format'] = 1);
+
+        expect(data.debts, [lend, borrow]);
+        expect(data.debts.every((d) => d.interest == null), isTrue);
+      },
+    );
+
+    test('lãi có trong file thì lãi TÍCH LUỸ không có trong file (BR-55)', () {
+      final root =
+          jsonDecode(encodeAll(debts: const [withInterest]))
+              as Map<String, Object?>;
+      final interest =
+          ((root['debts']! as List).single as Map<String, Object?>)['interest']
+              as Map<String, Object?>;
+
+      expect(interest.keys.toSet(), {
+        'ratePpm',
+        'rateUnit',
+        'method',
+        'termMonths',
+      });
+    });
+
+    test('điều khoản hỏng thì từ chối CẢ file, không đoán lãi', () {
+      Map<String, Object?> interestOf(Map<String, Object?> root) =>
+          ((root['debts']! as List).first as Map<String, Object?>)['interest']
+              as Map<String, Object?>;
+
+      void corrupt(void Function(Map<String, Object?> interest) change) {
+        expect(() {
+          final root =
+              jsonDecode(encodeAll(debts: const [withInterest]))
+                  as Map<String, Object?>;
+          change(interestOf(root));
+          decodeBackup(jsonEncode(root));
+        }, throwsBackupError());
+      }
+
+      corrupt((i) => i['ratePpm'] = 0);
+      corrupt((i) => i['ratePpm'] = -5);
+      corrupt((i) => i['ratePpm'] = 2.5);
+      corrupt((i) => i['rateUnit'] = 'week');
+      corrupt((i) => i['method'] = 'compound');
+      corrupt((i) => i['termMonths'] = 0);
+      corrupt((i) => i.remove('termMonths'));
+    });
+
+    test('interest không phải object thì bị từ chối', () {
+      expect(
+        () => decodeWith((root) {
+          (root['debts']! as List<Object?>)
+                  .cast<Map<String, Object?>>()
+                  .first['interest'] =
+              'cao';
+        }),
+        throwsBackupError('không đúng định dạng'),
+      );
+    });
+  });
+
+  group(
+    'BF-DEBT-04 lát 2 — tuỳ chọn nâng cao trong file sao lưu (AC-DEBT-04-59)',
+    () {
+      const advanced = Debt(
+        id: 13,
+        contactId: 1,
+        direction: DebtDirection.lend,
+        principal: 10000000,
+        date: '2026-06-21',
+        dueDate: '2027-06-21',
+        createdAt: 1700000000005,
+        interest: InterestTerms(
+          ratePpm: 27800,
+          rateUnit: InterestRateUnit.month,
+          method: InterestMethod.declining,
+          termMonths: 12,
+          compound: true,
+          startsFrom: InterestStart.dueDate,
+        ),
+      );
+      const withOverdue = Debt(
+        id: 14,
+        contactId: 1,
+        direction: DebtDirection.borrow,
+        principal: 5000000,
+        date: '2026-06-21',
+        dueDate: '2027-06-21',
+        createdAt: 1700000000006,
+        interest: InterestTerms(
+          ratePpm: 10000,
+          rateUnit: InterestRateUnit.month,
+          method: InterestMethod.fixed,
+          termMonths: 6,
+          overdueRatePpm: 500000,
+          overdueRateUnit: InterestRateUnit.year,
+        ),
+      );
+
+      Map<String, Object?> interestOf(String json, int index) {
+        final root = jsonDecode(json) as Map<String, Object?>;
+        final debt = (root['debts']! as List)[index] as Map<String, Object?>;
+        return debt['interest']! as Map<String, Object?>;
+      }
+
+      test('khứ hồi: kép + từ hạn trả, và lãi quá hạn + cố định + đi vay', () {
+        final data = decodeBackup(
+          encodeAll(debts: const [advanced, withOverdue], payments: const []),
+        );
+
+        expect(data.debts, [advanced, withOverdue]);
+      });
+
+      test(
+        'khoá mới CHỈ được ghi khi khác mặc định — khoản lát 1 ra đúng byte cũ',
+        () {
+          const basic = Debt(
+            id: 15,
+            contactId: 1,
+            direction: DebtDirection.lend,
+            principal: 1000000,
+            date: '2026-06-21',
+            createdAt: 1,
+            interest: InterestTerms(
+              ratePpm: 27800,
+              rateUnit: InterestRateUnit.month,
+              method: InterestMethod.declining,
+              termMonths: 12,
+            ),
+          );
+
+          final basicKeys = interestOf(encodeAll(debts: const [basic]), 0).keys;
+          expect(basicKeys.toSet(), {
+            'ratePpm',
+            'rateUnit',
+            'method',
+            'termMonths',
+          });
+
+          final advancedKeys = interestOf(
+            encodeAll(debts: const [advanced]),
+            0,
+          ).keys;
+          expect(advancedKeys, containsAll(['compound', 'startsFrom']));
+          expect(advancedKeys, isNot(contains('overdueRatePpm')));
+        },
+      );
+
+      test(
+        'file thiếu các khoá mới (bản trước lát 2) vẫn nhập được với MẶC ĐỊNH',
+        () {
+          final data = decodeWith((root) {
+            (root['debts']! as List<Object?>)
+                .cast<Map<String, Object?>>()
+                .first['interest'] = {
+              'ratePpm': 27800,
+              'rateUnit': 'month',
+              'method': 'declining',
+              'termMonths': 12,
+            };
+          });
+
+          final terms = data.debts.first.interest!;
+          expect(terms.compound, isFalse);
+          expect(terms.startsFrom, InterestStart.date);
+          expect(terms.overdueRatePpm, isNull);
+        },
+      );
+
+      test('giá trị sai từng khoá bị từ chối CẢ file', () {
+        void corrupt(void Function(Map<String, Object?> interest) change) {
+          expect(() {
+            final root =
+                jsonDecode(
+                      encodeAll(debts: const [withOverdue], payments: const []),
+                    )
+                    as Map<String, Object?>;
+            final debt = (root['debts']! as List).first as Map<String, Object?>;
+            change(debt['interest']! as Map<String, Object?>);
+            decodeBackup(jsonEncode(root));
+          }, throwsBackupError());
+        }
+
+        corrupt((i) => i['compound'] = 'yes');
+        corrupt((i) => i['startsFrom'] = 'someday');
+        corrupt((i) => i['overdueRatePpm'] = 0);
+        corrupt((i) => i['overdueRatePpm'] = -5);
+        corrupt((i) => i['overdueRatePpm'] = 2.5);
+        corrupt((i) => i['overdueRateUnit'] = 'week');
+      });
+
+      test(
+        'tổ hợp MÂU THUẪN bị từ chối bằng BackupError, không phải AssertionError',
+        () {
+          // Từng khoá đều hợp lệ khi đứng một mình.
+          void expectSelfContradictory(
+            void Function(Map<String, Object?> i) change,
+          ) {
+            expect(() {
+              final root =
+                  jsonDecode(
+                        encodeAll(
+                          debts: const [withOverdue],
+                          payments: const [],
+                        ),
+                      )
+                      as Map<String, Object?>;
+              final debt =
+                  (root['debts']! as List).first as Map<String, Object?>;
+              change(debt['interest']! as Map<String, Object?>);
+              decodeBackup(jsonEncode(root));
+            }, throwsBackupError('mâu thuẫn'));
+          }
+
+          // Kép + cố định (withOverdue là cố định).
+          expectSelfContradictory((i) => i['compound'] = true);
+          // Lãi quá hạn + mốc từ hạn trả.
+          expectSelfContradictory((i) => i['startsFrom'] = 'due_date');
+          // Lãi quá hạn thiếu đơn vị.
+          expectSelfContradictory((i) => i.remove('overdueRateUnit'));
+        },
+      );
+
+      test('lãi tính từ hạn trả mà khoản KHÔNG có hạn trả bị từ chối cả file '
+          '(interestBalance sẽ không tính nổi)', () {
+        expect(() {
+          final root =
+              jsonDecode(encodeAll(debts: const [advanced]))
+                  as Map<String, Object?>;
+          final debt = (root['debts']! as List).first as Map<String, Object?>;
+          debt.remove('dueDate');
+          decodeBackup(jsonEncode(root));
+        }, throwsBackupError('hạn trả'));
+      });
+
+      test('mốc từ ngày phát sinh thì không có hạn trả vẫn là bình thường', () {
+        final root =
+            jsonDecode(
+                  encodeAll(debts: const [withOverdue], payments: const []),
+                )
+                as Map<String, Object?>;
+        final debt = (root['debts']! as List).first as Map<String, Object?>;
+        debt.remove('dueDate');
+
+        final data = decodeBackup(jsonEncode(root));
+
+        expect(data.debts.single.dueDate, isNull);
+        expect(data.debts.single.interest!.startsFrom, InterestStart.date);
+      });
+    },
+  );
+
+  group('công tắc "Hiện 4 số sau dấu phẩy" trong file sao lưu (BR-62)', () {
+    Map<String, Object?> settingsOf(String json) =>
+        (jsonDecode(json) as Map<String, Object?>)['settings']!
+            as Map<String, Object?>;
+
+    test(
+      'TẮT (mặc định): không có khoá nào, file y hệt trước khi có công tắc',
+      () {
+        expect(
+          settingsOf(encodeAll()).containsKey('showInterestDecimals'),
+          isFalse,
+        );
+      },
+    );
+
+    test('BẬT: ghi khoá và khứ hồi giữ nguyên', () {
+      final json = encodeAll(
+        config: settings.copyWith(showInterestDecimals: true),
+      );
+
+      expect(settingsOf(json)['showInterestDecimals'], isTrue);
+      expect(decodeBackup(json).settings.showInterestDecimals, isTrue);
+    });
+
+    test('file thiếu khoá (mọi file cũ) đọc ra TẮT', () {
+      expect(decodeBackup(encodeAll()).settings.showInterestDecimals, isFalse);
+    });
+
+    test(
+      'giá trị lạ đọc ra TẮT chứ không từ chối cả file (chỉ là tuỳ chọn hiển thị)',
+      () {
+        for (final bad in <Object?>['yes', 1, 'true', null, <String>[]]) {
+          final data = decodeWith(
+            (root) =>
+                (root['settings']!
+                        as Map<String, Object?>)['showInterestDecimals'] =
+                    bad,
+          );
+          expect(data.settings.showInterestDecimals, isFalse, reason: '$bad');
+        }
+      },
+    );
   });
 }

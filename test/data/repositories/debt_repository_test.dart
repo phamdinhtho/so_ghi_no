@@ -3,6 +3,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:so_ghi_no/data/db/app_database.dart';
 import 'package:so_ghi_no/data/models/debt.dart';
 import 'package:so_ghi_no/data/models/debt_direction.dart';
+import 'package:so_ghi_no/data/models/interest_terms.dart';
 import 'package:so_ghi_no/data/repositories/contact_repository.dart';
 import 'package:so_ghi_no/data/repositories/debt_repository.dart';
 import 'package:so_ghi_no/data/repositories/payment_repository.dart';
@@ -159,5 +160,202 @@ void main() {
       expect(await debtIds(), [survivor.id]);
       expect(await payments.getAll(), [survivorPayment]);
     });
+  });
+  group('lãi suất (BF-DEBT-04) — điều khoản lưu cùng khoản nợ', () {
+    const terms = InterestTerms(
+      ratePpm: 27800,
+      rateUnit: InterestRateUnit.month,
+      method: InterestMethod.declining,
+      termMonths: 12,
+    );
+
+    Future<int> interestRows() async =>
+        (await (await db.database).query('interest_terms')).length;
+
+    test(
+      'không lãi → interest == null và KHÔNG tạo dòng nào (BR-52)',
+      () async {
+        final nam = await contacts.create(name: 'Nam', colorIndex: 0);
+        final created = await debtFor(nam.id);
+
+        expect(created.interest, isNull);
+        expect((await debts.getById(created.id))!.interest, isNull);
+        expect(await interestRows(), 0);
+      },
+    );
+
+    test(
+      'có lãi → đọc lại đúng điều khoản ở getAll, getByContact, getById',
+      () async {
+        final nam = await contacts.create(name: 'Nam', colorIndex: 0);
+        final plain = await debtFor(nam.id);
+        final withInterest = await debts.create(
+          contactId: nam.id,
+          direction: DebtDirection.borrow,
+          principal: 10000000,
+          date: '2026-09-21',
+          dueDate: '2027-09-21',
+          interest: terms,
+        );
+
+        expect(withInterest.interest, terms);
+        expect((await debts.getById(withInterest.id))!.interest, terms);
+        final all = await debts.getAll();
+        expect(all.firstWhere((d) => d.id == withInterest.id).interest, terms);
+        // Khoản không lãi đứng cạnh không bị gắn nhầm điều khoản.
+        expect(all.firstWhere((d) => d.id == plain.id).interest, isNull);
+        final byContact = await debts.getByContact(nam.id);
+        expect(byContact.where((d) => d.interest != null), hasLength(1));
+      },
+    );
+
+    test(
+      'lưu khoản + lãi trong MỘT giao dịch: lãi hỏng → khoản cũng không lưu',
+      () async {
+        final nam = await contacts.create(name: 'Nam', colorIndex: 0);
+
+        // ratePpm 0 vi phạm CHECK (rate_ppm > 0) ở câu lệnh THỨ HAI của giao dịch.
+        await expectLater(
+          debts.create(
+            contactId: nam.id,
+            direction: DebtDirection.lend,
+            principal: 1000,
+            date: '2026-09-21',
+            interest: terms.copyWith(ratePpm: 0),
+          ),
+          throwsA(isA<DatabaseException>()),
+        );
+
+        expect(
+          await debts.getAll(),
+          isEmpty,
+          reason: 'khoản không được mồ côi',
+        );
+        expect(await interestRows(), 0);
+      },
+    );
+
+    test('update: thêm lãi, đổi lãi, gỡ lãi', () async {
+      final nam = await contacts.create(name: 'Nam', colorIndex: 0);
+      final debt = await debtFor(nam.id);
+
+      await debts.update(debt.copyWith(interest: terms));
+      expect((await debts.getById(debt.id))!.interest, terms);
+
+      final changed = terms.copyWith(
+        ratePpm: 200000,
+        rateUnit: InterestRateUnit.year,
+        method: InterestMethod.fixed,
+        termMonths: 6,
+      );
+      await debts.update(debt.copyWith(interest: changed));
+      expect((await debts.getById(debt.id))!.interest, changed);
+      expect(
+        await interestRows(),
+        1,
+        reason: 'đổi lãi là sửa dòng, không thêm dòng',
+      );
+
+      await debts.update(debt.copyWith(interest: null));
+      expect((await debts.getById(debt.id))!.interest, isNull);
+      expect(await interestRows(), 0);
+    });
+
+    test('delete và deleteMany xoá cả điều khoản lãi', () async {
+      final nam = await contacts.create(name: 'Nam', colorIndex: 0);
+      Future<Debt> withInterest() => debts.create(
+        contactId: nam.id,
+        direction: DebtDirection.lend,
+        principal: 1000,
+        date: '2026-09-21',
+        interest: terms,
+      );
+      final a = await withInterest();
+      final b = await withInterest();
+      final keep = await withInterest();
+      expect(await interestRows(), 3);
+
+      await debts.delete(a.id);
+      expect(await interestRows(), 2);
+
+      await debts.deleteMany([b.id]);
+      expect(await interestRows(), 1);
+      expect((await debts.getById(keep.id))!.interest, terms);
+    });
+  });
+
+  group('lãi nâng cao (BF-DEBT-04 lát 2) — khứ hồi qua SQLite', () {
+    const advanced = InterestTerms(
+      ratePpm: 27800,
+      rateUnit: InterestRateUnit.month,
+      method: InterestMethod.declining,
+      termMonths: 12,
+      compound: true,
+      startsFrom: InterestStart.dueDate,
+    );
+    const withOverdue = InterestTerms(
+      ratePpm: 10000,
+      rateUnit: InterestRateUnit.month,
+      method: InterestMethod.fixed,
+      termMonths: 6,
+      overdueRatePpm: 500000,
+      overdueRateUnit: InterestRateUnit.year,
+    );
+
+    Future<Debt> make(int contactId, InterestTerms terms) => debts.create(
+      contactId: contactId,
+      direction: DebtDirection.lend,
+      principal: 10000000,
+      date: '2026-06-21',
+      dueDate: '2027-06-21',
+      interest: terms,
+    );
+
+    test(
+      'tạo rồi đọc lại: kép + từ hạn trả, và lãi quá hạn + cố định',
+      () async {
+        final nam = await contacts.create(name: 'Nam', colorIndex: 0);
+        final a = await make(nam.id, advanced);
+        final b = await make(nam.id, withOverdue);
+
+        expect((await debts.getById(a.id))!.interest, advanced);
+        expect((await debts.getById(b.id))!.interest, withOverdue);
+        final all = await debts.getAll();
+        expect(all.firstWhere((d) => d.id == a.id).interest, advanced);
+        expect(all.firstWhere((d) => d.id == b.id).interest, withOverdue);
+      },
+    );
+
+    test(
+      'update đổi từ lãi cơ bản sang nâng cao và ngược lại, vẫn MỘT dòng',
+      () async {
+        final nam = await contacts.create(name: 'Nam', colorIndex: 0);
+        final debt = await make(
+          nam.id,
+          const InterestTerms(
+            ratePpm: 20000,
+            rateUnit: InterestRateUnit.month,
+            method: InterestMethod.declining,
+            termMonths: 12,
+          ),
+        );
+
+        await debts.update(debt.copyWith(interest: advanced));
+        expect((await debts.getById(debt.id))!.interest, advanced);
+
+        await debts.update(debt.copyWith(interest: withOverdue));
+        expect((await debts.getById(debt.id))!.interest, withOverdue);
+        final rows = await (await db.database).query('interest_terms');
+        expect(rows, hasLength(1));
+        // Cột lãi quá hạn không bị "dính" giá trị cũ khi đổi sang điều khoản không có.
+        await debts.update(debt.copyWith(interest: advanced));
+        final after = (await (await db.database).query(
+          'interest_terms',
+        )).single;
+        expect(after['overdue_rate_ppm'], isNull);
+        expect(after['overdue_rate_unit'], isNull);
+        expect(after['compound'], 1);
+      },
+    );
   });
 }

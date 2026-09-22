@@ -9,7 +9,9 @@ import '../../core/widgets/app_section_header.dart';
 import '../../core/widgets/debt_status_badge.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/date_format.dart';
+import '../../utils/debt_calc.dart';
 import '../debt_edit/debt_edit_screen.dart';
+import '../interest_core/interest_breakdown.dart';
 import '../payment_entry/payment_form_sheet.dart';
 import '../reminder/reminder_slip_screen.dart';
 import 'widgets/debt_amount_summary.dart';
@@ -126,6 +128,19 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                 figures: view.figures,
                 contactName: view.contact.name,
               ),
+              // A debt with interest: gốc and lãi as two lines, and what settling it
+              // costs today (`BF-DEBT-04` `BR-57`, `BR-69`). Nothing for one without.
+              if (debt.interest != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                InterestBreakdown(
+                  debt: debt,
+                  balance: DebtCalc.interestOf(
+                    debt,
+                    payments,
+                    ref.watch(currentDateProvider),
+                  ),
+                ),
+              ],
 
               // The way into `BF-RMD-02`, deliberately in the body rather than
               // squeezed into the app bar beside "Ghi lần trả".

@@ -9,6 +9,7 @@ import '../../data/models/debt_direction.dart';
 import '../../data/models/payment.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/date_format.dart';
+import '../interest_core/interest_breakdown.dart';
 import '../../utils/debt_calc.dart';
 import '../../utils/number_format.dart';
 import '../debt_entry/debt_entry_validation.dart';
@@ -134,9 +135,22 @@ class _PaymentFormSheetState extends ConsumerState<PaymentFormSheet> {
   ) {
     final warnings = <String>[];
 
-    final over = DebtCalc.overpayBy(view.debt, view.payments, amount);
+    // What the payment lands on depends on the date it is dated, for a debt with
+    // interest (`BF-DEBT-04`) — not on the day the sheet happens to be open.
+    final asOf = parseStorageDate(_date);
+    final over = DebtCalc.overpayBy(
+      view.debt,
+      view.payments,
+      amount,
+      today: asOf,
+    );
     if (over > 0) {
-      final after = DebtCalc.remainingAfter(view.debt, view.payments, amount);
+      final after = DebtCalc.remainingAfter(
+        view.debt,
+        view.payments,
+        amount,
+        today: asOf,
+      );
       // The overshoot **as a number**, plus the resulting negative remaining.
       // Overpaying is allowed (`BR-15`); what is not allowed is quietly dropping
       // the excess, so both figures are said out loud (`AC-PAY-01-03`, REQ-6).
@@ -188,6 +202,7 @@ class _PaymentFormSheetState extends ConsumerState<PaymentFormSheet> {
           view.debt,
           view.payments,
           amount,
+          today: parseStorageDate(_date),
         ),
         direction: view.debt.direction,
       );
@@ -239,12 +254,13 @@ class _PaymentFormSheetState extends ConsumerState<PaymentFormSheet> {
       context,
       payment: target,
       direction: view.debt.direction,
-      remainingAfter: DebtCalc.remaining(view.debt, without),
+      remainingAfter: DebtCalc.remaining(view.debt, without, today: today),
       // Settled → owing (REQ-12.1). Compared against the *current* status, so a
       // debt that was already owing raises nothing.
       backToOwing:
           view.figures.status == DebtStatus.settled &&
-          DebtCalc.status(view.debt, without) != DebtStatus.settled,
+          DebtCalc.status(view.debt, without, today: today) !=
+              DebtStatus.settled,
       // And therefore back into the overdue list (`EC-07`). `isOverdue` is false
       // for a settled debt, so this can only be true together with the line
       // above.
@@ -360,10 +376,24 @@ class _PaymentFormSheetState extends ConsumerState<PaymentFormSheet> {
           remaining: figures.remaining,
           // The overshoot already on the books, for `AF-02`'s sentence. From
           // `DebtCalc`, never written as `-figures.remaining` in a `build()`.
-          overpaidBy: DebtCalc.overpayBy(view.debt, view.payments, 0),
+          overpaidBy: DebtCalc.overpayBy(
+            view.debt,
+            view.payments,
+            0,
+            today: today,
+          ),
           direction: view.debt.direction,
           status: figures.status,
         ),
+        // Gốc and lãi as two lines for a debt with interest (`BR-57`); nothing for
+        // one without. The amount field below opens on the *rounded* amount owed.
+        if (view.debt.interest != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          InterestBreakdown(
+            debt: view.debt,
+            balance: DebtCalc.interestOf(view.debt, view.payments, today),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         AmountField(
           controller: _amount,

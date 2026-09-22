@@ -21,7 +21,7 @@ hiện được.
 
 ## Hiện có
 
-11 folder: 7 mã `BF-*` của v1.0, `all_settle` của v1.1, và ba của v1.3 —
+12 folder: 7 mã `BF-*` của v1.0, `all_settle` của v1.1, và ba của v1.3 —
 `collapse_settled`, `split_payment` (đang code), `delete_settled`. **Đừng đọc
 bảng tiến độ ở đây** — không có bảng nào, và đó là chủ đích: một bảng chép tay
 lệch ngay lần đầu ai đó tick một checkbox mà quên sửa bảng. Chạy
@@ -40,6 +40,9 @@ lệch ngay lần đầu ai đó tick một checkbox mà quên sửa bảng. Ch�
 | `collapse_settled` | `BF-OVW-05` (v1.3) |
 | `split_payment` | `BF-PAY-03` (v1.3) |
 | `delete_settled` | `BF-DEBT-05` (v1.3) |
+| `interest_core` | `BF-DEBT-04` — lát cắt 1, lãi cơ bản (v2.0, kéo sớm) |
+| `interest_display` | `BF-DEBT-04` — công tắc "Hiện 4 số sau dấu phẩy" ở Cài đặt (v2.0) |
+| `interest_advanced` | `BF-DEBT-04` — lát cắt 2, lãi nâng cao: lãi kép, lãi quá hạn, mốc từ hạn trả (v2.0) |
 
 ### Tại sao chỉ 8/15 `BF-*` đã ship có folder ở đây
 

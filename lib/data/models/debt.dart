@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'debt_direction.dart';
+import 'interest_terms.dart';
 
 part 'debt.freezed.dart';
 
@@ -31,6 +32,12 @@ abstract class Debt with _$Debt {
 
     /// Epoch millis.
     required int createdAt,
+
+    /// The interest agreed for this debt; `null` means **none** and the debt
+    /// behaves exactly as before interest existed (`BR-52`). Lives in its own
+    /// table, so it is **not** part of [toMap]/[fromMap] — `DebtRepository`
+    /// attaches it on read and writes it in the same transaction as the debt.
+    InterestTerms? interest,
   }) = _Debt;
 
   factory Debt.fromMap(Map<String, Object?> map) => Debt(

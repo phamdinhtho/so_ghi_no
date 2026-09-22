@@ -43,11 +43,12 @@ class ContactsScreen extends ConsumerWidget {
     final debts = ref.read(debtsProvider).valueOrNull ?? const [];
     final payments = ref.read(paymentsProvider).valueOrNull ?? const [];
     final theirs = debts.where((d) => d.contactId == contactId).toList();
+    final today = ref.read(currentDateProvider);
 
     return (
       debtCount: theirs.length,
-      receivable: DebtCalc.totalReceivable(theirs, payments),
-      payable: DebtCalc.totalPayable(theirs, payments),
+      receivable: DebtCalc.totalReceivable(theirs, payments, today: today),
+      payable: DebtCalc.totalPayable(theirs, payments, today: today),
     );
   }
 

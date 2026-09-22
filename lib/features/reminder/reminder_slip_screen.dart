@@ -191,6 +191,13 @@ class _Preview extends StatelessWidget {
               currencySymbol: ProviderScope.containerOf(
                 context,
               ).read(currencySymbolProvider),
+              showInterestDecimals: ProviderScope.containerOf(
+                context,
+              ).read(showInterestDecimalsProvider),
+              // Null for a debt without interest, which then prints as before.
+              interest: ProviderScope.containerOf(
+                context,
+              ).read(interestBalanceProvider(view.debt.id)),
             ),
           ),
         ],

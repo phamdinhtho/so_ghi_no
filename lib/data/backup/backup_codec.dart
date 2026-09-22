@@ -34,6 +34,7 @@ import '../models/app_settings.dart';
 import '../models/contact.dart';
 import '../models/debt.dart';
 import '../models/debt_direction.dart';
+import '../models/interest_terms.dart';
 import '../models/payee_account.dart';
 import '../models/payment.dart';
 
@@ -47,7 +48,13 @@ const String backupAppId = 'so_ghi_no';
 /// Kept separate on purpose: the file format can stay stable across a schema
 /// migration, and a schema bump should not invalidate every backup a user has
 /// already saved.
-const int backupFormatVersion = 1;
+///
+/// **2** adds each debt's optional `interest` (`BF-DEBT-04`). A `format` 1 file
+/// has none and still restores — every debt in it is simply a debt without
+/// interest. An older build reading a `format` 2 file refuses it (`EC-03`),
+/// which is what stops a file with interest being restored by an app that would
+/// silently drop the interest and report a different balance.
+const int backupFormatVersion = 2;
 
 /// Everything a backup file holds, after validation.
 typedef BackupData = ({
@@ -131,6 +138,10 @@ String encodeBackup({
           'dueDate': d.dueDate,
           'note': d.note,
           'createdAt': d.createdAt,
+          // Absent, not `null`, for a debt without interest — the same bytes a
+          // `format` 1 file would hold for it. Only the terms travel; accrued
+          // interest is derived on the other side (`BR-55`).
+          if (d.interest != null) 'interest': _encodeInterest(d.interest!),
         },
     ],
     'payments': [
@@ -150,6 +161,8 @@ String encodeBackup({
     'settings': {
       'themeMode': settings.themeMode.name,
       'currencyCode': settings.currencyCode,
+      // Written only when on, so a book that never touched it is the bytes it was.
+      if (settings.showInterestDecimals) 'showInterestDecimals': true,
       'payee': settings.payee == null
           ? null
           : {
@@ -269,7 +282,7 @@ List<Debt> _decodeDebts(List<Map<String, Object?>> rows) {
     for (final (index, row) in rows.indexed)
       () {
         final where = 'khoản nợ dòng ${index + 1}';
-        return Debt(
+        final debt = Debt(
           id: _requireId(row['id'], where, seen),
           contactId: _requireRef(row['contactId'], 'đối tác', where),
           direction: switch (row['direction']) {
@@ -286,9 +299,109 @@ List<Debt> _decodeDebts(List<Map<String, Object?>> rows) {
           dueDate: _optionalDate(row['dueDate'], where),
           note: _optionalText(row['note']),
           createdAt: _requireMillis(row['createdAt'], where),
+          interest: _decodeInterest(row['interest'], where),
         );
+        // Two keys that are each fine alone and contradict each other: interest
+        // counted from a due date the debt does not have. Refused here, because
+        // the balance would refuse later — `interestBalance` throws rather than
+        // guess a start date — and "later" is on the overview screen.
+        if (debt.interest?.startsFrom == InterestStart.dueDate &&
+            debt.dueDate == null) {
+          throw BackupError(
+            'Lãi của $where tính từ hạn trả nhưng khoản không có hạn trả.',
+          );
+        }
+        return debt;
       }(),
   ];
+}
+
+/// The terms of one debt's interest as they go into the file.
+///
+/// The four advanced keys (`BR-59`, `BR-65`, `BR-66`) are written **only when they
+/// differ from the default**, so a debt that never opened the advanced screen is
+/// exactly the bytes it was before those keys existed — and a file from before them
+/// still reads, every missing key meaning the plain behaviour.
+///
+/// `backupFormatVersion` stayed at 2 across this addition: no release has ever
+/// shipped `format` 2, so there is no older build in the wild that could read a
+/// file, ignore a key it does not know and report a different balance. If a build
+/// carrying `format` 2 reaches testers before this ships, bump it.
+Map<String, Object?> _encodeInterest(InterestTerms t) => {
+  'ratePpm': t.ratePpm,
+  'rateUnit': t.rateUnit.storageValue,
+  'method': t.method.storageValue,
+  'termMonths': t.termMonths,
+  if (t.compound) 'compound': true,
+  if (t.startsFrom != InterestStart.date)
+    'startsFrom': t.startsFrom.storageValue,
+  if (t.overdueRatePpm != null) 'overdueRatePpm': t.overdueRatePpm,
+  if (t.overdueRateUnit != null)
+    'overdueRateUnit': t.overdueRateUnit!.storageValue,
+};
+
+/// `null` or absent → no interest (every debt in a `format` 1 file). Anything
+/// else must be a complete, valid set of terms: a half-read rate would give a
+/// debt an interest nobody agreed to, and the balance would be wrong with no
+/// error anywhere.
+InterestTerms? _decodeInterest(Object? value, String where) {
+  if (value == null) return null;
+  if (value is! Map<String, Object?>) {
+    throw BackupError('Lãi suất của $where không đúng định dạng.');
+  }
+  final ratePpm = value['ratePpm'];
+  if (ratePpm is! int || ratePpm <= 0) {
+    throw BackupError('Lãi suất của $where không hợp lệ.');
+  }
+  final termMonths = value['termMonths'];
+  if (termMonths is! int || termMonths < 1) {
+    throw BackupError('Kỳ hạn của $where không hợp lệ.');
+  }
+  final compound = value['compound'];
+  if (compound != null && compound is! bool) {
+    throw BackupError('Lãi kép của $where không hợp lệ.');
+  }
+  final startsFrom = switch (value['startsFrom']) {
+    null || 'date' => InterestStart.date,
+    'due_date' => InterestStart.dueDate,
+    _ => throw BackupError('Mốc bắt đầu tính lãi của $where không hợp lệ.'),
+  };
+  final overdueRate = value['overdueRatePpm'];
+  if (overdueRate != null && (overdueRate is! int || overdueRate <= 0)) {
+    throw BackupError('Lãi suất quá hạn của $where không hợp lệ.');
+  }
+  final overdueUnit = switch (value['overdueRateUnit']) {
+    null => null,
+    'month' => InterestRateUnit.month,
+    'year' => InterestRateUnit.year,
+    _ => throw BackupError('Đơn vị lãi quá hạn của $where không hợp lệ.'),
+  };
+
+  try {
+    return InterestTerms(
+      ratePpm: ratePpm,
+      rateUnit: switch (value['rateUnit']) {
+        'month' => InterestRateUnit.month,
+        'year' => InterestRateUnit.year,
+        _ => throw BackupError('Đơn vị lãi suất của $where không hợp lệ.'),
+      },
+      method: switch (value['method']) {
+        'declining' => InterestMethod.declining,
+        'fixed' => InterestMethod.fixed,
+        _ => throw BackupError('Cách tính lãi của $where không hợp lệ.'),
+      },
+      termMonths: termMonths,
+      compound: compound == true,
+      startsFrom: startsFrom,
+      overdueRatePpm: overdueRate as int?,
+      overdueRateUnit: overdueUnit,
+    );
+  } on AssertionError {
+    // Each field is fine alone but the combination has no meaning — compound with
+    // a fixed method, an overdue rate on interest that starts from the due date, a
+    // rate without its unit. Refused as a corrupt file, not left to crash later.
+    throw BackupError('Điều khoản lãi của $where tự mâu thuẫn.');
+  }
 }
 
 List<Payment> _decodePayments(List<Map<String, Object?>> rows) {
@@ -316,6 +429,11 @@ AppSettings _decodeSettings(Object? value) {
   return AppSettings.fromRows({
     AppSettings.keyThemeMode: _optionalText(value['themeMode']),
     AppSettings.keyCurrencyCode: _optionalText(value['currencyCode']),
+    // A display preference, so anything that is not a plain `true` reads as off
+    // rather than rejecting a whole backup over it.
+    AppSettings.keyShowInterestDecimals: value['showInterestDecimals'] == true
+        ? 'true'
+        : 'false',
     if (payee is Map<String, Object?>) ...{
       PayeeAccount.keyBankBin: _optionalText(payee['bankBin']),
       PayeeAccount.keyAccountNumber: _optionalText(payee['accountNumber']),

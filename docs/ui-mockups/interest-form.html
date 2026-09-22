@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lãi suất — giao diện cơ bản / nâng cao</title>
+<!--
+  Mock tĩnh cho BF-DEBT-04. Token copy từ .claude/skills/so-ghi-no-design/tokens.md.
+  Mock bắt được lỗi bố cục/nội dung; KHÔNG bắt được lỗi tính tiền — cái đó cần test
+  trên utils/debt_calc.dart. Số trong mock là ví dụ, không phải kết quả tính thật.
+-->
+<style>
+@font-face{font-family:'Be Vietnam Pro';font-weight:400;src:url('../../assets/fonts/BeVietnamPro-Regular.ttf')}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;src:url('../../assets/fonts/BeVietnamPro-Medium.ttf')}
+@font-face{font-family:'Be Vietnam Pro';font-weight:600;src:url('../../assets/fonts/BeVietnamPro-SemiBold.ttf')}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;src:url('../../assets/fonts/BeVietnamPro-Bold.ttf')}
+:root {
+  --font: 'Be Vietnam Pro', system-ui, sans-serif;
+  --primary: #3B4CB8;  --on-primary: #FFFFFF;  --primary-container: #E4E8FB;
+  --receivable: #0C7A4B;  --payable: #C1373E;  --settled: #5B6663;
+  --overdue: #96600A;  --due-soon: #2C6AB6;  --error: #8E1D6B;
+  --background: #F6F8F7;  --surface: #FFFFFF;  --surface-sunken: #F6F8F7;
+  --on-surface: #181D1B;  --on-surface-muted: #5B6663;  --faint: #A6B1AD;
+  --outline: #E1E6E4;  --outline-subtle: #EEF1F0;
+  --radius-sm: 8px;  --radius-md: 12px;  --radius-lg: 20px;  --radius-xl: 28px;
+  --shadow-card: 0 4px 12px #1014130a, 0 1px 2px #1014130a;
+  --tint: 0.10;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #A9B4F5;  --on-primary: #152063;  --primary-container: #2A357F;
+    --receivable: #38BD80;  --payable: #F3767B;  --settled: #A6B1AD;
+    --overdue: #F0B23F;  --due-soon: #5D9BE6;  --error: #F5A9D6;
+    --background: #101413;  --surface: #181D1B;  --surface-sunken: #0B0E0D;
+    --on-surface: #F2F5F4;  --on-surface-muted: #8B9793;  --faint: #616C68;
+    --outline: #2F3432;  --outline-subtle: #232927;
+    --shadow-card: 0 1px 2px #0000004d;  --tint: 0.16;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-sunken);color:var(--on-surface);font:400 15px/22px var(--font);padding:24px 16px 48px}
+h1{font:700 22px/28px var(--font);margin:0 0 4px}
+.lead{color:var(--on-surface-muted);font-size:13px;line-height:18px;max-width:880px;margin:0 0 20px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;max-width:1100px;margin:0 0 28px}
+.legend .box{background:var(--surface);border:1px solid var(--outline-subtle);box-shadow:var(--shadow-card);border-radius:var(--radius-lg);padding:14px 16px}
+.legend h2{font:600 15px/22px var(--font);margin:0 0 6px}
+.legend ul{margin:0;padding-left:18px;font-size:13px;line-height:20px;color:var(--on-surface-muted)}
+.tag{display:inline-block;font:600 11px/14px var(--font);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
+.tag.adv{background:color-mix(in srgb,var(--overdue) 14%,transparent);color:var(--overdue)}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.col{width:360px}
+.cap{font:600 13px/18px var(--font);margin:0 0 8px;color:var(--on-surface-muted)}
+.cap b{color:var(--on-surface)}
+.phone{width:360px;background:var(--background);border:1px solid var(--outline);border-radius:var(--radius-xl);overflow:hidden;box-shadow:0 8px 24px #10141314}
+.bar{height:60px;display:flex;align-items:center;padding:0 20px;font:700 22px/28px var(--font);gap:12px}
+.bar .back{font-weight:400;color:var(--on-surface-muted)}
+.body{padding:0 20px 20px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--surface);border:1px solid var(--outline-subtle);box-shadow:var(--shadow-card);border-radius:var(--radius-lg);padding:16px}
+.card.tight{padding:0}
+.field{border:1px solid var(--outline);border-radius:var(--radius-md);padding:0 14px;height:48px;display:flex;align-items:center;justify-content:space-between;background:var(--surface);color:var(--on-surface)}
+.field.ph{color:var(--faint)}
+.lbl{font:600 11px/14px var(--font);letter-spacing:.02em;color:var(--on-surface-muted);margin:0 0 6px;text-transform:uppercase}
+.gap{display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;border:1px solid var(--outline);border-radius:var(--radius-md);overflow:hidden}
+.seg span{flex:1;height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 13px/16px var(--font);padding:0 6px;color:var(--on-surface-muted)}
+.seg span.on{background:var(--primary-container);color:var(--primary)}
+.seg span+span{border-left:1px solid var(--outline)}
+.inline{display:flex;gap:8px;align-items:center}
+.inline .field{flex:1}
+.inline .seg{width:150px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;border:1px solid var(--outline);border-radius:999px;padding:0 14px;display:flex;align-items:center;font:600 13px/18px var(--font);color:var(--on-surface-muted);background:var(--surface)}
+.chip.on{background:var(--primary-container);border-color:transparent;color:var(--primary)}
+.chip.sum{height:30px;background:var(--surface-sunken);color:var(--on-surface)}
+.help{font-size:13px;line-height:18px;color:var(--on-surface-muted)}
+.warn{border-radius:var(--radius-md);padding:10px 12px;font-size:13px;line-height:18px;background:color-mix(in srgb,var(--error) 10%,transparent);color:var(--error)}
+.preview{background:var(--surface-sunken);border-radius:var(--radius-md);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;line-height:18px;color:var(--on-surface-muted)}
+.kv b{font:600 15px/22px var(--font);color:var(--on-surface);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.kv>span:first-child{min-width:0}
+.kv b.big{font:700 20px/28px var(--font)}
+.kv b.rc{color:var(--receivable)}
+.round{font:600 12px/16px var(--font);color:var(--primary);border:1px solid var(--primary);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.adv-btn{height:48px;border:1px dashed var(--primary);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:var(--primary);font:600 15px/22px var(--font)}
+.badge{min-width:22px;height:22px;border-radius:999px;background:var(--primary);color:var(--on-primary);font:700 12px/22px var(--font);text-align:center;padding:0 6px}
+.primary{height:48px;border-radius:var(--radius-md);background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;font:600 15px/22px var(--font)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.sw .t{font:600 15px/22px var(--font)}
+.toggle{width:44px;height:26px;border-radius:999px;background:var(--outline);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px #00000033}
+.toggle.on{background:var(--primary)}
+.toggle.on::after{left:21px}
+.sec{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font:600 15px/22px var(--font)}
+.sec small{display:block;font:400 13px/18px var(--font);color:var(--on-surface-muted)}
+.sec+.inner{border-top:1px solid var(--outline-subtle);padding:14px 16px}
+.sub{font-size:13px;line-height:18px;color:var(--on-surface-muted)}
+.dim{opacity:.5}
+.hero .amt{font:700 20px/28px var(--font);color:var(--receivable);font-variant-numeric:tabular-nums}
+.badge-st{display:inline-block;font:600 13px/18px var(--font);padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--receivable) 10%,transparent);color:var(--receivable)}
+.sep{border:0;border-top:1px solid var(--outline-subtle);margin:10px 0}
+.note{font-size:12px;line-height:16px;color:var(--on-surface-muted);max-width:1100px;margin-top:28px}
+</style>
+</head>
+<body>
+<h1>Lãi suất — giao diện hai tầng: cơ bản và nâng cao</h1>
+<p class="lead">Nguyên tắc: <b>người dùng đa số chỉ cần lãi %/tháng + kỳ hạn</b>, nên phần cơ bản phải nhập được trong vài giây và
+  <b>không thấy</b> phí, lãi kép, lịch trả. Mọi thứ nâng cao nằm sau <b>một nút</b>, ở <b>một màn riêng</b>. Mặc định của
+  nâng cao = hành vi cơ bản, nên không mở nó vẫn lưu được khoản hoàn chỉnh. Mock dùng token dự án (indigo là hành động,
+  xanh/đỏ chỉ là tiền); bật chế độ tối của hệ thống để xem bản tối.</p>
+
+<div class="legend">
+  <div class="box"><h2><span class="tag">Cơ bản</span> luôn thấy trên form</h2><ul>
+    <li>Lãi suất + đơn vị <b>Tháng | Năm</b> (mặc định <b>0%</b>)</li>
+    <li>Kỳ hạn: 6 · 12 · 24 · 36 · 60 · Khác</li>
+    <li>Cách tính: <b>Giảm dần</b> | <b>Cố định</b></li>
+    <li>Xem trước lãi + nút <b>Làm tròn</b></li>
+    <li>Cảnh báo vượt 20%/năm (khi cần)</li></ul></div>
+  <div class="box"><h2><span class="tag adv">Nâng cao</span> sau một nút, màn riêng</h2><ul>
+    <li><b>Lãi:</b> lãi kép (có xác nhận) · lãi quá hạn riêng · mốc bắt đầu tính</li>
+    <li><b>Phí:</b> trả trước hạn · phạt chậm · bảo hiểm (+ cách thu)</li>
+    <li><b>Lịch trả:</b> tự do / gốc đều / góp đều · trả thêm gốc</li></ul></div>
+  <div class="box"><h2>Quy tắc chống rối</h2><ul>
+    <li>Lãi 0% → <b>chỉ một dòng</b>, không hỏi gì thêm</li>
+    <li>Thứ đã bật trong nâng cao <b>không bao giờ bị ẩn</b>: hiện chip tóm tắt + số mục đang bật</li>
+    <li>Lựa chọn không hợp lệ bị làm mờ <b>kèm lý do</b>, không biến mất</li></ul></div>
+</div>
+
+<div class="row">
+
+<!-- ① mặc định -->
+<div class="col"><p class="cap"><b>① Thêm khoản nợ — mặc định</b> · lãi 0%, không đổi gì so với hôm nay</p>
+<div class="phone"><div class="bar"><span class="back">←</span>Thêm khoản nợ</div><div class="body">
+  <div class="seg"><span class="on">Tôi cho vay</span><span>Tôi đi vay</span></div>
+  <div class="field">Nguyễn Văn A<span class="help">▾</span></div>
+  <div class="field">10.000.000 <span class="help">đ</span></div>
+  <div class="field">21/09/2026<span class="help">Ngày phát sinh</span></div>
+  <div class="field ph">Hạn trả (không bắt buộc)</div>
+  <div class="card gap">
+    <div><p class="lbl">Lãi suất</p>
+      <div class="inline"><div class="field">0 <span class="help">%</span></div><div class="seg"><span class="on">Tháng</span><span>Năm</span></div></div>
+      <p class="help" style="margin:6px 0 0">Để 0% nếu không tính lãi.</p></div>
+  </div>
+  <div class="field ph">Ghi chú</div>
+  <div class="primary">Lưu khoản nợ</div>
+</div></div></div>
+
+<!-- ② cơ bản khi nhập lãi -->
+<div class="col"><p class="cap"><b>② Nhập lãi &gt; 0</b> · phần cơ bản mở ra ngay tại chỗ</p>
+<div class="phone"><div class="bar"><span class="back">←</span>Thêm khoản nợ</div><div class="body">
+  <div class="field">10.000.000 <span class="help">đ · 21/09/2026</span></div>
+  <div class="card gap">
+    <div><p class="lbl">Lãi suất</p>
+      <div class="inline"><div class="field">2,78 <span class="help">%</span></div><div class="seg"><span class="on">Tháng</span><span>Năm</span></div></div></div>
+    <div class="warn">2,78%/tháng = 33,36%/năm, cao hơn 20%/năm. Phần vượt trần có thể không đòi được theo luật. App không tư vấn pháp luật.</div>
+    <div><p class="lbl">Kỳ hạn (tháng)</p>
+      <div class="chips"><span class="chip">6</span><span class="chip on">12</span><span class="chip">24</span><span class="chip">36</span><span class="chip">60</span><span class="chip">Khác…</span></div>
+      <p class="help" style="margin:6px 0 0">Đáo hạn <b>21/09/2027</b> — điền vào Hạn trả.</p></div>
+    <div><p class="lbl">Cách tính</p>
+      <div class="seg"><span class="on">Giảm dần<br>theo nợ hiện tại</span><span>Cố định<br>trên nợ ban đầu</span></div>
+      <p class="help" style="margin:6px 0 0">Trả bớt gốc thì lãi các tháng sau giảm theo.</p></div>
+    <div class="preview">
+      <div class="kv"><span>Lãi tháng đầu</span><b>278.000,0000 đ</b></div>
+      <div class="kv"><span>Lãi dự kiến cả kỳ</span><b>3.336.000,0000 đ</b></div>
+      <div class="kv"><span>Tổng phải trả dự kiến</span><b class="big">13.336.000 đ</b></div>
+      <div class="kv"><span class="help">Số lẻ giữ 4 chữ số thập phân</span><span class="round">Làm tròn</span></div>
+    </div>
+    <div class="adv-btn"><span>Tuỳ chọn nâng cao</span><span>▸</span></div>
+    <p class="help" style="margin:-4px 0 0">Phí · lãi kép · lãi quá hạn · lịch trả nợ. Đa số khoản không cần.</p>
+  </div>
+  <div class="primary">Lưu khoản nợ</div>
+</div></div></div>
+
+<!-- ③ màn nâng cao -->
+<div class="col"><p class="cap"><b>③ Tuỳ chọn nâng cao</b> · màn riêng, ba nhóm gập được</p>
+<div class="phone"><div class="bar"><span class="back">←</span>Nâng cao</div><div class="body">
+  <div class="card tight">
+    <div class="sec"><span>Lãi nâng cao<small>Lãi kép · lãi quá hạn · mốc tính</small></span><span class="help">▾</span></div>
+    <div class="inner gap">
+      <div class="sw"><div><div class="t">Lãi kép</div><div class="sub">Nhập lãi vào gốc mỗi tháng tròn</div></div><div class="toggle"></div></div>
+      <div class="sw dim"><div><div class="t">Hai bên đã thoả thuận nhập gốc</div><div class="sub">Bắt buộc mới bật được lãi kép</div></div><div class="toggle"></div></div>
+      <div><p class="lbl">Lãi suất quá hạn (để trống = như trong hạn)</p>
+        <div class="inline"><div class="field ph">—  %</div><div class="seg"><span class="on">Tháng</span><span>Năm</span></div></div></div>
+      <div><p class="lbl">Bắt đầu tính lãi</p><div class="seg"><span class="on">Từ ngày phát sinh</span><span>Từ hạn trả</span></div></div>
+    </div></div>
+  <div class="card tight">
+    <div class="sec"><span>Phí<small>1 mục đang bật</small></span><span class="help">▾</span></div>
+    <div class="inner gap">
+      <div class="sw"><div><div class="t">Phí trả nợ trước hạn</div><div class="sub">x% phần gốc trả trước hạn</div></div><div class="toggle"></div></div>
+      <div class="sw"><div><div class="t">Phí phạt chậm trả</div><div class="sub">Số cố định, một lần sau hạn</div></div><div class="toggle"></div></div>
+      <div class="sw"><div><div class="t">Phí bảo hiểm khoản vay</div><div class="sub">Số cố định, một lần</div></div><div class="toggle on"></div></div>
+      <div class="inline"><div class="field">1.000.000 <span class="help">đ</span></div></div>
+      <div class="seg"><span>Cộng vào số phải trả</span><span class="on">Khấu trừ khi giải ngân</span></div>
+      <div class="kv"><span>Thực nhận</span><b>9.000.000 đ</b></div>
+    </div></div>
+  <div class="card tight">
+    <div class="sec"><span>Lịch trả nợ<small>1 mục đang bật</small></span><span class="help">▾</span></div>
+    <div class="inner gap">
+      <div class="seg"><span>Trả tự do</span><span class="on">Gốc đều</span><span class="dim">Góp đều</span></div>
+      <p class="help" style="margin:0">Góp đều không dùng với lãi <b>cố định</b> — đổi cách tính ở màn trước.</p>
+      <div><p class="lbl">Khi trả thêm gốc</p><div class="seg"><span class="on">Giảm tiền mỗi kỳ</span><span>Giảm số tháng</span></div></div>
+      <div class="kv"><span>Kỳ đầu · 21/10/2026</span><b>1.111.333 đ</b></div>
+    </div></div>
+  <div class="primary">Xong</div>
+</div></div></div>
+
+<!-- ④ quay lại form với tóm tắt -->
+<div class="col"><p class="cap"><b>④ Quay lại form</b> · nâng cao đóng, nhưng thứ đã bật hiện chip</p>
+<div class="phone"><div class="bar"><span class="back">←</span>Thêm khoản nợ</div><div class="body">
+  <div class="card gap">
+    <div><p class="lbl">Lãi suất</p>
+      <div class="inline"><div class="field">2,78 <span class="help">%</span></div><div class="seg"><span class="on">Tháng</span><span>Năm</span></div></div></div>
+    <div class="help">12 tháng · Giảm dần theo nợ hiện tại</div>
+    <div class="preview">
+      <div class="kv"><span>Thực nhận (đã khấu trừ phí)</span><b>9.000.000 đ</b></div>
+      <div class="kv"><span>Lãi dự kiến cả kỳ</span><b>1.807.000,0000 đ</b></div>
+      <div class="kv"><span>Tổng phải trả dự kiến</span><b class="big">11.807.000 đ</b></div>
+      <div class="kv"><span class="help">Tổng chi phí gồm phí: 12.807.000 đ</span><span class="round">Làm tròn</span></div>
+    </div>
+    <div class="adv-btn"><span>Tuỳ chọn nâng cao <span class="badge">2</span></span><span>Sửa ▸</span></div>
+    <div class="chips"><span class="chip sum">Phí bảo hiểm 1.000.000 đ (khấu trừ)</span><span class="chip sum">Trả gốc đều</span></div>
+  </div>
+  <div class="primary">Lưu khoản nợ</div>
+</div></div></div>
+
+<!-- ⑤ chi tiết khoản -->
+<div class="col"><p class="cap"><b>⑤ Chi tiết khoản nợ</b> · cùng hai tầng: số cần biết trước, phần còn lại gập</p>
+<div class="phone"><div class="bar"><span class="back">←</span>Nguyễn Văn A</div><div class="body">
+  <div class="card hero gap">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="sub">Tôi cho vay · 10.000.000 đ</span><span class="badge-st">Chưa trả</span></div>
+    <div><div class="sub">Còn phải thu hôm nay</div><div class="amt">+10.092.666,6667 đ</div><div class="sub">phải thu</div></div>
+    <hr class="sep" style="margin:0">
+    <div class="kv"><span>Gốc còn lại</span><b>10.000.000 đ</b></div>
+    <div class="kv"><span>Lãi tích luỹ · 10 ngày</span><b>92.666,6667 đ</b></div>
+    <div class="kv"><span class="help">Số tiền tất toán hôm nay</span><span class="round">Làm tròn</span></div>
+    <div class="primary">Ghi lần trả</div>
+  </div>
+  <div class="card tight">
+    <div class="sec"><span>Chi tiết khoản vay<small>Lịch trả · phí · tổng chi phí</small></span><span class="help">▾</span></div>
+  </div>
+  <div class="card tight">
+    <div class="sec"><span>Điều khoản lãi<small>2,78%/tháng · 12 tháng · giảm dần</small></span><span class="help">▾</span></div>
+  </div>
+</div></div></div>
+
+</div>
+
+<p class="note"><b>Cần chốt khi vào /spec-design:</b> (1) nút "Tuỳ chọn nâng cao" mở <b>màn mới</b> (đề xuất, giữ form ngắn) hay <b>bottom sheet</b> cao gần hết màn; (2) số ở dạng 4 chữ số thập phân luôn hiện đủ (như mock) hay ẩn ",0000" khi phần lẻ bằng 0;
+  (3) cảnh báo vượt trần dùng token <code>error</code> đúng guideline (không dùng đỏ/xanh của tiền). Icon thật lấy qua <code>AppIcons</code> (Phosphor); mock dùng ký tự thay thế.</p>
+</body>
+</html>

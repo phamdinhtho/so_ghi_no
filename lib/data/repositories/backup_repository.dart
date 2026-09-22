@@ -38,6 +38,7 @@ class BackupRepository {
       // connection — and the pragma is per-connection. Deleting in dependency
       // order is correct either way.
       await txn.delete('payments');
+      await txn.delete('interest_terms');
       await txn.delete('debts');
       await txn.delete('contacts');
       await txn.delete('settings');
@@ -67,6 +68,14 @@ class BackupRepository {
           'note': debt.note,
           'created_at': debt.createdAt,
         });
+        final interest = debt.interest;
+        if (interest != null) {
+          await txn.insert('interest_terms', {
+            'debt_id': debt.id,
+            ...interest.toMap(),
+            'created_at': debt.createdAt,
+          });
+        }
       }
 
       for (final payment in data.payments) {

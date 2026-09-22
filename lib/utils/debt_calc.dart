@@ -1,6 +1,8 @@
 import '../data/models/debt.dart';
 import '../data/models/debt_direction.dart';
+import '../data/models/interest_terms.dart';
 import '../data/models/payment.dart';
+import 'date_format.dart';
 
 /// **The only place money is calculated in this app.**
 ///
@@ -23,12 +25,41 @@ abstract final class DebtCalc {
 
   /// What is still owed. **Goes negative when overpaid, and that is on purpose**
   /// — clamping it to zero here would silently swallow the user's money.
-  static int remaining(Debt debt, Iterable<Payment> payments) =>
-      debt.principal - paid(debt, payments);
+  ///
+  /// **[today]** is read **only** for a debt with interest (`BF-DEBT-04`), whose
+  /// balance changes with the calendar. A debt without interest ignores it and
+  /// returns `principal - paid` exactly as before — `REQ-8.1`. Passing it for
+  /// every debt is always right; **omitting it for a debt that has interest
+  /// throws** rather than quietly returning the principal, because a balance that
+  /// forgot its interest is a wrong number nobody would see.
+  ///
+  /// For a debt with interest this is the **rounded** amount owed, gốc + lãi,
+  /// whole đồng (`BR-62`); the exact split is in [interestBalance] / [figures].
+  static int remaining(
+    Debt debt,
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) {
+    if (debt.interest == null) return debt.principal - paid(debt, payments);
+    return _interestOf(debt, payments, today).dueRounded;
+  }
 
-  static DebtStatus status(Debt debt, Iterable<Payment> payments) {
+  static DebtStatus status(
+    Debt debt,
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) {
     final paidAmount = paid(debt, payments);
-    if (paidAmount >= debt.principal) return DebtStatus.settled;
+    if (debt.interest == null) {
+      if (paidAmount >= debt.principal) return DebtStatus.settled;
+      if (paidAmount <= 0) return DebtStatus.open;
+      return DebtStatus.partial;
+    }
+    // `BR-61` / `BR-62`: settled only when principal **and** interest are paid,
+    // judged on the rounded amount — nobody can pay 0,4322 đồng.
+    if (_interestOf(debt, payments, today).dueRounded <= 0) {
+      return DebtStatus.settled;
+    }
     if (paidAmount <= 0) return DebtStatus.open;
     return DebtStatus.partial;
   }
@@ -43,8 +74,11 @@ abstract final class DebtCalc {
   ///
   /// `== 0` means "paid exactly the principal", never "nothing paid yet",
   /// because a principal is always positive (`BR-02`).
-  static bool isDone(Debt debt, Iterable<Payment> payments) =>
-      remaining(debt, payments) == 0;
+  static bool isDone(
+    Debt debt,
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) => remaining(debt, payments, today: today) == 0;
 
   /// Whether a contact's whole book is finished — `BR-48`: they have **at least
   /// one** debt, and every one of them, in **both** directions, [isDone].
@@ -59,11 +93,12 @@ abstract final class DebtCalc {
   /// minute ago has never owed anything, which is not the same as having paid.
   static bool isContactDone(
     Iterable<Debt> theirDebts,
-    Iterable<Payment> payments,
-  ) {
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) {
     var hasAny = false;
     for (final debt in theirDebts) {
-      if (!isDone(debt, payments)) return false;
+      if (!isDone(debt, payments, today: today)) return false;
       hasAny = true;
     }
     return hasAny;
@@ -77,7 +112,9 @@ abstract final class DebtCalc {
   static bool isOverdue(Debt debt, Iterable<Payment> payments, DateTime today) {
     final dueDate = debt.dueDate;
     if (dueDate == null) return false;
-    if (status(debt, payments) == DebtStatus.settled) return false;
+    if (status(debt, payments, today: today) == DebtStatus.settled) {
+      return false;
+    }
     return DateTime.parse(dueDate).isBefore(dateOnly(today));
   }
 
@@ -137,7 +174,9 @@ abstract final class DebtCalc {
   ) {
     final dueDate = debt.dueDate;
     if (dueDate == null) return null;
-    if (status(debt, payments) == DebtStatus.settled) return null;
+    if (status(debt, payments, today: today) == DebtStatus.settled) {
+      return null;
+    }
 
     final days = DateTime.parse(dueDate).difference(dateOnly(today)).inDays;
     // Negative means the date has passed — that is `isOverdue`'s answer, not
@@ -174,29 +213,408 @@ abstract final class DebtCalc {
   static DateTime dateOnly(DateTime value) =>
       DateTime(value.year, value.month, value.day);
 
+  // -------------------------------------------------------------------------
+  // Interest — BF-DEBT-04, docs/adr/0005-interest-model.md
+  //
+  // Everything that turns a rate into money is in this section and nowhere
+  // else. Only the *terms* are ever stored; the interest is derived every time
+  // (`BR-55`), so there is one implementation of it to be right or wrong.
+  // -------------------------------------------------------------------------
+
+  /// The ceiling above which the user is **warned** (never blocked) when they
+  /// enter a rate — `BR-58`: **20% a year**, in [InterestTerms.ratePpm] units
+  /// (`1_000_000` = 100%).
+  ///
+  /// Bộ luật Dân sự 2015, **Điều 468** sets 20%/năm for civil loans and makes the
+  /// part above it void. Last checked **2026-09-21** — ⚖️ the owner confirms it
+  /// with counsel before a build containing interest is uploaded (ADR-0005). It is
+  /// a named constant, not a setting: someone who can change the ceiling can
+  /// switch off the very warning that exists for them.
+  static const int civilRateCapPpmPerYear = 200000;
+
+  /// Whether [ratePpm], entered per [unit], is above [civilRateCapPpmPerYear]
+  /// once expressed per year (`BR-58`, `BR-64`: a year is 12 months).
+  ///
+  /// Exactly 20% a year is **not** above it.
+  static bool exceedsCivilRateCap(int ratePpm, InterestRateUnit unit) {
+    final perYear = unit == InterestRateUnit.month ? ratePpm * 12 : ratePpm;
+    return perYear > civilRateCapPpmPerYear;
+  }
+
+  /// The storage date [months] after [date] — `BR-63`. When the target month is
+  /// shorter, the **last day of that month**: 31/01 + 1 month is 28/02 (29/02 in
+  /// a leap year), not 03/03.
+  static String termEnd(String date, int months) {
+    final start = DateTime.parse(date);
+    final index = start.year * 12 + (start.month - 1) + months;
+    final year = index ~/ 12;
+    final month = index % 12 + 1;
+    // Day 0 of the next month is this month's last day.
+    final lastDay = DateTime(year, month + 1, 0).day;
+    final day = start.day > lastDay ? lastDay : start.day;
+    return toStorageDate(DateTime(year, month, day));
+  }
+
+  /// How many months [from] → [to] is, to the nearest whole month, on the same
+  /// 30/360 count interest uses — `0` when [to] is not after [from].
+  ///
+  /// For the *"≈ n tháng"* label when the user has typed a due date by hand
+  /// instead of choosing a term (`REQ-2.4`): the label and the interest must
+  /// agree on what a month is, so it is not counted a second way in a widget.
+  static int approxMonths(String from, String to) {
+    final days = _ord360(DateTime.parse(to)) - _ord360(DateTime.parse(from));
+    return days <= 0 ? 0 : (days + 15) ~/ 30;
+  }
+
+  /// The interest-carrying counterpart of [remaining]'s `today`: throws when a
+  /// debt **with** interest is asked about without a date. That is a programming
+  /// error and it must be loud — the quiet alternative is returning the bare
+  /// principal, a balance that forgot its interest, on some screen nobody tests.
+  static InterestBalance _interestOf(
+    Debt debt,
+    Iterable<Payment> payments,
+    DateTime? today,
+  ) {
+    if (today == null) {
+      throw StateError(
+        'DebtCalc: debt #${debt.id} has interest, so its balance depends on the '
+        'date — pass `today:` (BF-DEBT-04).',
+      );
+    }
+    return interestBalance(debt, payments, today);
+  }
+
+  /// A calendar position on a **30/360** day count, chosen because it is
+  /// **additive**: the days from *a* to *b* plus *b* to *c* are exactly the days
+  /// from *a* to *c*, since each is a difference of this one number. That is what
+  /// lets a debt whose principal changes mid-way be split at each payment and
+  /// summed without the parts disagreeing with the whole (`BR-54`).
+  ///
+  /// The last day of any month counts as 30, so 31/01 → 28/02 is exactly **one
+  /// month**, not 28 days of one. The price, accepted and pinned by a test: in a
+  /// leap year 28/02 → 29/02 counts as 2 days.
+  static int _ord360(DateTime d) {
+    final lastDay = DateTime(d.year, d.month + 1, 0).day;
+    final day = d.day == lastDay ? 30 : (d.day < 30 ? d.day : 30);
+    return 360 * d.year + 30 * (d.month - 1) + day;
+  }
+
+  /// Interest on [baseVan] over [days] (30/360 days), in vạn — one division, so
+  /// at most 0,0001 đồng is dropped per call (`BR-54`).
+  ///
+  /// ```text
+  /// vạn = base(đồng) · 10⁴ · ratePpm · days / (10⁶ · 30 · monthsPerUnit)
+  /// ```
+  ///
+  /// A whole month (`days == 30`) at `ratePpm` therefore gives **exactly** the
+  /// monthly interest — 20.000.000đ at 2% is 400.000đ, whether the month has 28
+  /// or 31 days. A year is 12 months.
+  ///
+  /// The product goes through `BigInt`: 10¹⁵ đồng × a rate × 360 days is far past
+  /// 64 bits, and a wrapped `int` would be a wrong balance with no error. If the
+  /// **result** still does not fit, it throws — an input outside anything a
+  /// personal ledger holds is refused, not truncated.
+  static int _segment({
+    required int baseVan,
+    required int ratePpm,
+    required InterestRateUnit unit,
+    required int days,
+  }) {
+    if (days <= 0 || baseVan <= 0) return 0;
+    final monthsPerUnit = unit == InterestRateUnit.year ? 12 : 1;
+    final numerator =
+        BigInt.from(baseVan) * BigInt.from(ratePpm) * BigInt.from(days);
+    final result = numerator ~/ BigInt.from(30000000 * monthsPerUnit);
+    if (!result.isValidInt) {
+      throw StateError('Interest overflows a 64-bit int (BF-DEBT-04).');
+    }
+    return result.toInt();
+  }
+
+  /// A debt with interest as it stands on [today]: principal outstanding,
+  /// interest accrued and unpaid, and the rounded amount settlement turns on.
+  ///
+  /// Replays the debt **in time order** as a loop over events. Between two events
+  /// interest accrues on one base at one rate; the events are a payment, the
+  /// arrival of each whole month (compound interest only), the due date (when
+  /// there is a separate overdue rate) and [today]. A payment pays **interest
+  /// first, principal second** (`BR-56`).
+  ///
+  /// The base is the *principal still outstanding* for
+  /// [InterestMethod.declining], plus the interest already folded into it when
+  /// [InterestTerms.compound] (`BR-65`); and the *original principal* for
+  /// [InterestMethod.fixed] (`BR-53`). In every case only until the debt is paid
+  /// off or overpaid, when interest **stops** (`BR-56`). Unless compounding,
+  /// interest is never charged on interest.
+  ///
+  /// State: `P` principal, `C` interest already folded into the principal and not
+  /// yet paid, `U` interest accrued since the last whole month and not yet folded
+  /// in. Without compounding `C` is always 0 and this is exactly the plain
+  /// accrual: the only events are payments and [today], so every segment — and its
+  /// one truncation (`BR-54`) — is what it always was.
+  ///
+  /// A payment takes `C` first, then `U`, then `P`: oldest interest first, which
+  /// is also the interest that shrinks the base soonest. What was paid never
+  /// folds in again (`BR-65`, `AC-DEBT-04-53`).
+  ///
+  /// **Every boundary is a difference of the same 30/360 position**, so cutting
+  /// the timeline at a payment, a month or the due date adds up to exactly the
+  /// uncut span — the property the day count was chosen for.
+  ///
+  /// Interest counts from the debt's date, or from its **due date** when
+  /// [InterestTerms.startsFrom] says so (`BR-59`) — then payments made before the
+  /// due date reduce the principal and earn nothing. The overdue rate (`BR-66`)
+  /// applies from the day **after** the due date: a debt due today is not late
+  /// (`BR-20`).
+  ///
+  /// A payment dated before interest starts counts as on the day it starts. A
+  /// [today] before it gives zero interest, never negative (`BR-54`).
+  ///
+  /// Requires `debt.interest != null`; call it through [remaining], [status] or
+  /// [figures] unless you specifically need the exact split.
+  static InterestBalance interestBalance(
+    Debt debt,
+    Iterable<Payment> payments,
+    DateTime today,
+  ) {
+    final terms = debt.interest!;
+    final original = Van.fromDong(debt.principal).units;
+
+    final startDate = terms.startsFrom == InterestStart.dueDate
+        ? debt.dueDate
+        : debt.date;
+    if (startDate == null) {
+      // The form refuses to save this; a hand-edited backup could still carry it.
+      // Calculating from "some day" would be a wrong balance nobody could spot.
+      throw StateError(
+        'DebtCalc: debt #${debt.id} counts interest from its due date but has '
+        'none (BF-DEBT-04).',
+      );
+    }
+    final dueOrd = debt.dueDate == null
+        ? null
+        : _ord360(DateTime.parse(debt.dueDate!));
+    // Non-null only with `startsFrom == date` — `InterestTerms` asserts it.
+    final overdueRate = terms.overdueRatePpm;
+    final overdueUnit = terms.overdueRateUnit;
+    final hasOverdue = overdueRate != null && dueOrd != null;
+
+    final mine = [
+      for (final payment in payments)
+        if (payment.debtId == debt.id) payment,
+    ]..sort(_byTime);
+
+    var principal = original;
+    var capitalised = 0;
+    var pending = 0;
+    var interestPaid = 0;
+    var cursor = _ord360(DateTime.parse(startDate));
+    // A whole month after the start, then every 30 days (30/360). Only read when
+    // compounding.
+    var nextMonth = cursor + 30;
+    var stopped = false;
+
+    // Accrues interest from [cursor] to [toOrd], cut at every boundary.
+    void advance(int toOrd) {
+      while (cursor < toOrd) {
+        var segmentEnd = toOrd;
+        if (terms.compound && nextMonth < segmentEnd) segmentEnd = nextMonth;
+        if (hasOverdue && cursor < dueOrd && dueOrd < segmentEnd) {
+          segmentEnd = dueOrd;
+        }
+
+        final overdue = hasOverdue && cursor >= dueOrd;
+        final base = terms.method == InterestMethod.fixed
+            ? original
+            : (terms.compound ? principal + capitalised : principal);
+        pending += _segment(
+          baseVan: base,
+          ratePpm: overdue ? overdueRate : terms.ratePpm,
+          unit: overdue ? overdueUnit! : terms.rateUnit,
+          days: segmentEnd - cursor,
+        );
+        cursor = segmentEnd;
+
+        if (terms.compound && cursor == nextMonth) {
+          capitalised += pending;
+          pending = 0;
+          nextMonth += 30;
+        }
+      }
+    }
+
+    for (final payment in mine) {
+      if (!stopped) advance(_ord360(DateTime.parse(payment.date)));
+
+      var pay = Van.fromDong(payment.amount).units;
+      final toCapitalised = pay < capitalised ? pay : capitalised;
+      capitalised -= toCapitalised;
+      pay -= toCapitalised;
+      final toPending = pay < pending ? pay : pending;
+      pending -= toPending;
+      pay -= toPending;
+      interestPaid += toCapitalised + toPending;
+
+      // The rest goes to principal — and may take it **below zero**: that is an
+      // overpayment (`BR-15`), kept exact rather than clamped.
+      principal -= pay;
+      if (principal <= 0) stopped = true;
+    }
+    if (!stopped) advance(_ord360(dateOnly(today)));
+
+    final interest = capitalised + pending;
+    return (
+      principal: Van(principal),
+      interest: Van(interest),
+      interestPaid: Van(interestPaid),
+      dueRounded: Van(principal + interest).roundedDong,
+    );
+  }
+
+  /// The interest a debt **would** owe on [to] if nothing were paid — for the
+  /// preview before the debt exists (`BF-DEBT-04` `REQ-7`).
+  ///
+  /// Builds a throwaway debt and asks [interestBalance], rather than having its own
+  /// formula: a preview computed one way and a balance computed another would be
+  /// two numbers for the same thing, and they would part company at exactly the
+  /// options (compound, overdue rate, from the due date) that are hardest to
+  /// eyeball. [dueDate] is needed for the overdue rate and for interest that
+  /// starts from it.
+  static Van projectedInterest({
+    required int principal,
+    required InterestTerms terms,
+    required String date,
+    String? dueDate,
+    required String to,
+  }) {
+    final debt = Debt(
+      id: 0,
+      contactId: 0,
+      direction: DebtDirection.lend,
+      principal: principal,
+      date: date,
+      dueDate: dueDate,
+      createdAt: 0,
+      interest: terms,
+    );
+    return interestBalance(debt, const [], DateTime.parse(to)).interest;
+  }
+
+  /// The exact interest split of [debt] on [today], or **`null` when it has no
+  /// interest** — the one question a screen asks to decide whether to draw the
+  /// gốc / lãi rows at all.
+  ///
+  /// Deliberately **not** folded into [DebtFigures]: that record is built by hand
+  /// in existing tests and passed around by code that has no interest to show, so
+  /// widening it would touch every one of them. A debt without interest returns
+  /// `null` here without ever touching [Van] — an amount the old code accepted
+  /// (up to 15 digits) cannot start throwing (`REQ-8.1`).
+  static InterestBalance? interestOf(
+    Debt debt,
+    Iterable<Payment> payments,
+    DateTime today,
+  ) => debt.interest == null ? null : interestBalance(debt, payments, today);
+
+  /// Interest already paid on [debts], **per direction and never netted**
+  /// (`BR-21`) — for the confirmation before deleting finished debts
+  /// (`BF-DEBT-04` `REQ-11.3`). A debt without interest contributes nothing.
+  ///
+  /// History, like [principalByDirection]: it says what was paid, never what is
+  /// still owed.
+  static ({Van lend, Van borrow}) interestPaidByDirection(
+    Iterable<Debt> debts,
+    Iterable<Payment> payments,
+    DateTime today,
+  ) {
+    var lend = Van.zero;
+    var borrow = Van.zero;
+    for (final debt in debts) {
+      final split = interestOf(debt, payments, today);
+      if (split == null) continue;
+      // Exhaustive `switch`: a third direction is a compile error, not a silent
+      // "borrow".
+      switch (debt.direction) {
+        case DebtDirection.lend:
+          lend = lend + split.interestPaid;
+        case DebtDirection.borrow:
+          borrow = borrow + split.interestPaid;
+      }
+    }
+    return (lend: lend, borrow: borrow);
+  }
+
+  /// Oldest first: by date, then creation time, then id — so two payments on one
+  /// day always replay in the order they were entered.
+  static int _byTime(Payment a, Payment b) {
+    final byDate = a.date.compareTo(b.date);
+    if (byDate != 0) return byDate;
+    final byCreated = a.createdAt.compareTo(b.createdAt);
+    if (byCreated != 0) return byCreated;
+    return a.id.compareTo(b.id);
+  }
+
+  /// Interest on [principal] đồng from [from] to [to] **with no payments in
+  /// between** — for previews before a debt exists (the projected interest over
+  /// the whole term) and for tests. Both methods agree here, which is exactly
+  /// `AC-DEBT-04-21`.
+  static Van interestBetween({
+    required int principal,
+    required InterestTerms terms,
+    required String from,
+    required String to,
+  }) => Van(
+    _segment(
+      baseVan: Van.fromDong(principal).units,
+      ratePpm: terms.ratePpm,
+      unit: terms.rateUnit,
+      days: _ord360(DateTime.parse(to)) - _ord360(DateTime.parse(from)),
+    ),
+  );
+
+  /// What the user has to pay to settle [debt] today, in **whole đồng** — the
+  /// number to pre-fill a payment with and to put on a reminder or QR (`BR-69`).
+  /// Equal to [remaining]: for a debt with interest that is already rounded, and
+  /// for one without it is the plain remainder.
+  ///
+  /// Not clamped: `<= 0` means there is nothing left to pay.
+  static int settleAmount(
+    Debt debt,
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) => remaining(debt, payments, today: today);
+
   /// Sum of what is still owed **to** the user across [debts].
   ///
   /// Settled debts contribute nothing, and an overpaid debt does not subtract
   /// from the total — its negative remaining is a fact about that one debt, not
   /// a reduction of what other people owe.
+  ///
+  /// For a debt with interest the amount counted is its **principal plus accrued
+  /// interest**, rounded to whole đồng (`BR-60`) — see [remaining] for why
+  /// [today] is needed.
   static int totalReceivable(
     Iterable<Debt> debts,
-    Iterable<Payment> payments,
-  ) => _sumRemaining(debts, payments, DebtDirection.lend);
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) => _sumRemaining(debts, payments, DebtDirection.lend, today);
 
   /// Sum of what the user still owes across [debts].
-  static int totalPayable(Iterable<Debt> debts, Iterable<Payment> payments) =>
-      _sumRemaining(debts, payments, DebtDirection.borrow);
+  static int totalPayable(
+    Iterable<Debt> debts,
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) => _sumRemaining(debts, payments, DebtDirection.borrow, today);
 
   static int _sumRemaining(
     Iterable<Debt> debts,
     Iterable<Payment> payments,
     DebtDirection direction,
+    DateTime? today,
   ) {
     var total = 0;
     for (final debt in debts) {
       if (debt.direction != direction) continue;
-      final left = remaining(debt, payments);
+      final left = remaining(debt, payments, today: today);
       if (left > 0) total += left;
     }
     return total;
@@ -234,16 +652,26 @@ abstract final class DebtCalc {
   /// opposing debts against each other — A owing 1tr while the user owes A 500k
   /// is two live debts that happen to net to 500k. Auto-settling them would
   /// erase history. See `docs/domain_model.md` rule 4.
-  static int netBalance(Iterable<Debt> debts, Iterable<Payment> payments) =>
-      totalReceivable(debts, payments) - totalPayable(debts, payments);
+  static int netBalance(
+    Iterable<Debt> debts,
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) =>
+      totalReceivable(debts, payments, today: today) -
+      totalPayable(debts, payments, today: today);
 
   /// Same as [netBalance] but restricted to one contact.
   static int contactBalance(
     int contactId,
     Iterable<Debt> debts,
-    Iterable<Payment> payments,
-  ) {
-    return netBalance(debts.where((d) => d.contactId == contactId), payments);
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) {
+    return netBalance(
+      debts.where((d) => d.contactId == contactId),
+      payments,
+      today: today,
+    );
   }
 
   /// One contact's two component totals **and** their net, from one call.
@@ -258,11 +686,12 @@ abstract final class DebtCalc {
   static ContactTotals contactTotals(
     int contactId,
     Iterable<Debt> debts,
-    Iterable<Payment> payments,
-  ) {
+    Iterable<Payment> payments, {
+    DateTime? today,
+  }) {
     final theirs = debts.where((d) => d.contactId == contactId);
-    final receivable = totalReceivable(theirs, payments);
-    final payable = totalPayable(theirs, payments);
+    final receivable = totalReceivable(theirs, payments, today: today);
+    final payable = totalPayable(theirs, payments, today: today);
     return (
       receivable: receivable,
       payable: payable,
@@ -287,12 +716,20 @@ abstract final class DebtCalc {
     DateTime today,
   ) {
     final paidAmount = paid(debt, payments);
+    final hasInterest = debt.interest != null;
+    final InterestBalance? interest = hasInterest
+        ? interestBalance(debt, payments, today)
+        : null;
     // Negative when overpaid, and never clamped — clamping loses the user's
-    // money silently (`BR-15`).
-    final left = debt.principal - paidAmount;
+    // money silently (`BR-15`). With interest this is the rounded gốc + lãi.
+    final left = interest != null
+        ? interest.dueRounded
+        : debt.principal - paidAmount;
 
     final DebtStatus debtStatus;
-    if (paidAmount >= debt.principal) {
+    if (interest != null
+        ? interest.dueRounded <= 0
+        : paidAmount >= debt.principal) {
       debtStatus = DebtStatus.settled;
     } else if (paidAmount <= 0) {
       debtStatus = DebtStatus.open;
@@ -332,8 +769,16 @@ abstract final class DebtCalc {
   /// Goes negative on overpayment, like [remaining], and is never clamped.
   /// Takes an `int` rather than a `Payment` so callers don't have to fabricate a
   /// fake row just to preview.
-  static int remainingAfter(Debt debt, Iterable<Payment> payments, int extra) =>
-      remaining(debt, payments) - extra;
+  ///
+  /// With interest, [today] decides what the payment lands on — and [extra] is
+  /// applied to the **rounded** amount owed, so paying exactly what the round
+  /// button shows leaves `0` (`BR-62`).
+  static int remainingAfter(
+    Debt debt,
+    Iterable<Payment> payments,
+    int extra, {
+    DateTime? today,
+  }) => remaining(debt, payments, today: today) - extra;
 
   /// How much a payment of [extra] đồng would overshoot by; 0 when it wouldn't.
   ///
@@ -341,8 +786,13 @@ abstract final class DebtCalc {
   /// **not** a clamped `remaining` — it is the overshoot itself, which is why it
   /// is a separate function rather than `max(0, ...)` applied to
   /// [remainingAfter] at a call site where the distinction would blur.
-  static int overpayBy(Debt debt, Iterable<Payment> payments, int extra) {
-    final after = remainingAfter(debt, payments, extra);
+  static int overpayBy(
+    Debt debt,
+    Iterable<Payment> payments,
+    int extra, {
+    DateTime? today,
+  }) {
+    final after = remainingAfter(debt, payments, extra, today: today);
     return after < 0 ? -after : 0;
   }
 
@@ -375,6 +825,11 @@ abstract final class DebtCalc {
     final ranked = <({Debt debt, int rank})>[];
     for (final debt in debts) {
       if (debt.direction != direction) continue;
+      // A debt with interest has a balance that moves with the calendar, so the
+      // proportional split of `BR-46` has no fixed number to be proportional
+      // to. `BF-PAY-03` does not cover it yet (`interest_core` Open Questions
+      // #2) — leaving it out is the honest answer, not a crash and not a guess.
+      if (debt.interest != null) continue;
       if (status(debt, payments) == DebtStatus.settled) continue;
       final int rank;
       if (isOverdue(debt, payments, today)) {
@@ -406,6 +861,81 @@ abstract final class DebtCalc {
     return [for (final entry in ranked) entry.debt];
   }
 }
+
+/// An amount in **vạn: units of 0,0001 đồng** — the one place this app holds
+/// money finer than a whole đồng.
+///
+/// It exists only because accrued interest is kept to 4 decimal places and shown
+/// unrounded until the user asks (`BR-54`, `BR-62`; the narrow exception to
+/// `BR-01` / ADR-0002). It is still an `int` — never a `double` — but a separate
+/// type, so a count of 0,0001 đồng can never be added to a count of đồng by
+/// accident: the compiler refuses, and that mistake would otherwise be off by a
+/// factor of ten thousand with no error anywhere.
+///
+/// Principal, `Payment.amount`, and everything stored stay whole đồng.
+extension type const Van(int units) {
+  /// 1 đồng in vạn.
+  static const int perDong = 10000;
+
+  /// The largest whole-đồng amount that still fits, in vạn, in a 64-bit `int`
+  /// with room for interest. About 900 nghìn tỷ đồng — far beyond any personal
+  /// ledger, but stated so overflow is a refused input rather than a silent
+  /// wrap-around.
+  static const int maxDong = 900000000000000;
+
+  static const Van zero = Van(0);
+
+  /// A whole-đồng amount as vạn. Throws past [maxDong].
+  factory Van.fromDong(int dong) {
+    if (dong.abs() > maxDong) {
+      throw StateError('Số tiền $dong đồng vượt giới hạn tính lãi.');
+    }
+    return Van(dong * perDong);
+  }
+
+  Van operator +(Van other) => Van(units + other.units);
+  Van operator -(Van other) => Van(units - other.units);
+
+  bool get isNegative => units < 0;
+
+  /// **Rounded to the nearest whole đồng, half up** — `BR-62`. One rounding of
+  /// the total, never of the parts.
+  ///
+  /// Half **up** means towards +∞, so −0,5 becomes 0: the tie between owing half
+  /// a đồng and being overpaid by half a đồng resolves to *settled*, not to a
+  /// phantom overpayment.
+  int get roundedDong {
+    final shifted = units + perDong ~/ 2;
+    if (shifted >= 0) return shifted ~/ perDong;
+    // `~/` truncates towards zero; floor is what "round half up" needs for
+    // negatives.
+    return -((-shifted + perDong - 1) ~/ perDong);
+  }
+}
+
+/// What one debt with interest looks like on a given day. See
+/// [DebtCalc.interestBalance].
+typedef InterestBalance = ({
+  /// The principal still outstanding, **exact**. Negative when overpaid
+  /// (`BR-15`), never clamped. A payment that overshoots the interest by a
+  /// fraction of a đồng leaves a fractional principal — kept exact on purpose
+  /// (`BR-62`).
+  Van principal,
+
+  /// Interest accrued and not yet paid. Never negative; `0` once the debt is
+  /// paid off or overpaid, because interest stops there (`BR-56`).
+  Van interest,
+
+  /// Interest **already paid** across every payment, exact — what the payments
+  /// covered before they reached principal (`BR-56`). For describing history that is
+  /// about to be deleted (`BF-DEBT-05`, `REQ-11.3`); never a balance.
+  Van interestPaid,
+
+  /// `principal + interest`, **rounded to whole đồng** — the number settlement
+  /// is decided on (`BR-62`), whether or not the user pressed the round button.
+  /// `> 0` still owed · `== 0` settled · `< 0` overpaid.
+  int dueRounded,
+});
 
 /// One contact's two component totals plus their net. See
 /// [DebtCalc.contactTotals].

@@ -91,7 +91,10 @@ quyền và cách kiểm lại nằm ở [permissions-manifest.md](../permission
     khi có thoả thuận) và tới câu hỏi "app có tính phí trả chậm không". ADR
     riêng cho lãi ([0005-interest-model.md](0005-interest-model.md)) phải trả
     lời câu đó, và khai báo Financial features phải rà lại **trước khi upload**
-    bản chứa nó.
+    bản chứa nó. **Cập nhật 2026-09-21**: phạm vi `BF-DEBT-04` rộng hơn lúc viết đoạn này —
+    thêm lãi kép, lãi quá hạn suất riêng và **ba loại phí** (trả trước hạn, phạt chậm, bảo
+    hiểm); xem [0005](0005-interest-model.md) § "Sửa đổi 2026-09-21". Hàng 4 phải đọc lại với
+    phạm vi mới (chủ dự án rà, không chặn spec/code, chặn upload).
   - `BF-CT-02` — nhắc nợ qua SMS/gọi (hàng 7). **Đã bỏ 2026-09-05** (`F-004`).
     Nếu ai muốn hồi sinh ý đó, nó là một mã mới với ADR mới: chạm NĐ 91/2020
     (chống tin nhắn rác) và chính sách quyền SMS/Call log của Play — là P0 theo

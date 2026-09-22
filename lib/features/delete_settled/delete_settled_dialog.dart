@@ -5,6 +5,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_ext.dart';
 import '../../core/widgets/money_text.dart';
 import '../../data/models/debt_direction.dart';
+import '../../utils/debt_calc.dart' show Van;
 import 'delete_settled_plan.dart';
 
 /// What the user chose at the bulk-delete gate (`BF-DEBT-05`).
@@ -37,10 +38,17 @@ class DeleteSettledDialog extends StatefulWidget {
     super.key,
     required this.plan,
     required this.contactName,
+    this.interestPaid,
   });
 
   final DeleteSettledPlan plan;
   final String contactName;
+
+  /// Interest already paid on these debts, per direction (`BF-DEBT-04`
+  /// `REQ-11.3`) — `null` when none of them has interest, and then the dialog is
+  /// exactly what it was. It is history that is about to be lost, so it is named
+  /// next to the principal it belongs to.
+  final ({Van lend, Van borrow})? interestPaid;
 
   @override
   State<DeleteSettledDialog> createState() => _DeleteSettledDialogState();
@@ -89,6 +97,13 @@ class _DeleteSettledDialogState extends State<DeleteSettledDialog> {
                 amount: plan.lendPrincipal,
                 direction: DebtDirection.lend,
               ),
+            if (widget.interestPaid case final paid?)
+              if (paid.lend.units > 0)
+                _InterestLine(
+                  label: 'Trong đó lãi $name đã trả',
+                  amount: paid.lend,
+                  direction: DebtDirection.lend,
+                ),
             if (plan.lendPrincipal > 0 && plan.borrowPrincipal > 0)
               const SizedBox(height: AppSpacing.sm),
             if (plan.borrowPrincipal > 0)
@@ -97,6 +112,13 @@ class _DeleteSettledDialogState extends State<DeleteSettledDialog> {
                 amount: plan.borrowPrincipal,
                 direction: DebtDirection.borrow,
               ),
+            if (widget.interestPaid case final paid?)
+              if (paid.borrow.units > 0)
+                _InterestLine(
+                  label: 'Trong đó lãi bạn đã trả $name',
+                  amount: paid.borrow,
+                  direction: DebtDirection.borrow,
+                ),
             const SizedBox(height: AppSpacing.md),
             Text(
               'Các khoản này đã trả xong nên không tổng nào trong sổ thay đổi '
@@ -191,15 +213,62 @@ class _PrincipalLine extends StatelessWidget {
   }
 }
 
+/// The interest part of one side of the history being deleted — muted, like the
+/// principal above it: paid history, never a balance. Exact to 4 decimals (`BR-54`).
+class _InterestLine extends StatelessWidget {
+  const _InterestLine({
+    required this.label,
+    required this.amount,
+    required this.direction,
+  });
+
+  final String label;
+  final Van amount;
+  final DebtDirection direction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceMuted,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: MoneyText.van(
+              van: amount,
+              direction: direction,
+              muted: true,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Shows [DeleteSettledDialog]. `null` — dismissed by tapping outside or back —
 /// means nothing is deleted.
 Future<DeleteSettledChoice?> showDeleteSettledDialog(
   BuildContext context, {
   required DeleteSettledPlan plan,
   required String contactName,
+  ({Van lend, Van borrow})? interestPaid,
 }) {
   return showDialog<DeleteSettledChoice>(
     context: context,
-    builder: (_) => DeleteSettledDialog(plan: plan, contactName: contactName),
+    builder: (_) => DeleteSettledDialog(
+      plan: plan,
+      contactName: contactName,
+      interestPaid: interestPaid,
+    ),
   );
 }

@@ -104,7 +104,13 @@ List<_SettleItem> _plan(WidgetRef ref, String date) {
   final plan = <_SettleItem>[];
   for (final debt in debts) {
     if (!ids.contains(debt.id)) continue;
-    final left = DebtCalc.remaining(debt, payments);
+    // The payment is dated `date`, so what settles the debt is what it owes ON
+    // that date — for a debt with interest that is not the same as tomorrow.
+    final left = DebtCalc.remaining(
+      debt,
+      payments,
+      today: parseStorageDate(date),
+    );
     if (left <= 0) continue;
     plan.add((debtId: debt.id, amount: left, date: date));
   }

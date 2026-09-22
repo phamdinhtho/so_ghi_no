@@ -5,6 +5,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../providers/app_providers.dart';
 import '../../../utils/date_format.dart';
+import '../../../utils/debt_calc.dart' show InterestBalance;
 import '../../../utils/number_format.dart';
 
 /// The reminder slip itself — the thing that becomes a PNG and gets sent to
@@ -33,6 +34,8 @@ class ReminderSlipCard extends StatelessWidget {
     super.key,
     required this.slip,
     this.currencySymbol = 'đ',
+    this.interest,
+    this.showInterestDecimals = false,
   });
 
   /// Logical width of the slip. At a capture ratio of 3 this yields a 1 080 px
@@ -42,6 +45,21 @@ class ReminderSlipCard extends StatelessWidget {
 
   final ReminderSlip slip;
   final String currencySymbol;
+
+  /// The Cài đặt switch (`BR-62`): print the interest split with 4 decimals, or —
+  /// the default — in whole đồng. A parameter, not a provider read, for the same
+  /// reason as [currencySymbol]: this widget is rendered offscreen to an image.
+  final bool showInterestDecimals;
+
+  /// The exact gốc / lãi split, for a debt **with interest** (`BF-DEBT-04`
+  /// `REQ-11.2`, `BR-57`). `null` for one without — the slip is then exactly what
+  /// it always was.
+  ///
+  /// The person reading the slip has a right to know how much of what they are
+  /// asked for is principal and how much is interest, so the two are printed as
+  /// separate lines and never merged. The **total** above them and the QR are the
+  /// rounded whole-đồng amount: a bank transfer cannot carry 0,4322 đồng.
+  final InterestBalance? interest;
 
   String _money(int amount) =>
       formatMoney(amount, currencySymbol: currencySymbol);
@@ -97,6 +115,24 @@ class ReminderSlipCard extends StatelessWidget {
 
                 const SizedBox(height: AppSpacing.lg),
                 _Row(label: 'Gốc khoản nợ', value: _money(slip.debt.principal)),
+                if (interest case final split?) ...[
+                  _Row(
+                    label: 'Gốc còn lại',
+                    value: formatVanShown(
+                      split.principal,
+                      decimals: showInterestDecimals,
+                      currencySymbol: currencySymbol,
+                    ),
+                  ),
+                  _Row(
+                    label: 'Lãi tích luỹ',
+                    value: formatVanShown(
+                      split.interest,
+                      decimals: showInterestDecimals,
+                      currencySymbol: currencySymbol,
+                    ),
+                  ),
+                ],
                 // `EC-01` — printed whenever anything has been repaid, because a
                 // slip asking for 400k against a 1tr debt looks like a mistake
                 // unless it also shows where the other 600k went.

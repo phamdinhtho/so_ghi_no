@@ -6,6 +6,7 @@ import 'package:so_ghi_no/data/models/app_settings.dart';
 import 'package:so_ghi_no/data/models/contact.dart';
 import 'package:so_ghi_no/data/models/debt.dart';
 import 'package:so_ghi_no/data/models/debt_direction.dart';
+import 'package:so_ghi_no/data/models/interest_terms.dart';
 import 'package:so_ghi_no/data/models/payee_account.dart';
 import 'package:so_ghi_no/data/models/payment.dart';
 import 'package:so_ghi_no/data/repositories/backup_repository.dart';
@@ -375,6 +376,126 @@ void main() {
         final restored = await payments.getAll();
         expect(restored.map((p) => p.amount).reduce((a, b) => a + b), 1200000);
         expect(restored, hasLength(2));
+      },
+    );
+  });
+
+  group('BF-DEBT-04 — lãi suất qua sao lưu và khôi phục', () {
+    const terms = InterestTerms(
+      ratePpm: 27800,
+      rateUnit: InterestRateUnit.month,
+      method: InterestMethod.declining,
+      termMonths: 12,
+    );
+    final lendWithInterest = lend.copyWith(interest: terms);
+
+    test('xuất → nhập → xuất: khoản có lãi khứ hồi byte-identical', () async {
+      final original = encodeBackup(
+        contacts: const [anhBa, chiTu],
+        debts: [lendWithInterest, borrow],
+        payments: const [paid],
+        settings: const AppSettings(),
+        exportedAt: 1756000000000,
+      );
+
+      await backup.restore(decodeBackup(original));
+
+      final again = encodeBackup(
+        contacts: await contacts.getAll(),
+        debts: await debts.getAll(),
+        payments: await payments.getAll(),
+        settings: await settings.load(),
+        exportedAt: 1756000000000,
+      );
+      expect(again, original);
+      expect((await debts.getById(70))!.interest, terms);
+      expect((await debts.getById(71))!.interest, isNull);
+    });
+
+    test(
+      'khôi phục thay thế, không trộn: lãi của sổ cũ biến mất (BR-30)',
+      () async {
+        final person = await contacts.create(name: 'Người cũ', colorIndex: 1);
+        await debts.create(
+          contactId: person.id,
+          direction: DebtDirection.lend,
+          principal: 250000,
+          date: '2026-07-01',
+          interest: terms,
+        );
+        final rowsBefore = await (await db.database).query('interest_terms');
+        expect(rowsBefore, hasLength(1));
+
+        // Nhập một file KHÔNG có khoản nào: sổ trống, và bảng lãi cũng trống —
+        // không dòng lãi mồ côi treo vào id khoản mà file mới có thể dùng lại.
+        await backup.restore(dataOf());
+
+        expect(await (await db.database).query('interest_terms'), isEmpty);
+      },
+    );
+
+    test('file format 1 khôi phục được, không tạo dòng lãi nào', () async {
+      final v1 = encodeBackup(
+        contacts: const [anhBa, chiTu],
+        debts: const [lend, borrow],
+        payments: const [paid],
+        settings: const AppSettings(),
+        exportedAt: 1,
+      ).replaceFirst('"format": 2', '"format": 1');
+      expect(v1, contains('"format": 1'));
+
+      await backup.restore(decodeBackup(v1));
+
+      expect(await debts.getAll(), hasLength(2));
+      expect(await (await db.database).query('interest_terms'), isEmpty);
+    });
+  });
+
+  group('BF-DEBT-04 lát 2 — tuỳ chọn nâng cao qua sao lưu và khôi phục', () {
+    final advanced = lend.copyWith(
+      interest: const InterestTerms(
+        ratePpm: 27800,
+        rateUnit: InterestRateUnit.month,
+        method: InterestMethod.declining,
+        termMonths: 12,
+        compound: true,
+        startsFrom: InterestStart.dueDate,
+      ),
+    );
+    final overdue = borrow.copyWith(
+      interest: const InterestTerms(
+        ratePpm: 10000,
+        rateUnit: InterestRateUnit.month,
+        method: InterestMethod.fixed,
+        termMonths: 6,
+        overdueRatePpm: 500000,
+        overdueRateUnit: InterestRateUnit.year,
+      ),
+    );
+
+    test(
+      'xuất → nhập → xuất: kép + từ hạn trả và lãi quá hạn khứ hồi byte-identical',
+      () async {
+        final original = encodeBackup(
+          contacts: const [anhBa, chiTu],
+          debts: [advanced, overdue],
+          payments: const [paid],
+          settings: const AppSettings(),
+          exportedAt: 1756000000000,
+        );
+
+        await backup.restore(decodeBackup(original));
+
+        final again = encodeBackup(
+          contacts: await contacts.getAll(),
+          debts: await debts.getAll(),
+          payments: await payments.getAll(),
+          settings: await settings.load(),
+          exportedAt: 1756000000000,
+        );
+        expect(again, original);
+        expect((await debts.getById(70))!.interest!.compound, isTrue);
+        expect((await debts.getById(71))!.interest!.overdueRatePpm, 500000);
       },
     );
   });

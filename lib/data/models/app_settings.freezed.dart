@@ -24,7 +24,12 @@ mixin _$AppSettings {
 /// switch turning on is what triggers the permission prompt, so defaulting it
 /// to `true` would have the app asking for a permission the user never went
 /// looking for.
- bool get remindersEnabled;
+ bool get remindersEnabled;/// `BF-DEBT-04` `BR-62`. Whether interest figures are **shown** with their exact
+/// 4 decimals. Off by default: most people read a debt in whole đồng, and the
+/// exact figure is one switch away for whoever wants to check the arithmetic.
+/// It changes what is displayed and nothing else — what is calculated, stored
+/// and settled on is identical either way.
+ bool get showInterestDecimals;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,16 +40,16 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee)&&(identical(other.remindersEnabled, remindersEnabled) || other.remindersEnabled == remindersEnabled));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee)&&(identical(other.remindersEnabled, remindersEnabled) || other.remindersEnabled == remindersEnabled)&&(identical(other.showInterestDecimals, showInterestDecimals) || other.showInterestDecimals == showInterestDecimals));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee,remindersEnabled);
+int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee,remindersEnabled,showInterestDecimals);
 
 @override
 String toString() {
-  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee, remindersEnabled: $remindersEnabled)';
+  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee, remindersEnabled: $remindersEnabled, showInterestDecimals: $showInterestDecimals)';
 }
 
 
@@ -55,7 +60,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- ThemeMode themeMode, String currencyCode, PayeeAccount? payee, bool remindersEnabled
+ ThemeMode themeMode, String currencyCode, PayeeAccount? payee, bool remindersEnabled, bool showInterestDecimals
 });
 
 
@@ -72,12 +77,13 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,Object? remindersEnabled = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,Object? remindersEnabled = null,Object? showInterestDecimals = null,}) {
   return _then(_self.copyWith(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
 as String,payee: freezed == payee ? _self.payee : payee // ignore: cast_nullable_to_non_nullable
 as PayeeAccount?,remindersEnabled: null == remindersEnabled ? _self.remindersEnabled : remindersEnabled // ignore: cast_nullable_to_non_nullable
+as bool,showInterestDecimals: null == showInterestDecimals ? _self.showInterestDecimals : showInterestDecimals // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -175,10 +181,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee,  bool remindersEnabled)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee,  bool remindersEnabled,  bool showInterestDecimals)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEnabled);case _:
+return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEnabled,_that.showInterestDecimals);case _:
   return orElse();
 
 }
@@ -196,10 +202,10 @@ return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEn
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee,  bool remindersEnabled)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee,  bool remindersEnabled,  bool showInterestDecimals)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEnabled);case _:
+return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEnabled,_that.showInterestDecimals);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -216,10 +222,10 @@ return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEn
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee,  bool remindersEnabled)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  String currencyCode,  PayeeAccount? payee,  bool remindersEnabled,  bool showInterestDecimals)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEnabled);case _:
+return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEnabled,_that.showInterestDecimals);case _:
   return null;
 
 }
@@ -231,7 +237,7 @@ return $default(_that.themeMode,_that.currencyCode,_that.payee,_that.remindersEn
 
 
 class _AppSettings extends AppSettings {
-  const _AppSettings({this.themeMode = ThemeMode.system, this.currencyCode = 'VND', this.payee, this.remindersEnabled = false}): super._();
+  const _AppSettings({this.themeMode = ThemeMode.system, this.currencyCode = 'VND', this.payee, this.remindersEnabled = false, this.showInterestDecimals = false}): super._();
   
 
 @override@JsonKey() final  ThemeMode themeMode;
@@ -248,6 +254,12 @@ class _AppSettings extends AppSettings {
 /// to `true` would have the app asking for a permission the user never went
 /// looking for.
 @override@JsonKey() final  bool remindersEnabled;
+/// `BF-DEBT-04` `BR-62`. Whether interest figures are **shown** with their exact
+/// 4 decimals. Off by default: most people read a debt in whole đồng, and the
+/// exact figure is one switch away for whoever wants to check the arithmetic.
+/// It changes what is displayed and nothing else — what is calculated, stored
+/// and settled on is identical either way.
+@override@JsonKey() final  bool showInterestDecimals;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -259,16 +271,16 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee)&&(identical(other.remindersEnabled, remindersEnabled) || other.remindersEnabled == remindersEnabled));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.payee, payee) || other.payee == payee)&&(identical(other.remindersEnabled, remindersEnabled) || other.remindersEnabled == remindersEnabled)&&(identical(other.showInterestDecimals, showInterestDecimals) || other.showInterestDecimals == showInterestDecimals));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee,remindersEnabled);
+int get hashCode => Object.hash(runtimeType,themeMode,currencyCode,payee,remindersEnabled,showInterestDecimals);
 
 @override
 String toString() {
-  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee, remindersEnabled: $remindersEnabled)';
+  return 'AppSettings(themeMode: $themeMode, currencyCode: $currencyCode, payee: $payee, remindersEnabled: $remindersEnabled, showInterestDecimals: $showInterestDecimals)';
 }
 
 
@@ -279,7 +291,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- ThemeMode themeMode, String currencyCode, PayeeAccount? payee, bool remindersEnabled
+ ThemeMode themeMode, String currencyCode, PayeeAccount? payee, bool remindersEnabled, bool showInterestDecimals
 });
 
 
@@ -296,12 +308,13 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,Object? remindersEnabled = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? currencyCode = null,Object? payee = freezed,Object? remindersEnabled = null,Object? showInterestDecimals = null,}) {
   return _then(_AppSettings(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
 as String,payee: freezed == payee ? _self.payee : payee // ignore: cast_nullable_to_non_nullable
 as PayeeAccount?,remindersEnabled: null == remindersEnabled ? _self.remindersEnabled : remindersEnabled // ignore: cast_nullable_to_non_nullable
+as bool,showInterestDecimals: null == showInterestDecimals ? _self.showInterestDecimals : showInterestDecimals // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

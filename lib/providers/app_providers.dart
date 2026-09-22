@@ -11,6 +11,7 @@ import '../data/models/contact.dart';
 import '../data/models/currency.dart';
 import '../data/models/debt.dart';
 import '../data/models/debt_direction.dart';
+import '../data/models/interest_terms.dart';
 import '../data/models/payee_account.dart';
 import '../data/models/payment.dart';
 import '../data/repositories/contact_repository.dart';
@@ -119,6 +120,7 @@ class DebtsNotifier extends AsyncNotifier<List<Debt>> {
     required String date,
     String? dueDate,
     String? note,
+    InterestTerms? interest,
   }) async {
     final created = await _repo.create(
       contactId: contactId,
@@ -127,6 +129,7 @@ class DebtsNotifier extends AsyncNotifier<List<Debt>> {
       date: date,
       dueDate: dueDate,
       note: note,
+      interest: interest,
     );
     state = AsyncData(await _repo.getAll());
     return created;
@@ -245,6 +248,17 @@ final currencySymbolProvider = Provider<String>((ref) {
   return Currency.fromCode(code).symbol;
 });
 
+/// Whether interest is **shown** with its exact 4 decimals — the Cài đặt switch
+/// (`BR-62`). Off (whole đồng) by default, and while settings are still loading.
+///
+/// Its own provider for the reason [currencySymbolProvider] is: a widget that only
+/// needs this one flag should not rebuild when the theme changes, and a test
+/// overrides exactly one provider.
+final showInterestDecimalsProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(settingsProvider).valueOrNull?.showInterestDecimals ?? false,
+);
+
 // ---------------------------------------------------------------------------
 // Today
 // ---------------------------------------------------------------------------
@@ -341,9 +355,9 @@ final ledgerSummaryProvider = Provider<AsyncValue<LedgerSummary>>((ref) {
   final paymentList = payments.requireValue;
 
   return AsyncData((
-    receivable: DebtCalc.totalReceivable(debtList, paymentList),
-    payable: DebtCalc.totalPayable(debtList, paymentList),
-    net: DebtCalc.netBalance(debtList, paymentList),
+    receivable: DebtCalc.totalReceivable(debtList, paymentList, today: today),
+    payable: DebtCalc.totalPayable(debtList, paymentList, today: today),
+    net: DebtCalc.netBalance(debtList, paymentList, today: today),
     overdueCount: DebtCalc.overdueCount(debtList, paymentList, today),
     dueSoonCount: DebtCalc.dueSoonCount(debtList, paymentList, today),
     // Every debt, settled included. The screen needs it to tell "no debts ever"
@@ -437,7 +451,7 @@ final contactLedgerProvider = Provider.autoDispose
         // `isDone` first, and not `status == settled` alone: that is also true
         // of an overpaid debt, which must not land in the group that collapses
         // (`BR-48`).
-        if (DebtCalc.isDone(debt, paymentList)) {
+        if (DebtCalc.isDone(debt, paymentList, today: today)) {
           settled.add(line);
         } else if (figures.status == DebtStatus.settled) {
           overpaid.add(line);
@@ -452,6 +466,7 @@ final contactLedgerProvider = Provider.autoDispose
           contactId,
           debts.requireValue,
           paymentList,
+          today: today,
         ),
         outstanding: outstanding,
         overpaid: overpaid,
@@ -492,6 +507,25 @@ final debtDetailProvider = Provider.autoDispose
       ));
     });
 
+/// The gốc / lãi split of one debt **with interest**, on today's date — `null` for
+/// a debt without interest, or one that is gone.
+///
+/// A provider so a row in a list can show the split (`BR-57`, `REQ-10.1`) without
+/// being handed the whole payment list: a widget that held every payment would
+/// have to be trusted not to do arithmetic on it. Everything comes from
+/// `DebtCalc.interestOf`.
+final interestBalanceProvider = Provider.autoDispose
+    .family<InterestBalance?, int>((ref, debtId) {
+      final debts = ref.watch(debtsProvider).valueOrNull;
+      final payments = ref.watch(paymentsProvider).valueOrNull;
+      final today = ref.watch(currentDateProvider);
+      if (debts == null || payments == null) return null;
+
+      final debt = debts.where((d) => d.id == debtId).firstOrNull;
+      if (debt == null) return null;
+      return DebtCalc.interestOf(debt, payments, today);
+    });
+
 // ---------------------------------------------------------------------------
 // UI state — never persisted, resets on cold start
 // ---------------------------------------------------------------------------
@@ -519,6 +553,20 @@ final ledgerFilterProvider = StateProvider<LedgerFilter>(
 /// keeps its own open/closed flag in widget state instead — a shared provider
 /// there would carry "open" from one person's book into the next one.
 final ledgerSettledExpandedProvider = StateProvider<bool>((ref) => false);
+
+/// The **Làm tròn** chip on interest figures (`BR-62`): whether they show as whole
+/// đồng instead of the exact 4 decimals *on this screen right now*.
+///
+/// It **starts from the Cài đặt switch** ([showInterestDecimalsProvider]) — whole
+/// đồng unless the user asked for 4 decimals — and the chip flips it for as long as
+/// the screen lives. Not remembered: `autoDispose`, so the next visit starts from the
+/// setting again, and changing the setting resets it. It changes how a number is
+/// *shown* and nothing else: settlement is always decided on the rounded amount
+/// whatever this says (`DebtCalc`), and nothing is stored. UI state, not business
+/// state, so it is a plain provider.
+final interestRoundedProvider = StateProvider.autoDispose<bool>(
+  (ref) => !ref.watch(showInterestDecimalsProvider),
+);
 
 // ---------------------------------------------------------------------------
 // Settle-all mode — BF-PAY-02
@@ -560,20 +608,23 @@ final settleTotalsProvider = Provider<SettleTotals>((ref) {
   final ids = ref.watch(settleSelectionProvider);
   final debts = ref.watch(debtsProvider).valueOrNull ?? const <Debt>[];
   final payments = ref.watch(paymentsProvider).valueOrNull ?? const <Payment>[];
+  // A debt with interest owes a different amount tomorrow, so what settling it
+  // costs depends on the date (`BF-DEBT-04`).
+  final today = ref.watch(currentDateProvider);
 
   final chosen = debts
       .where(
         (d) =>
             ids.contains(d.id) &&
-            DebtCalc.status(d, payments) != DebtStatus.settled,
+            DebtCalc.status(d, payments, today: today) != DebtStatus.settled,
       )
       .toList();
 
   return (
     count: chosen.length,
-    receivable: DebtCalc.totalReceivable(chosen, payments),
-    payable: DebtCalc.totalPayable(chosen, payments),
-    net: DebtCalc.netBalance(chosen, payments),
+    receivable: DebtCalc.totalReceivable(chosen, payments, today: today),
+    payable: DebtCalc.totalPayable(chosen, payments, today: today),
+    net: DebtCalc.netBalance(chosen, payments, today: today),
   );
 });
 
@@ -586,10 +637,13 @@ final settleTotalsProvider = Provider<SettleTotals>((ref) {
 final outstandingDebtIdsProvider = Provider<Map<int, List<int>>>((ref) {
   final debts = ref.watch(debtsProvider).valueOrNull ?? const <Debt>[];
   final payments = ref.watch(paymentsProvider).valueOrNull ?? const <Payment>[];
+  final today = ref.watch(currentDateProvider);
 
   final byContact = <int, List<int>>{};
   for (final debt in debts) {
-    if (DebtCalc.status(debt, payments) == DebtStatus.settled) continue;
+    if (DebtCalc.status(debt, payments, today: today) == DebtStatus.settled) {
+      continue;
+    }
     (byContact[debt.contactId] ??= <int>[]).add(debt.id);
   }
   return byContact;
@@ -695,6 +749,7 @@ final reminderSlipProvider = Provider.autoDispose
         view.contact.id,
         debts.valueOrNull ?? const [],
         payments.valueOrNull ?? const [],
+        today: ref.watch(currentDateProvider),
       );
 
       return AsyncData((
@@ -870,7 +925,12 @@ final ledgerRowsProvider = Provider<AsyncValue<LedgerView>>((ref) {
     final theirDebts = debtList
         .where((d) => d.contactId == contact.id)
         .toList();
-    final totals = DebtCalc.contactTotals(contact.id, debtList, paymentList);
+    final totals = DebtCalc.contactTotals(
+      contact.id,
+      debtList,
+      paymentList,
+      today: today,
+    );
     final hasOverdue =
         DebtCalc.overdueCount(theirDebts, paymentList, today) > 0;
     final hasDueSoon =
@@ -899,7 +959,8 @@ final ledgerRowsProvider = Provider<AsyncValue<LedgerView>>((ref) {
     // settled contacts above, so for them this simply never fires and the group
     // stays empty (`AF-02`). Deciding by debt, not by `totals.net == 0`, is what
     // keeps a netted-to-zero contact in the main list (`REQ-2.2`).
-    if (searching || !DebtCalc.isContactDone(theirDebts, paymentList)) {
+    if (searching ||
+        !DebtCalc.isContactDone(theirDebts, paymentList, today: today)) {
       rows.add(row);
     } else {
       settledRows.add(row);

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:so_ghi_no/utils/debt_calc.dart' show Van;
 import 'package:so_ghi_no/utils/number_format.dart';
 
 import '../support/money_chars.dart';
@@ -116,6 +117,47 @@ void main() {
     test('số âm dùng U+2212 bất kể ký hiệu', () {
       expect(formatMoney(-200000, currencySymbol: '¥'), startsWith(minus));
       expect(formatMoney(-200000, currencySymbol: '¥'), isNot(contains('-')));
+    });
+  });
+
+  group('formatVan — lãi giữ 4 số thập phân (BR-54, BR-62)', () {
+    test('luôn 4 chữ số thập phân, dấu phẩy, nghìn dấu chấm', () {
+      expect(formatVan(const Van(12345678)), money('1.234,5678'));
+      expect(formatVan(const Van(4000000000)), money('400.000,0000'));
+      expect(formatVan(const Van(333333)), money('33,3333'));
+    });
+
+    test('KHÔNG cắt số 0 cuối — lãi đúng đồng vẫn hiện ,0000', () {
+      expect(formatVan(const Van(30000000)), money('3.000,0000'));
+      expect(formatVan(Van.zero), money('0,0000'));
+    });
+
+    test('phần thập phân dưới 1000 vạn được đệm 0 bên trái', () {
+      expect(formatVan(const Van(1)), money('0,0001'));
+      expect(formatVan(const Van(10001)), money('1,0001'));
+      expect(formatVan(const Van(50)), money('0,0050'));
+    });
+
+    test('số âm dùng U+2212, kể cả khi chỉ là một phần đồng', () {
+      expect(formatVan(const Van(-43340)), minusMoney('4,3340'));
+      expect(formatVan(const Van(-1)), minusMoney('0,0001'));
+      expect(formatVan(const Van(-12345678)), startsWith(minus));
+      expect(formatVan(const Van(-12345678)), isNot(contains('-')));
+    });
+
+    test('đổi ký hiệu tiền', () {
+      expect(
+        formatVan(const Van(12345678), currencySymbol: r'$'),
+        moneyWith('1.234,5678', r'$'),
+      );
+    });
+
+    test('số lớn không mất chữ số (không đi qua double)', () {
+      // 900 nghìn tỷ đồng và 4 số lẻ — đủ 19 chữ số, quá 2^53 của double.
+      expect(
+        formatVan(const Van(9000000000000000001)),
+        money('900.000.000.000.000,0001'),
+      );
     });
   });
 }

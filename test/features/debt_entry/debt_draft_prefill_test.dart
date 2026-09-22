@@ -98,6 +98,13 @@ void main() {
       // AC-DEBT-01-03 (bấm lưu khi chưa chọn chiều thì phải bị chặn).
       await pump(tester, initial: draft);
 
+      // Form dài hơn từ khi có thẻ Lãi suất: nút Lưu nằm dưới màn 800x600 của test,
+      // và ListView chỉ dựng phần đang gần khung nhìn.
+      await tester.scrollUntilVisible(
+        find.text('Lưu khoản nợ'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Lưu khoản nợ'));
       await tester.pumpAndSettle();
 

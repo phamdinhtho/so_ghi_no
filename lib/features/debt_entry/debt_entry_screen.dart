@@ -10,7 +10,10 @@ import '../../data/models/contact.dart';
 import '../../data/models/debt_direction.dart';
 import '../../providers/app_providers.dart';
 import '../../utils/date_format.dart';
+import '../../utils/debt_calc.dart';
 import '../../utils/number_format.dart';
+import '../interest_core/interest_draft.dart';
+import '../interest_core/interest_section.dart';
 import 'debt_entry_validation.dart';
 import 'widgets/amount_field.dart';
 import 'widgets/contact_picker_sheet.dart';
@@ -66,6 +69,7 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
   final GlobalKey _directionKey = GlobalKey();
   final GlobalKey _contactKey = GlobalKey();
   final GlobalKey _amountKey = GlobalKey();
+  final GlobalKey _interestKey = GlobalKey();
 
   /// `null` = chưa chọn. The state the form opens in, and the whole reason
   /// `DirectionPicker` allows an empty selection (REQ-1).
@@ -79,6 +83,18 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
   /// `yyyy-MM-dd` or `null` — "không có hạn" is a valid, common answer, and the
   /// form never invents one (`BR-11`, REQ-8).
   String? _dueDate;
+
+  /// The interest half of the form (`BF-DEBT-04`). Rate 0 — the default — means
+  /// no interest and nothing else here matters (`REQ-1.1`).
+  InterestDraft _interest = const InterestDraft();
+
+  /// [_dueDate] was filled in by the term rather than typed. Only that kind may
+  /// be taken back when interest is switched off — a deadline the user chose is
+  /// theirs (`BR-11`, [syncDueDate]).
+  bool _dueFromTerm = false;
+
+  /// Set after a failed save so a missing term shows as an error.
+  bool _interestShowErrors = false;
 
   String? _directionError;
   String? _contactError;
@@ -127,13 +143,35 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
     super.dispose();
   }
 
-  bool get _isDirty => isDirty(
-    direction: _direction,
-    contactId: _contact?.id,
-    amountRaw: _amount.text,
-    dueDate: _dueDate,
-    note: _note.text,
-  );
+  bool get _isDirty =>
+      isDirty(
+        direction: _direction,
+        contactId: _contact?.id,
+        amountRaw: _amount.text,
+        dueDate: _dueDate,
+        note: _note.text,
+      ) ||
+      _interest != const InterestDraft();
+
+  /// Every change to the interest card goes through here so the due date follows
+  /// the term (`REQ-2.3`) by one rule, in one place.
+  void _onInterestChanged(InterestDraft next) {
+    setState(() {
+      final sync = syncDueDate(
+        before: _interest,
+        after: next,
+        date: _date,
+        dueDate: _dueDate,
+        fromTerm: _dueFromTerm,
+      );
+      _interest = next;
+      _dueDate = sync.dueDate;
+      _dueFromTerm = sync.fromTerm;
+      if (!next.termMissing && next.advancedError(sync.dueDate) == null) {
+        _interestShowErrors = false;
+      }
+    });
+  }
 
   String? get _dueDateWarning => dueDateBeforeDebtDate(_date, _dueDate)
       ? 'Hạn trả trước ngày phát sinh — có phải hai ngày bị nhập lẫn?'
@@ -154,15 +192,33 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
   bool _validate() {
     final direction = validateDirection(_direction);
     final contact = validateContact(_contact?.id);
-    final amount = validateAmountInput(_amount.text);
+    var amount = validateAmountInput(_amount.text);
+    // Interest works in 0,0001 đồng inside a 64-bit int, so there is a ceiling on
+    // the principal — refused here, at the field, not as a crash later.
+    if (amount == null && _interest.isOn) {
+      final typed = parseAmountInput(_amount.text);
+      if (typed != null && typed > Van.maxDong) {
+        amount = 'Khoản có lãi tối đa ${formatMoney(Van.maxDong)}';
+      }
+    }
+    // Beyond the rate and term: the advanced options must be savable as they
+    // stand — compound confirmed, not combined with fixed, from-due-date with
+    // a due date (`REQ-3.1`, `REQ-5.1`, `AC-DEBT-04-57`).
+    final interestOk =
+        !_interest.rateInvalid &&
+        !_interest.termMissing &&
+        _interest.advancedError(_dueDate) == null;
 
     setState(() {
       _directionError = direction;
       _contactError = contact;
       _amountError = amount;
+      _interestShowErrors = !interestOk;
     });
 
-    if (direction == null && contact == null && amount == null) return true;
+    if (direction == null && contact == null && amount == null && interestOk) {
+      return true;
+    }
     _revealFirstError();
     return false;
   }
@@ -179,7 +235,7 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
         ? _contactKey
         : _amountError != null
         ? _amountKey
-        : null;
+        : (_interestShowErrors ? _interestKey : null);
     final targetContext = target?.currentContext;
     if (targetContext == null) return;
     Scrollable.ensureVisible(
@@ -243,6 +299,9 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
             // Passed through as-is: `null` stays `null` (`BR-11`, REQ-8).
             dueDate: _dueDate,
             note: note.isEmpty ? null : note,
+            // `null` when the rate is 0: no row is written, and the debt is
+            // exactly what it was before interest existed (`BR-52`).
+            interest: _interest.toTerms(),
           );
       if (!mounted) return;
       // Set before popping so `PopScope` lets this pop through instead of
@@ -384,7 +443,19 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
               // answered. One line to change either way.
               lastDate: _today,
               initialPickerDate: _date,
-              onChanged: (value) => setState(() => _date = value!),
+              onChanged: (value) => setState(() {
+                _date = value!;
+                // A term-filled due date follows the new start; a typed one does
+                // not (`REQ-2.4`).
+                final sync = syncDueDateAfterDateChange(
+                  draft: _interest,
+                  date: _date,
+                  dueDate: _dueDate,
+                  fromTerm: _dueFromTerm,
+                );
+                _dueDate = sync.dueDate;
+                _dueFromTerm = sync.fromTerm;
+              }),
             ),
             const SizedBox(height: AppSpacing.lg),
             DateField(
@@ -398,7 +469,21 @@ class _DebtEntryScreenState extends ConsumerState<DebtEntryScreen> {
               // the day the deadline is being measured from.
               initialPickerDate: _date,
               warningText: _dueDateWarning,
-              onChanged: (value) => setState(() => _dueDate = value),
+              // Picked or cleared by hand: no longer the term's to take back.
+              onChanged: (value) => setState(() {
+                _dueDate = value;
+                _dueFromTerm = false;
+              }),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            InterestSection(
+              key: _interestKey,
+              draft: _interest,
+              onChanged: _onInterestChanged,
+              principal: parseAmountInput(_amount.text),
+              date: _date,
+              dueDate: _dueDate,
+              showErrors: _interestShowErrors,
             ),
             const SizedBox(height: AppSpacing.lg),
             TextField(

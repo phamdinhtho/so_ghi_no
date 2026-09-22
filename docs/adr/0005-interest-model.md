@@ -1,16 +1,50 @@
 # ADR-0005 — Lãi suất (`BF-DEBT-04`): mô hình riêng, tính bằng int, không nhập gốc
 
 - **Ngày**: 2026-09-05
-- **Trạng thái**: **Proposed** — viết trước để khi `BF-DEBT-04` tới lượt (v2.0+)
-  không ai "chỉ thêm một cột". Bốn câu ở mục "Quyết định" có câu trả lời **đề
-  xuất**; chủ dự án chốt rồi đổi sang Accepted. Pháp chế rà mục "Trần lãi" khi
-  tới lượt implement, không cần bây giờ.
+- **Trạng thái**: **Accepted 2026-09-21** — chủ dự án chấp nhận nguyên bản bốn
+  câu ở mục "Quyết định", sau khi tester yêu cầu tính lãi. Viết trước để không ai
+  "chỉ thêm một cột". Hai việc **còn treo, do chủ dự án tự rà**: (1) pháp chế xác
+  nhận mục "Trần lãi" và thứ tự trả lãi/gốc (⚖️); (2) rà lại khai báo Financial
+  features trên Play + sửa hàng 4 của ADR-0004 — **cả hai phải xong trước khi
+  upload bản chứa lãi**, không chặn việc viết spec và code.
 - **Đã chốt trước đó**: chủ dự án — *"có, mặc định 0"* (ghi trong review
   2026-08-29, `F-005`). ADR này không mở lại câu "có hay không"; nó trả lời
   "có thì hình dạng như thế nào".
 - **Nguồn**: `F-005`; [../domain_model.md](../domain_model.md) § "Cố tình
   KHÔNG có"; [0004-financial-features-scope.md](0004-financial-features-scope.md)
   hàng 4.
+
+## Sửa đổi 2026-09-21 (chủ dự án) — phạm vi rộng hơn bản Proposed
+
+Sau khi Accepted, chủ dự án mở rộng phạm vi. Bốn quyết định dưới đây **thắng** chỗ nào
+bên dưới nói khác; phần bên dưới giữ nguyên để thấy lập luận gốc.
+
+| # | Thay đổi | Đảo / thêm | Luật |
+|---|---|---|---|
+| 1 | **Ba cách tính**: giảm dần theo nợ hiện tại · cố định trên dư nợ ban đầu · **có nhập gốc (lãi kép)** | Q1 gốc ("không lãi kép") **bị đảo** | `BR-53`, `BR-65` |
+| 2 | Lãi suất nhập **theo tháng hoặc năm**, nhớ đơn vị; **lãi 0% là mặc định** | Thêm | `BR-52`, `BR-64` |
+| 3 | **Lãi quá hạn suất riêng** (tuỳ chọn) | Thêm | `BR-66` |
+| 4 | **Ba loại phí**: trả trước hạn · phạt chậm · bảo hiểm — tách riêng khỏi lãi | Thêm, ngoài phạm vi ADR gốc | `BR-67`, `BR-68` |
+| 5 | **Lịch trả nợ theo kỳ**: trả tự do (mặc định) · trả gốc đều · trả góp đều; trả thêm gốc giảm tiền kỳ hoặc giảm số tháng. **Dẫn xuất, không lưu** — không thêm bảng | Thêm, ngoài phạm vi ADR gốc | `BR-71`–`BR-75` |
+| 6 | **Số tiền giải ngân**: phí bảo hiểm chọn cộng vào số phải trả hoặc khấu trừ khi giải ngân; lãi tính trên gốc hợp đồng | Thêm | `BR-76` |
+| 7 | **Quy đổi tháng ra ngày (Q4 bị thay)**: bỏ `× 12 / 365`; mỗi tháng tròn = đúng lãi tháng, ngày lẻ = lãi tháng ÷ 30. Lý do: 20.000.000 × 2% phải ra 400.000đ để người dùng kiểm được bằng máy tính bỏ túi | Đảo Q4 | `BR-54` |
+
+Cũng đổi: làm tròn (Q2 — xem ghi chú ở Q2), **kỳ hạn số tháng** (`BR-63`).
+
+**Vì sao đảo Q1**: lý do gốc là (a) app không có chỗ ghi "hai bên đã thoả thuận nhập gốc"
+và (b) lãi kép khó tự kiểm. (a) được giải bằng **ô xác nhận thoả thuận** kèm cảnh báo, bắt
+buộc mới chọn được lãi kép. (b) vẫn đúng nhưng chỉ ảnh hưởng người **chủ động** chọn nó:
+mặc định vẫn là 0%, và hai cách còn lại vẫn là lãi đơn kiểm được bằng một phép nhân.
+
+**Hệ quả dữ liệu (thêm vào "Hình dạng dữ liệu" bên dưới)**: `interest_terms` cần thêm đơn vị
+lãi suất (tháng/năm), cách tính (3 giá trị), kỳ hạn số tháng, lãi suất quá hạn + đơn vị
+(nullable), cờ xác nhận thoả thuận nhập gốc. **Phí cần bảng riêng** (một dòng mỗi khoản phí),
+vì phí không phải hàm của thời gian như lãi và mỗi loại có dữ liệu khác nhau.
+
+**⚖️ Rủi ro tăng so với bản Proposed**: lãi kép, lãi quá hạn và đặc biệt **phí bảo hiểm**
+đều đẩy app tới gần ranh giới *bên cho vay* ở [ADR-0004](0004-financial-features-scope.md).
+Bản Proposed chỉ có lãi đơn trên khoản đã ghi. Chủ dự án tự rà (Play + pháp chế) **trước khi
+upload**; không chặn spec/code.
 
 ## Bối cảnh
 
@@ -44,10 +78,26 @@ kép trên một app cá nhân là công thức để hai người quen cãi nha
 tính ra — số mà chính họ không tự tính lại được bằng máy tính bỏ túi. **Nếu
 người dùng không tự kiểm được con số, app không nên tự tin đưa ra nó.**
 
-### Q2 — Làm tròn → **int đồng, làm tròn xuống, tại mỗi kỳ, không giữ phần lẻ.**
+### Q2 — Làm tròn → **không làm tròn từng ngày; giữ 4 số thập phân; làm tròn chỉ ở kết quả cuối, do người dùng bấm.**
 
-- Lãi suất lưu là **int phần mười nghìn** (basis point ×10): `15_000` = 1,5%.
-  Không phải `double 0.015`, không phải `String "1.5"`. Đủ độ phân giải cho mọi
+> **Sửa 2026-09-21 (chủ dự án)** — thay đề xuất gốc *"làm tròn xuống từng kỳ, không
+> giữ phần lẻ"* (đoạn gạch đầu dòng bên dưới là **bản gốc, giữ để thấy vì sao đổi**).
+> Lý do đổi: làm tròn xuống mỗi ngày lệch tới ~365 đồng/năm và ~2,7% với gốc nhỏ — chính
+> ADR này viết sai "vài chục đồng" vì đếm kỳ là tháng chứ không phải ngày.
+> - Lãi giữ **4 số thập phân của đồng**, biểu diễn bằng **`int` đơn vị 0,0001 đồng**
+>   (nhân/chia nguyên, vẫn không `double`) — ADR-0002 chỉ mở **một ngoại lệ hẹp** này,
+>   xem ghi chú ở đó. Gốc, số tiền trả, cột DB vẫn đồng nguyên.
+> - Mỗi ngày chỉ cắt phần dưới 0,0001 đồng (≤0,04 đồng/năm, không nhìn thấy).
+> - **Nút làm tròn** ở giao diện: làm tròn kết quả cuối về đồng nguyên, một lần, chỉ để
+>   hiển thị — `BR-62`. Đã chốt: làm tròn gần nhất; tất toán xét trên số đã làm tròn.
+> - Kèm **kỳ hạn số tháng** do người dùng ghi/chọn — `BR-63`.
+
+*Bản gốc (đã bị thay ở trên):*
+
+- Lãi suất lưu là **int phần triệu** (`1_000_000` = 100%): `15_000` = 1,5%.
+  *(Làm rõ 2026-09-21: bản đầu ghi "phần mười nghìn" nhưng ví dụ `15_000` = 1,5%
+  chỉ đúng với mẫu số 1 triệu — `15_000/10_000` sẽ ra 150%. Ví dụ là ý định, mẫu
+  số theo nó.)* Không phải `double 0.015`, không phải `String "1.5"`. Đủ độ phân giải cho mọi
   lãi suất dân sự người ta nói ra miệng; **không** đủ để mô phỏng ngân hàng —
   và đó là chủ ý.
 - Mỗi kỳ tính ra một số `int` bằng phép chia nguyên `~/` — **chỗ duy nhất được

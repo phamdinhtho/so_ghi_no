@@ -87,7 +87,9 @@ a repository or `AppDatabase`.
 
 ## Database
 
-Four tables: `contacts`, `debts`, `payments`, `settings` (key/value). Schema in
+Five tables: `contacts`, `debts`, `payments`, `interest_terms` (v2, `BF-DEBT-04` —
+0..1 per debt, **absent means no interest**, only the *terms* are stored; accrued
+interest is derived, never a column), `settings` (key/value). Schema in
 `lib/data/db/app_database.dart`.
 
 Three details there that are easy to get wrong:

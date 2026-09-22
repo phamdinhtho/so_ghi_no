@@ -45,13 +45,18 @@ DeleteSettledPlan planDeleteSettled({
   required Set<int> ticked,
   required List<Debt> debts,
   required List<Payment> payments,
+  // Only a debt with interest reads it (`BF-DEBT-04`): whether that debt is done
+  // depends on the date. Optional so the pure planner keeps working, and its
+  // tests, for a book without interest.
+  DateTime? today,
 }) {
   final chosen = <Debt>[];
   var theirCount = 0;
   for (final debt in debts) {
     if (debt.contactId != contactId) continue;
     theirCount++;
-    if (ticked.contains(debt.id) && DebtCalc.isDone(debt, payments)) {
+    if (ticked.contains(debt.id) &&
+        DebtCalc.isDone(debt, payments, today: today)) {
       chosen.add(debt);
     }
   }

@@ -32,6 +32,7 @@ docs/play-store-assets/
 | [`v1.0.0/`](v1.0.0/) | ✅ **Đủ để upload** | 2026-08-29 | Icon + feature graphic + 6 ảnh [`phone/`](v1.0.0/phone/) + 6 ảnh [`tablet/`](v1.0.0/tablet/). 🔴 **Icon 512 + feature graphic được vẽ lại 2026-09-21** (quyển sổ + $ + bút, nền xanh lá) — bản đang chạy trên Play Console vẫn là bản cũ (hai mũi tên, indigo) **cho đến khi upload lại**. Ảnh chụp `phone/` `tablet/` chưa chụp lại nên vẫn hiện icon cũ nếu có chỗ nào lộ ra |
 | `v1.1.0/` | ✅ **Đã phát hành** (chỉ có `.aab`) | build 2026-09-05 · lên track 2026-09-07 | `so_ghi_no-1.1.0+3.aab` (gitignore). **Không có ảnh mới** — listing v1.1.0 giữ nguyên icon/graphic/screenshot của v1.0.0 (chỉ đổi "Có gì mới"), nên không tạo bộ ảnh thứ hai để rồi lệch |
 | `v1.2.0/` | ✅ **Đã upload**, chờ duyệt (chỉ có `.aab`) | build + upload 2026-09-15 | `so_ghi_no-1.2.0+4.aab` (gitignore). Không có ảnh mới — `BF-OVW-05` không đổi listing, chỉ đổi "Có gì mới" |
+| [`v1.4.0/`](v1.4.0/) | 🟡 **Ảnh phone đã chụp, CHƯA upload** | 2026-09-21 | Icon + feature graphic + 8 ảnh [`phone/`](v1.4.0/phone/), **không có `tablet/`** (chủ dự án bỏ qua). Tên `v1.4.0` là **theo roadmap** — `pubspec.yaml` vẫn `1.3.0+5`, chưa bump, chưa có `.aab`. 🔴 **Có ảnh khoản nợ có lãi** → không upload trước khi rà xong khai báo Play + pháp chế (ADR-0004 hàng 4) |
 
 ### Đã có
 
@@ -102,9 +103,12 @@ node docs/play-store-assets/demo-data.gen.js > demo.json
 # rồi trong app: Cài đặt → Nhập sổ từ file → chọn file
 ```
 
-📌 Ngày trong file là **tuyệt đối** (mốc "hôm nay" = 2026-08-29). Chạy lại sau
-này thì "quá hạn 9 ngày" sẽ thành số khác — sửa ngày trong script trước khi
-chụp lại.
+📌 Từ v1.4.0 script tính mọi ngày **tương đối** theo một mốc "hôm nay" truyền vào
+(`node demo-data.gen.js 2026-09-21 > demo.json`, mặc định 2026-09-21) — chạy với
+ngày của chính máy ảo là mọi trạng thái (quá hạn 9 và 24 ngày, sắp tới hạn, tất
+toán, trả một phần) tự đúng. Bản cũ ghi ngày tuyệt đối nên mỗi lần chụp lại lại
+phải sửa tay. File ra là `format` 2 (có 2 khoản **có lãi**, cố ý ≤ 20%/năm để ảnh
+không có cảnh báo vượt trần).
 
 📌 Dùng chính đường nhập/xuất của app chứ không ghi thẳng vào sqflite: schema
 luôn đúng, và `BackupRepository.restore` chạy trong **một transaction**.
@@ -144,6 +148,37 @@ hướng ngược lại, và gần như mọi ảnh store của app Android hi�
 điện thoại: chụp lại ở **1080×1920** bằng đúng cách của mục `tablet/`
 (`wm size` + `wm density`, nhớ `wm size reset` sau khi xong), rồi **ghi kết quả
 thật vào đây** để lần sau khỏi phải đoán lại.
+## 🟡 `v1.4.0/phone/` — 8 ảnh điện thoại, CHƯA upload
+
+Chụp 2026-09-21 trên AVD `sdk_gphone16k_x86_64` (**1080×2400 gốc, density 420, không
+override**), bản debug, dữ liệu demo từ [`demo-data.gen.js`](demo-data.gen.js) nhập qua
+*Cài đặt → Nhập sổ từ file*. Thanh trạng thái chuẩn hoá bằng chế độ demo của SystemUI
+(9:41, pin đầy, không biểu tượng thông báo, ẩn chỉ báo di động — xem "Cách chụp lại").
+
+| File | Màn | Cho thấy điều gì |
+|---|---|---|
+| `01-tong-quan-light.png` | Tổng quan | +15.634.000 đ, phải thu 33.734.000 / phải trả 18.100.000, 2 quá hạn + 2 sắp tới hạn |
+| `02-so-no-light.png` | Sổ nợ | 6 đối tác + "Đã sạch nợ · 1 người", cả hai chiều |
+| `03-so-doi-tac-light.png` | Sổ một đối tác | 2 khoản cùng người, quá hạn 24 và 9 ngày |
+| `04-chi-tiet-khoan-no-light.png` | Chi tiết khoản nợ | Trả một phần: gốc 12.000.000 / đã trả 5.500.000 / còn lại 6.500.000, quá hạn 9 ngày |
+| `05-phieu-nhac-no-light.png` | Phiếu nhắc nợ | Mã QR chuyển khoản thật (tài khoản demo) |
+| `06-so-no-dark.png` | Sổ nợ, chế độ tối | Có dark mode |
+| `07-chi-tiet-co-lai-light.png` | Chi tiết khoản **có lãi** (mới) | 1,5%/tháng · 12 tháng: gốc còn lại 15.600.000 + lãi tích luỹ 234.000 = tất toán hôm nay 15.834.000 |
+| `08-form-lai-suat-light.png` | Form ghi nợ, thẻ **Lãi suất** (mới) | Kỳ hạn, cách tính, xem trước 150.000 / 1.800.000 / 11.800.000 (đồng nguyên), nút Tuỳ chọn nâng cao |
+
+Số ở `07` tính tay được: 20.000.000 × 1,5% × 2 tháng = 600.000 lãi, trả 5.000.000 thì
+600.000 vào lãi trước, 4.400.000 xuống gốc → 15.600.000; tháng thứ ba 15.600.000 × 1,5% =
+234.000.
+
+- **Không có `tablet/`** — chủ dự án bỏ qua bộ tablet lần này. Ô tablet trên Console giữ
+  nguyên bộ [`v1.0.0/tablet/`](v1.0.0/tablet/) (chưa hiện tính năng lãi).
+- Ảnh là PNG RGBA thô từ `screencap` (colour type 6), **giống bộ `v1.0.0/`** đã dùng được;
+  chỉ icon + feature graphic mới phải không có alpha (đã kiểm: colour type 2).
+- Icon + feature graphic là bản **vẽ lại 2026-09-21** (quyển sổ + $ + bút), copy từ
+  `v1.0.0/` — chưa upload lên Console.
+- `03` có tiêu đề bị cắt "Trần Quốc …" (thanh tiêu đề chật khi tên dài) — hành vi thật của
+  app, cùng dữ liệu demo với bộ cũ. Muốn gọn hơn thì đổi tên demo ngắn lại rồi chụp lại.
+
 ## Cách chụp lại
 
 ```bash
@@ -153,6 +188,27 @@ ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 
 Chuẩn bị trước khi chụp: nhập dữ liệu demo đủ dày, và chụp **cả hai theme**
 (sáng cho ảnh chính, một ảnh tối để cho thấy app có dark mode).
+
+Thanh trạng thái sạch (đúng 9:41, pin đầy, không thông báo) — chế độ demo của SystemUI:
+
+```bash
+"$ADB" shell settings put global sysui_demo_allowed 1
+for c in "-e command enter" "-e command clock -e hhmm 0941" \
+         "-e command battery -e level 100 -e plugged false" \
+         "-e command network -e wifi show -e level 4 -e fully true" \
+         "-e command network -e mobile hide" \
+         "-e command notifications -e visible false"; do
+  "$ADB" shell am broadcast -a com.android.systemui.demo $c
+done
+# xong việc: ... -e command exit
+```
+
+📌 Trên Git Bash, `adb push file /sdcard/...` bị đổi thành đường dẫn Windows
+(`C:/Program Files/Git/sdcard/...`) — đặt `MSYS_NO_PATHCONV=1` trước lệnh. Trình chọn file
+của Android không liệt kê file vừa `push` ở *Recent*: vào ☰ → *Downloads*.
+
+📌 Một ô nhập còn focus sẽ hiện viền ở mép ảnh khi cuộn: chuyển focus sang ô khác nằm
+ngoài khung hình (rồi ẩn bàn phím bằng nút Back) trước khi chụp.
 
 ⚠️ Dữ liệu demo là tên người — **đừng dùng tên thật của người quen**. Ảnh store
 là công khai vĩnh viễn.

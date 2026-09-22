@@ -20,7 +20,11 @@ Ba khái niệm: `Contact` (đối tác) · `Debt` (khoản nợ, có **chiều*
 Trạng thái: v1.0–v1.2 + `BF-PAY-02` + `BF-OVW-05` đã ship; `BF-DEBT-05` trong
 `1.3.0+5` (tag `v1.3.0+5`, build + upload Closed testing 2026-09-17); 10 lát cắt đã đi trọn
 vòng specs-driven (`node scripts/spec-status.js`), 6 `BF-*` ship theo quy trình rút
-gọn vì lý do lịch sử (xem `specs/README.md`).
+gọn vì lý do lịch sử (xem `specs/README.md`). **`BF-DEBT-04` lát cắt 1 (lãi cơ bản) và 2
+(lãi nâng cao: kép · quá hạn · từ hạn trả) code xong 2026-09-21, chưa ship**, cùng công tắc
+Cài đặt "Hiện 4 số sau dấu phẩy" (mặc định tắt = đồng nguyên) — DB `_version = 3`,
+`backupFormatVersion = 2`; lát 3–4 (phí/giải ngân · lịch trả) chưa làm; chưa upload trước khi
+rà pháp chế + khai báo Play (ADR-0004 hàng 4).
 Xem [docs/feature-status.md](docs/feature-status.md).
 
 ## Cấu trúc repo — phẳng, một tầng specs
@@ -96,7 +100,7 @@ lib/
 
 ```
 flutter run
-flutter test                    # 829 test (2026-09-17)
+flutter test                    # 1246 test (2026-09-21)
 flutter test test/utils/debt_calc_test.dart
 dart analyze
 dart format .
@@ -108,7 +112,10 @@ node scripts/spec-status.js     # đếm tiến độ task từ specs/*/tasks.md
 
 ## Rules
 
-1. **Mọi giá trị tiền là `int`, đơn vị đồng.** Không `double`, không `num`, không
+1. **Mọi giá trị tiền là `int`, đơn vị đồng** — *một ngoại lệ hẹp*: lãi tích luỹ là `int`
+   đơn vị **0,0001 đồng** (kiểu riêng `Van` trong `debt_calc.dart`), chỉ để hiện 4 số thập
+   phân (`BR-54`, ADR-0002). Gốc, số tiền trả và mọi thứ lưu/nhập vẫn là đồng nguyên.
+   Không `double`, không `num`, không
    `REAL` trong schema — kể cả tham số hàm và biến cục bộ. `BR-01` /
    [docs/adr/0002-money-as-int.md](docs/adr/0002-money-as-int.md).
 2. **Chỉ `utils/debt_calc.dart` được tính tiền.** Số còn lại, trạng thái, quá

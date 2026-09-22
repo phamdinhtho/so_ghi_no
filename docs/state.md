@@ -98,6 +98,18 @@ pressure to dispose them when a screen unmounts. Reach for `.autoDispose` only
 for state that is both expensive and genuinely screen-scoped — don't add it by
 default.
 
+## Interest — a derived value that depends on the date
+
+A debt with interest (`BF-DEBT-04`) owes a different amount tomorrow, so every
+`DebtCalc` call about it needs `today`. The rule is the same as for overdue: **watch
+`currentDateProvider`, never read the clock**, and pass it down. A debt with interest
+asked without `today` throws `StateError` on purpose — see `DebtCalc.remaining`.
+
+- `interestBalanceProvider(debtId)` — the exact gốc / lãi split of one debt (or
+  `null`), so a list row can show both without holding the payment list.
+- `interestRoundedProvider` — the **Làm tròn** button. `autoDispose` and per screen:
+  it changes how a number is *shown*, never what is stored or what settles a debt.
+
 ## Persistence
 
 - `contacts`, `debts`, `payments` → their own sqflite tables.

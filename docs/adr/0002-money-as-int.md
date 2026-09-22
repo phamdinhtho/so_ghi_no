@@ -40,5 +40,11 @@ Không `double`, không `num`, không `Decimal` từ package ngoài.
   nếu buộc phải chia (vd. chia đều một khoản), phải ghi rõ phần dư đi đâu.
 - `.claude/commands/review.md` kiểm điều này như một mục riêng, vì `double` lọt
   vào qua một tham số hàm là chuyện xảy ra âm thầm.
+- **Ngoại lệ hẹp, thêm 2026-09-21**: *lãi tích luỹ* của khoản có lãi
+  ([0005](0005-interest-model.md), `BR-54`) giữ 4 số thập phân của đồng, biểu diễn bằng
+  **`int` đơn vị 0,0001 đồng** — vẫn không `double`/`num`/`Decimal`. Chỉ giá trị **dẫn
+  xuất** lãi có đơn vị này; gốc, `Payment.amount`, cột `INTEGER` trong DB vẫn là đồng
+  nguyên. Phải có kiểu/tên riêng (không dùng chung `int` trần với đồng) để một số 0,0001
+  đồng không bị cộng nhầm với một số đồng — đó là chỗ bug sẽ nằm.
 - Nếu app cần hỗ trợ một loại tiền **có** phần thập phân (USD...), ADR này phải
   viết lại — không được "tạm dùng double cho trường hợp đó".
