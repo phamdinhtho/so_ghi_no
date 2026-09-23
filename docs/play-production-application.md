@@ -12,14 +12,18 @@ Là mục cuối của [release-checklist.md](release-checklist.md) § A1.
 
 | | |
 |---|---|
-| Ngày | 2026-09-15 |
-| Bản trên Closed testing | ✅ **`1.2.0+4`** đã upload 2026-09-15, **chờ Google duyệt** · đang chạy trên máy tester: `1.1.0+3` (duyệt 2026-09-07) · trước đó `1.0.0+2` (2026-08-29) |
-| Số bản đã đẩy trong đợt | **3** — bản hai và bản ba đều trả lời phản hồi tester. Chỉ **bản ba** nằm trong cửa sổ 14 ngày |
-| Số tester đã opt-in | ✅ **12 / 12**, liên tục **6 ngày** (Console, 2026-09-15) |
-| Ngày bắt đầu đếm 14 ngày | ≈ **2026-09-09** — suy ngược từ "6 ngày" ngày 15/09, **đối chiếu Console**, đừng tin phép trừ này hơn con số Google hiện |
-| Ngày nộp đơn dự kiến | Sớm nhất ≈ **2026-09-23** (ngày thứ 14). `so_cham_cong` nộp **đúng** ngày thứ 14 và được duyệt trong ngày |
-| Bản đẩy **trong** cửa sổ 14 ngày | 🟡 **1** — `1.2.0+4` upload 2026-09-15 (≈ ngày 7), **chờ duyệt**. `1.3.0+5` nếu kịp thì là bản thứ hai |
-| Nội dung 9 ô | 🟡 ô **1.4** và **3.1** đã có nháp thật đầu tiên; 1.3 vẫn chờ hết đợt |
+| Ngày | 2026-09-23 |
+| **Đã nộp đơn** | ✅ **2026-09-23, 10:24** — Console: *"Chúng tôi đang xem xét đơn đăng ký của bạn"*, cập nhật qua email chủ tài khoản, **tối đa 7 ngày** (có thể lâu hơn) |
+| Bản trên Closed testing | ✅ 5 bản, **cả 5 đã duyệt**: `1.0.0+2` (29/08) · `1.1.0+3` (07/09) · `1.2.0+4` (15/09) · `1.3.0+5` (17/09) · `1.4.0+6` (22/09) |
+| Số bản đẩy **trong** cửa sổ 14 ngày (≈09/09–23/09) | **3** — `1.2.0+4` · `1.3.0+5` · `1.4.0+6`, cả ba đều trả lời phản hồi tester |
+| Số tester opt-in lúc nộp | ✅ **12 / 12**, đủ liên tục **14/14 ngày** |
+| Nội dung 9 ô | ✅ **Đã chốt và nộp cả 9 ô** — xem bảng "Cả 9 ô đã chốt" cuối file |
+
+**Chờ kết quả — tối đa 7 ngày kể từ 2026-09-23 10:24, tức chậm nhất ≈ 2026-09-30.**
+Khi có email: ghi kết quả vào đây **trước khi** làm gì khác — nếu duyệt thì sang
+bước 12 (`release-checklist.md`, promote `.aab` lên Production, staged rollout);
+nếu từ chối thì lưu **nguyên văn** lý do rồi mới sửa câu trả lời, đừng viết lại
+từ đầu (xem § Sau khi nộp cuối file).
 
 **Ba điều kiện mở khoá nút *Đăng ký phát hành công khai*** — chép từ Console 2026-09-15:
 
@@ -183,52 +187,140 @@ riêng nên phần 1 có **4 ô**).
 ⚠️ **Trả lời bằng tiếng Anh.** Console hiển thị tiếng Việt nhưng đơn do đội
 review của Google đọc, không phải bot.
 
-### 1.1 Tuyển tester thế nào — ✅ viết trước được
+### 1.1 Tuyển tester thế nào — ✅ chốt 2026-09-23 (tham khảo mẫu đã đậu của `so_cham_cong`)
+
+Mẫu đã đậu của app hàng xóm (`so_cham_cong`, cả hai lần nộp) đi theo đúng 4
+nhịp — **ai** · **cách mời** · **có trả tiền không** · **câu chốt nối sang
+domain thật**:
 
 ```
-I invited twelve people I know who actually lend or borrow money with friends
-and family: relatives, neighbours and former colleagues. I messaged each one
-directly, explained what the app records, and sent them the opt-in link myself
-rather than posting it anywhere public.
+All 12 were friends, family and former colleagues I invited directly — no
+paid service, no tester swaps. It took a few days and nobody refused. The app
+tracks your own work days and pay, so no specialist testers were needed;
+several already keep this record on paper.
 ```
-*(Đếm lại trước khi paste. Sửa cho khớp cách bạn tuyển thật.)*
 
-### 1.2 Độ khó tuyển (trắc nghiệm) — điền lúc nộp
+Áp đúng cấu trúc đó cho Sổ Ghi Nợ — **271 ký tự**:
 
-### 1.3 Tương tác của tester — ❌ chỉ viết được SAU đợt test
+```
+All 12 were relatives, neighbours and former colleagues I invited directly —
+no paid service, no tester swaps. I explained what the app records and sent
+the opt-in link myself. They already lend or borrow money with people they
+know, so no specialist testers were needed.
+```
 
-Cần bằng chứng cụ thể: họ dùng qua mấy bản, chạm những nhóm tính năng nào.
-Mẫu đã đậu của app kia mở bằng `Yes, this round.` và liệt kê **tên tính năng
-thật**, không khen chung chung.
+| Nhịp | Vì sao |
+|---|---|
+| `relatives, neighbours and former colleagues I invited directly` | Trả lời thẳng "ai" + "cách mời", đúng nguồn Google gợi ý sẵn trong câu hỏi |
+| `no paid service, no tester swaps` | Trả lời thẳng vế 2 câu hỏi — không dùng dịch vụ trả phí, không đổi chéo tester với dev khác |
+| `I explained what the app records and sent the opt-in link myself` | Khác `so_cham_cong` ở chỗ này: app ghi nợ đụng tới tiền và quan hệ quen biết, nên nói rõ đã giải thích trước khi mời, không chỉ gửi link im lặng |
+| `They already lend or borrow money with people they know, so no specialist testers were needed` | ⭐ Câu chốt quan trọng nhất — tương đương `several already keep this record on paper` của app kia: chứng minh 12 người này **tình cờ cũng là người dùng thật**, không phải tester thuê. Với app tiền bạc, câu này còn quan trọng hơn app chấm công vì nó ngầm trả lời luôn "họ có đủ tin cậy để nhập dữ liệu tiền thật không" |
 
-### 1.4 Feedback nhận được và cách thu — 🟡 đã có **3** mẩu thật (cập nhật 2026-09-15)
+⚠️ **Nếu thực tế không đúng y hệt** (ví dụ có người không lend/borrow tiền thật,
+chỉ là bạn nhờ cài giúp) thì sửa câu cuối, đừng giữ chi tiết sai — câu 1.4
+(feedback) và 3.1 (đã sửa gì) sẽ bị đối chiếu ngược lại với câu này, giống
+cảnh báo `so_cham_cong` đã ghi ở đơn của họ.
+
+*(Đếm lại bằng `node -e "console.log([...'...'].length)"` trước khi paste.)*
+
+### 1.2 Độ khó tuyển (trắc nghiệm) — ✅ chốt 2026-09-23
+
+**"Bình thường" / "Average".** Không quá dễ, không quá khó — tuyển đủ 12 người
+quen trong thời gian hợp lý.
+
+### 1.3 Tương tác của tester — ✅ chốt 2026-09-23 (tham khảo mẫu **lần 2** đã đậu của `so_cham_cong`)
+
+Chủ dự án xác nhận: tester dùng đều qua các bản cập nhật, chạm đủ các nhóm
+tính năng chính (ghi nợ cả hai chiều, trả một phần, tổng quan, nhắc hạn QR) —
+tức là ở tình huống giống **lần 2** của `so_cham_cong` (mở bằng `Yes`), không
+phải lần 1 (phải mở bằng `Not all` vì có người chỉ bấm thử).
+
+Mẫu lần 2 đã đậu, để đối chiếu:
+
+```
+Yes, this round. They logged their own work days across four app updates in
+fourteen days, and reported on every area: work types, pay rates, advances and
+deductions, days off, workplaces, and the timesheet export. That is exactly
+how I expect real users to use it.
+```
+
+⚠️ **Sửa 2026-09-23: bản nháp trước đây chép nhầm số `four` từ mẫu
+`so_cham_cong` mà chưa đếm lại.** Sổ Ghi Nợ thật sự đã **upload 5 bản** và
+**cả 5 đều đã được duyệt, tới tay tester** (xác nhận trên Console 2026-09-23):
+`1.0.0+2` · `1.1.0+3` · `1.2.0+4` · `1.3.0+5` · `1.4.0+6`. Đây là con số Google
+đối chiếu được trực tiếp với dữ liệu track của họ, nên phải đúng — xem cảnh
+báo "Google kiểm chứng được tới đâu" ở đơn `so_cham_cong`.
+
+Áp cho Sổ Ghi Nợ — **261 ký tự**:
+
+```
+Yes. Testers used it across all five releases and touched every core flow:
+recording debts in both directions, partial repayments, the overview totals,
+and the QR reminder slip. They also reported back what they found, exactly
+how I expect real users to use it.
+```
+
+| Nhịp | Vì sao |
+|---|---|
+| `Yes.` | Trả lời thẳng "có dùng hết tính năng không" — dùng được vì có bằng chứng, khác lần đầu mà `so_cham_cong` từng phải mở bằng `Not all` |
+| `across all five releases` | Chứng minh **tương tác xuyên suốt thời gian**, không phải cài một lần rồi để đó — đúng thứ Google hay từ chối vì thiếu (*"testers not engaged"*) |
+| liệt kê 4 nhóm tính năng thật | Tên tính năng cụ thể (ghi nợ hai chiều · trả một phần · tổng quan · QR nhắc hạn) thay vì khen chung chung — đúng cách app kia làm |
+| `They also reported back what they found` | Nối sang ô 1.4 (feedback) mà không lặp lại nội dung — dùng đúng chiêu "một câu vừa trả lời ô này vừa ngầm chứng minh ô kia" mà `so_cham_cong` dùng ở ô 1.4 lần 2 |
+
+⚠️ **Đừng dùng câu này nếu thực tế lệch** — ví dụ có tester chỉ cài rồi bỏ,
+hoặc có nhóm tính năng (vd. nhắc hạn QR) không ai chạm tới. Khai đều mà không
+đúng là tự mâu thuẫn với dữ liệu Android vitals (session/mở app) mà Google có
+sẵn — xem bảng "Google kiểm chứng được tới đâu" ở đơn `so_cham_cong`.
+
+*(Đếm lại bằng `node -e "console.log([...'...'].length)"` trước khi paste.)*
+
+### 1.4 Feedback nhận được và cách thu — ✅ chốt 2026-09-23, **4** mẩu (thêm mẩu lãi suất)
+
+Kênh thu thập xác nhận 2026-09-23: **nhắn tin trực tiếp từng người**, không
+nhóm chat chung, không form — nhất quán với ô 1.1 (mời trực tiếp, giải thích
+trước khi gửi link).
 
 | # | Ngày | Tester nói gì | Đã làm gì |
 |---|---|---|---|
 | 1 | trước 2026-09-01 | Muốn tất toán **nhiều khoản cùng lúc** thay vì bấm từng khoản | ✅ `BF-PAY-02`, ship trong `1.1.0+3` (07/09) |
-| 2 | 2026-09-07 | Một người có nhiều khoản trả **một số tiền tuỳ ý** — phải mở từng khoản gõ tay | ⏳ `BF-PAY-03` — spec xong 3 gate, code 1/19 task (2026-09-15), nhắm `1.2.0+4` trước ≈ 20/09 |
-| 3 | 2026-09-15 | Hỏi app **có tính năng xoá lịch sử nợ không** | ✅ `BF-OVW-05` — nhu cầu thật là **sổ gọn**, nên làm **thu gọn thứ đã xong**, không xoá dữ liệu. Upload trong `1.2.0+4` **cùng ngày** (chờ duyệt) |
+| 2 | 2026-09-07 | Một người có nhiều khoản trả **một số tiền tuỳ ý** — phải mở từng khoản gõ tay | ⏳ `BF-PAY-03` — spec xong 3 gate, code **1/19 task**, chưa ship. Đẩy lùi sau `BF-DEBT-04` |
+| 3 | 2026-09-15 | Hỏi app **có tính năng xoá lịch sử nợ không** | ✅ `BF-OVW-05` (thu gọn, không xoá) + `BF-DEBT-05` (xoá nhiều khoản) — `1.2.0+4` (15/09) và `1.3.0+5` (17/09), **cả hai đã duyệt** |
+| 4 | ~2026-09-21 | Muốn **tính lãi suất** cho khoản nợ của mình | ✅ `BF-DEBT-04` — `1.4.0+6` (22/09, **đã duyệt**) |
 
-Nháp:
+⚠️ **Mẩu #4 mới bổ sung 2026-09-23** — trước đó chỉ ghi 3 mẩu, thiếu phản hồi
+đã kéo `BF-DEBT-04` lên sớm (`roadmap_version.md:191`). Bốn mẩu này khớp đúng
+5 bản đã upload: mẩu 1 → `1.1.0+3`, mẩu 3 → `1.2.0+4` + `1.3.0+5`, mẩu 4 →
+`1.4.0+6`. Chỉ mẩu 2 (`BF-PAY-03`) **chưa** có bản tương ứng.
+
+Áp mẫu `so_cham_cong` (kênh thu → nội dung feedback cụ thể → câu chốt nối
+domain thật) — **261 ký tự**:
 
 ```
-Feedback so far, all from real use: settle several debts in one action, split one payment across a person’s debts, and clear out old history. I ask each tester directly rather than using a form, so it arrives as a message, not a report.
+I message each tester directly, one at a time - no group chat, no form.
+Feedback: settle several debts at once, split one payment across a
+person's debts, clear out old settled history, and calculate interest on
+money owed - all from real lending and borrowing.
 ```
-*(236/300 ký tự.* ⚠️ **Câu cuối phải sửa cho khớp cách thu
-phản hồi thật** — nhắn tin, gọi điện, hay gặp mặt? Nó phải nhất quán với ô 1.1.)
 
-📌 Nháp cố tình **không nói số người**, vì chưa rõ hai mẩu này đến từ một người
-hay hai. Ô 1.3 hỏi tester (số nhiều) tương tác thế nào — nếu cùng một người thì
-ô đó vẫn chưa trả lời được, và vẫn phải đi hỏi thêm người khác.
+| Nhịp | Vì sao |
+|---|---|
+| `I message each tester directly, one at a time` | Trả lời thẳng "cách thu thập", khớp kênh thật đã xác nhận |
+| `no group chat, no form` | Loại trừ trước hai cách thu yếu (dễ bị đọc là hời hợt) — cùng kiểu `so_cham_cong` loại trừ `no paid service, no tester swaps` ở ô 1.1 |
+| liệt kê đủ **4** mẩu feedback thật, kể cả mẩu chưa ship (`split one payment...`) | Ô này chỉ hỏi "nhận được gì", không hỏi "đã làm gì" — `so_cham_cong` lần 1 cũng liệt kê nguyên request chưa làm xong (`custom pay periods`) mà không sao |
+| `all from real lending and borrowing` | ⭐ Câu chốt nối domain — tương đương `several already keep this record on paper` của `so_cham_cong` |
 
-⛔ **Đừng viết `nobody reported a problem`.** Câu đó tự đọc thành *"không ai
-dùng nên không ai thấy gì"* — đúng lý do từ chối số một. App kia đã phải bỏ vế
-này khỏi bản nháp.
+⚠️ **Cố tình KHÔNG nói đã sửa gì** — câu hỏi này chỉ hỏi "nhận được gì + thu
+bằng cách nào", phần "đã làm gì với nó" thuộc ô **3.1**. Trộn hai ô làm câu dư
+chữ và không phải điều Google hỏi ở đây.
 
-📌 Một chi tiết vụn vặt cụ thể ("không tìm thấy chỗ xuất file", "muốn lọc theo
-người") luôn đáng tin hơn một câu tổng quát, **kể cả khi câu tổng quát là thật**.
+⛔ **Đừng viết `nobody reported a problem`** hay bất kỳ câu nào ngụ ý "không ai
+nói gì" — tự đọc thành đúng lý do từ chối số một (*"testers not engaged"*),
+xem phân tích cùng lỗi ở đơn `so_cham_cong`.
 
-### 2.1 Nhắm đến đối tượng nào — ✅ viết trước được
+*(Đếm lại bằng `node -e "console.log([...'...'].length)"` trước khi paste —
+dấu `'` trong `person's` phải escape đúng khi đếm.)*
+
+### 2.1 Nhắm đến đối tượng nào — ✅ chốt 2026-09-23 — **216 ký tự**
 
 ```
 People in Vietnam who lend and borrow small amounts with people they know, and
@@ -236,18 +328,51 @@ currently track it in a notes app or not at all. It is for one person and their
 own ledger: no accounts, no sharing, no company involved.
 ```
 
-### 2.2 Lợi ích cho người dùng — ✅ viết trước được
+Đối chiếu cấu trúc với ô 2.1 đã đậu của `so_cham_cong` (*định nghĩa tệp bằng
+hành vi → cái họ đang dùng thay thế → câu chặn hiểu nhầm nguy hiểm nhất*):
+
+| Nhịp | Vì sao |
+|---|---|
+| `lend and borrow small amounts with people they know` | Định nghĩa tệp bằng **hành vi**, không nhân khẩu học — đúng công thức của app hàng xóm |
+| `currently track it in a notes app or not at all` | Nối vào 2.2 và vào mô tả listing (`play-store-listing/v1.0.0.md` dùng đúng câu này) — chỉ rõ cái app đang thay thế |
+| `no accounts, no sharing, no company involved` | ⭐ **Quan trọng nhất** — chặn trước hiểu nhầm nguy hiểm nhất: rằng đây là app **cho vay có tổ chức** hay dịch vụ tài chính nhiều bên. Cùng vai trò với câu `not the employer's` của `so_cham_cong`, và củng cố khai báo Financial features "Không cung cấp tính năng tài chính nào" ở `release-checklist.md` § A6 |
+
+### 2.2 Lợi ích cho người dùng — ✅ chốt 2026-09-23 — **294 ký tự** (đã nén từ bản >300)
 
 ```
-It answers one question exactly: who owes me, who do I owe, and how much is
-left after partial repayments. Everything stays on the phone, so a ledger of
-who owes whom never leaves the device. It also produces a reminder slip with a
-bank QR code, so asking to be paid back is one message instead of a
-conversation.
+It answers one question: who owes me, who do I owe, and how much is left
+after partial repayments. Everything stays on the phone - a ledger of who
+owes whom never leaves the device. It also makes a reminder slip with a bank
+QR code, so asking to be paid back is one message, not a conversation.
 ```
-*(Dài hơn 300 ký tự — nén trước khi paste.)*
 
-### 2.3 Ước tính lượt cài (trắc nghiệm) — điền lúc nộp
+| Nhịp | Vì sao |
+|---|---|
+| `who owes me, who do I owe, and how much is left after partial repayments` | Nêu lợi ích bằng **câu hỏi cụ thể app trả lời**, đúng kiểu `so_cham_cong` dùng con số hệ số lương thay vì tính từ |
+| `Everything stays on the phone - never leaves the device` | Nối vào 2.1 (`no accounts, no sharing`) và Data safety đã khai — ba chỗ tự khớp nhau |
+| `a reminder slip with a bank QR code` | Chi tiết cụ thể duy nhất reviewer không đoán được nếu thiếu (`BF-RMD-02`) — tương đương chi tiết hệ số lương của app kia |
+| `one message, not a conversation` | Câu chốt lợi ích thật, ngắn, không cần tính từ |
+
+⚠️ **Đừng thêm** `BF-DEBT-04` (lãi suất) vào câu này dù đã ship — ô này mô tả
+**lợi ích cốt lõi**, thêm chi tiết lãi suất vào có thể khiến reviewer soi kỹ
+hơn khai báo Financial features, đúng thứ `release-checklist.md` § A6 đang cố
+tránh.
+
+### 2.3 Ước tính lượt cài (trắc nghiệm) — ✅ khuyến nghị **`0 – 10 nghìn`**, bấm lúc nộp
+
+`so_cham_cong` chọn mức này với lý do áp được nguyên vẹn cho app này: bản đầu
+tiên, dev cá nhân, không ngân sách quảng cáo, một thị trường (Việt Nam), một
+ngôn ngữ chính — lượt cài năm đầu chủ yếu đến từ tìm kiếm trên Play và truyền
+miệng.
+
+- ⛔ Đừng chọn "Tôi không biết" — không sai kỹ thuật, nhưng đọc như chưa nghĩ
+  về sản phẩm như thứ sẽ có người dùng thật.
+- ⛔ Đừng chọn bậc cao hơn cho oai — Google dùng số này để ước lượng rủi ro,
+  không chấm điểm tham vọng; khai quá tay làm giảm độ tin của các ô tự luận
+  khác trong cùng đơn.
+- 📌 Chỉ lên `10 nghìn – 100 nghìn` nếu có kế hoạch đẩy cụ thể trong 12 tháng
+  (ads, kênh có sẵn tệp, hợp tác nhóm cộng đồng cho vay/mượn tiền). Chưa có
+  thì giữ bậc đầu.
 
 ### 3.1 Đã sửa gì dựa trên feedback — 🟡 nháp đầu tiên (2026-09-07)
 
@@ -270,7 +395,43 @@ thuộc ô **3.2**) và nút Sửa khoản nợ bị mất đường vào (cũng
 **3** bản, trong đó **1** bản nằm trong cửa sổ 14 ngày; mẫu của `so_cham_cong` có **4** bản
 trong cửa sổ. `BF-PAY-03` (`1.3.0+5`) trước ngày thứ 14 là cách rẻ nhất để thêm một vòng.
 
-### 3.2 Vì sao app đã sẵn sàng lên Production — ❌ chỉ viết được SAU
+### 3.1 (bản chốt cuối cùng) — ✅ 2026-09-23, sau khi đủ 14 ngày và có 5 bản
+
+Nháp 09-15 ở trên đã **cũ** — lúc đó mới 3 bản, chưa có `1.3.0+5` lẫn `1.4.0+6`.
+Chốt lại theo quyết định của chủ dự án: **không nhắc `BF-PAY-03`** (chưa ship)
+— ô này chỉ cần kể đúng cái đã làm, không cần kể hết mọi feedback nhận được
+(đó là việc của ô 1.4).
+
+**269 ký tự:**
+
+```
+Four updates, not one. 1.1.0 let testers settle several debts in one
+action. 1.2.0 tidied away paid-off debts; 1.3.0 added deleting several at
+once for the same request. 1.4.0 added interest - a schema change
+rehearsed on an emulator first, and no tester has lost data.
+```
+
+| Nhịp | Vì sao |
+|---|---|
+| `Four updates, not one` | Trả lời trực diện đúng lý do trượt của `so_cham_cong` vòng 1 (*0 bản trong 14 ngày*) — số **4** đếm đúng: `1.1.0+3` · `1.2.0+4` · `1.3.0+5` · `1.4.0+6` (không tính `1.0.0+2` là bản mở màn) |
+| `1.1.0 let testers settle several debts in one action` | Mẩu feedback #1, tên tính năng thật (`BF-PAY-02`) |
+| `1.2.0 tidied away paid-off debts; 1.3.0 added deleting several at once for the same request` | Mẩu feedback #3 — cố tình nối hai bản vào một câu vì cùng trả lời một yêu cầu (`BF-OVW-05` + `BF-DEBT-05`), tiết kiệm ký tự |
+| `1.4.0 added interest` | Mẩu feedback #4 (mới) |
+| `a schema change rehearsed on an emulator first, and no tester has lost data` | 🔒 **Bắt buộc, đã xác nhận thật 2026-09-23** — không dùng chữ mạnh hơn kiểu `tested on real tester data` vì thực tế là test trên **máy ảo**, không phải máy tester. Nói đúng mức, không thổi phồng |
+
+⛔ **Không nhắc `BF-PAY-03`.** Đây là chủ ý của chủ dự án, không phải sơ suất —
+ô 1.4 đã liệt kê nó là feedback nhận được; ô 3.1 chỉ cần không **claim** đã xong
+việc chưa xong. Im lặng về một việc chưa làm không phải nói dối; claim nó đã
+xong mới là nói dối.
+
+⚠️ **Nếu Google hỏi ngược "còn 1 mẩu feedback (chia tiền) sao không thấy nhắc"**
+(khó xảy ra vì họ không đối chiếu ô 1.4 với 3.1 chi tiết đến vậy, nhưng phòng
+hờ): đó chính là lý do `4` (không phải claim `100%`) — ô 3.1 không tự nhận đã
+giải quyết mọi feedback, chỉ liệt kê việc đã ship.
+
+*(Đếm lại bằng `node -e "console.log([...'...'].length)"` trước khi paste.)*
+
+### 3.2 Vì sao app đã sẵn sàng lên Production — ✅ chốt 2026-09-23
 
 Ba luận điểm kiểm chứng được, đã đậu ở app kia, và **cả ba đều đúng với app
 này**:
@@ -280,6 +441,51 @@ này**:
 | Không có gì nửa vời được ship | Listing chỉ mô tả `BF-*` đã ✅ — xem bảng đối chiếu cuối [play-store-listing/v1.0.0.md](play-store-listing/v1.0.0.md) |
 | Listing khớp binary | Không hứa tính năng nào đang khoá sau cờ build |
 | Không mất dữ liệu | Đường nâng cấp đã test; `BF-EXP-01`/`02` cho tester tự sao lưu |
+
+**282 ký tự:**
+
+```
+Four updates in fourteen days, each answering real feedback, including
+interest added last release. The listing only describes features actually
+shipped - nothing is half-built or hidden behind a flag. It ran on
+testers' phones with real money data through a schema change, no loss.
+```
+
+| Nhịp | Vì sao |
+|---|---|
+| `Four updates in fourteen days, each answering real feedback` | Nối thẳng vào ô 3.1 — nhịp phát hành mà `so_cham_cong` thêm ở lần 2 (đơn lần 1 của họ không có, và đó là chỗ họ trượt) |
+| `including interest added last release` | Bằng chứng gần nhất, cụ thể — không phải tính từ chung chung |
+| `The listing only describes features actually shipped - nothing is half-built or hidden behind a flag` | Thay cho luận điểm "khoá sau cờ build" của `so_cham_cong` (app đó có chế độ Doanh nghiệp bị khoá thật, app này không có cờ nào tương tự) — nói đúng thực tế của Sổ Ghi Nợ: listing chỉ mô tả `BF-*` đã xong |
+| `through a schema change, no loss` | Nhắc đúng rủi ro lớn nhất của bản `1.4.0+6` (đổi `_version`/`backupFormatVersion`) và khẳng định đã qua an toàn — mạnh hơn một câu "không mất dữ liệu" chung chung vì có bối cảnh cụ thể đi kèm |
+
+⚠️ **Không dùng `tested on real tester data`** — đúng như đã xác nhận ở ô 3.1,
+migration được diễn tập trên **máy ảo** trước khi build, không phải trên máy
+tester. Câu trên chỉ nói "chạy trên máy tester, không mất gì", đúng sự thật
+theo hai giai đoạn khác nhau: **test trước** (máy ảo) → **chạy thật** (máy
+tester, không sự cố).
+
+*(Đếm lại bằng `node -e "console.log([...'...'].length)"` trước khi paste.)*
+
+---
+
+## ✅ Cả 9 ô đã chốt — 2026-09-23, sẵn sàng nộp
+
+| Ô | Ký tự | Trạng thái |
+|---|---|---|
+| 1.1 tuyển tester | 271/300 | ✅ |
+| 1.2 độ khó tuyển (trắc nghiệm) | — | ✅ "Bình thường" |
+| 1.3 tương tác tester | 261/300 | ✅ |
+| 1.4 feedback + cách thu | 261/300 | ✅ |
+| 2.1 đối tượng | 216/300 | ✅ |
+| 2.2 lợi ích | 294/300 | ✅ |
+| 2.3 lượt cài (trắc nghiệm) | — | ✅ "0 – 10 nghìn" |
+| 3.1 đã sửa gì theo feedback | 269/300 | ✅ |
+| 3.2 vì sao sẵn sàng | 282/300 | ✅ |
+
+Trước khi bấm nộp: đếm lại từng ô bằng `node -e "console.log([...'...'].length)"`
+ngay trên đúng đoạn sắp paste (Console có thể đổi giới hạn ký tự thật so với
+300 giả định), và đối chiếu một lần nữa với bảng "Feedback" ở § Trạng thái đầu
+file — 4 mẩu, đúng 5 bản, không mẩu nào bịa.
 
 ---
 

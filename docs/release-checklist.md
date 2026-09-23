@@ -412,7 +412,7 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
-| Quyền Production | 🟡 **theo TỪNG APP** (xác nhận 2026-08-29). Tiến độ 2026-09-15: ✅ 12 tester opt-in · ⏳ **6 / 14 ngày** · sớm nhất nộp đơn ≈ **2026-09-23** |
+| Quyền Production | 🟡 **ĐÃ NỘP ĐƠN 2026-09-23, 10:24** — Console: "đang xem xét", tối đa 7 ngày (chậm nhất ≈ 2026-09-30). 12/12 tester · 14/14 ngày · cả 9 ô đã paste. Chi tiết: [play-production-application.md](play-production-application.md) |
 | App trong Console | ✅ đã tạo 2026-08-29 |
 | Privacy policy URL | ✅ https://so-ghi-no-lyart.vercel.app (Vercel, 2026-08-29) |
 | Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship, cộng `BF-PAY-02` lấy sớm từ v1.3 (xem [feature-status.md](feature-status.md)) |
@@ -429,6 +429,20 @@ còn nhớ, đừng đợi tới lúc nộp.**
 
 ✅ **Đủ 12 tester — đồng hồ đang chạy.** Console 2026-09-15: 12 người opt-in
 liên tục **6 ngày**, tức bắt đầu ≈ 2026-09-09. Ngày thứ 14 ≈ **2026-09-23**.
+
+✅ **2026-09-23 — đủ 14 ngày, 12 tester vẫn còn nguyên (không rớt ai xuống dưới
+ngưỡng).** Đã bấm **"Đăng ký truy cập vào kênh phát hành công khai"** trên
+Play Console — cả 9 ô đã soạn và paste, xem
+[play-production-application.md](play-production-application.md).
+
+✅ **ĐÃ NỘP — 2026-09-23, 10:24.** Console báo: *"Chúng tôi đang xem xét đơn
+đăng ký của bạn... tối đa 7 ngày nhưng đôi khi có thể lâu hơn."* Chậm nhất ≈
+**2026-09-30**. Kết quả báo qua email chủ tài khoản.
+
+⛔ **Từ giờ tới lúc có kết quả: đừng upload build mới lên bất kỳ track nào,
+đừng để tester rời chương trình.** Cùng lý do `so_cham_cong` đã ghi lại — thêm
+biến số giữa lúc đơn đang được người thật xem là tự chuốc rủi ro, không được
+gì. Việc tiếp theo là **chờ email**, không phải tiếp tục ship.
 
 🔴 **Đường găng bây giờ đổi thành hai thứ khác:**
 
