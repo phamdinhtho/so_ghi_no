@@ -406,13 +406,13 @@ INTERNET đang là chỗ dựa của cả khai báo này — xem
 
 | | |
 |---|---|
-| Ngày | 2026-09-17 |
-| Đã lên Play? | 🟡 **Closed testing** — `1.2.0+4` đã upload 2026-09-15, **chờ duyệt**; đang chạy `1.1.0+3` (duyệt 2026-09-07); trước đó `1.0.0+2` 2026-08-29. Chưa có Production |
-| `pubspec.yaml` | ✅ `1.3.0+5` (`BF-DEBT-05`) — **đã build + verify, tag `v1.3.0+5`, đã upload Closed testing (Alpha) 2026-09-17** — Console: *Bắt đầu phát hành đầy đủ*. Bump tiếp (`1.4.0+6`, `BF-PAY-03`) chưa làm |
+| Ngày | 2026-09-28 |
+| Đã lên Play? | 🟡 **Closed testing (Alpha)** — 5 bản đều đã duyệt: `1.0.0+2` (29/08) · `1.1.0+3` (07/09) · `1.2.0+4` (15/09) · `1.3.0+5` (17/09) · `1.4.0+6` (22/09). Chưa có Production |
+| `pubspec.yaml` | ✅ `1.4.0+6` (`BF-DEBT-04` lát 1–2, lãi suất) — đã upload Closed testing 2026-09-22. Bản kế tiếp (`BF-PAY-03` hoặc `BF-DEBT-04` lát 3–4) chưa làm |
 | Ký release bằng | ✅ keystore thật `CN=So Ghi No` (2026-08-29), đã backup lên cloud |
 | `applicationId` | `com.soghino.so_ghi_no` — đổi từ `com.giaothoatech.*` 2026-08-29, **chốt được tới lúc upload** |
 | Tài khoản Console | ✅ có sẵn, đã xác minh (dùng chung `so_cham_cong`) |
-| Quyền Production | 🟡 **ĐÃ NỘP ĐƠN 2026-09-23, 10:24** — Console: "đang xem xét", tối đa 7 ngày (chậm nhất ≈ 2026-09-30). 12/12 tester · 14/14 ngày · cả 9 ô đã paste. Chi tiết: [play-production-application.md](play-production-application.md) |
+| Quyền Production | 🔴 **BỊ TỪ CHỐI 2026-09-25** (nộp 2026-09-23) — "cần thử nghiệm thêm": tester không tương tác đủ + chưa thấy vòng phản hồi → cập nhật. Phải test thêm **≥14 ngày** với tester thật rồi nộp lại (≈ sau 2026-10-09). Xem khối "ĐƠN VÒNG 1 BỊ TỪ CHỐI" bên dưới |
 | App trong Console | ✅ đã tạo 2026-08-29 |
 | Privacy policy URL | ✅ https://so-ghi-no-lyart.vercel.app (Vercel, 2026-08-29) |
 | Tính năng | v1.0 + v1.1 + v1.2 của roadmap đã ship, cộng `BF-PAY-02` lấy sớm từ v1.3 (xem [feature-status.md](feature-status.md)) |
@@ -435,14 +435,31 @@ ngưỡng).** Đã bấm **"Đăng ký truy cập vào kênh phát hành công k
 Play Console — cả 9 ô đã soạn và paste, xem
 [play-production-application.md](play-production-application.md).
 
-✅ **ĐÃ NỘP — 2026-09-23, 10:24.** Console báo: *"Chúng tôi đang xem xét đơn
-đăng ký của bạn... tối đa 7 ngày nhưng đôi khi có thể lâu hơn."* Chậm nhất ≈
-**2026-09-30**. Kết quả báo qua email chủ tài khoản.
+✅ **Đã nộp — 2026-09-23, 10:24** → **bị từ chối 2026-09-25** (xem khối ngay dưới).
+Nguyên văn email + kế hoạch vòng 2 ở
+[play-production-application.md](play-production-application.md) § "Vòng 1 bị từ chối".
 
-⛔ **Từ giờ tới lúc có kết quả: đừng upload build mới lên bất kỳ track nào,
-đừng để tester rời chương trình.** Cùng lý do `so_cham_cong` đã ghi lại — thêm
-biến số giữa lúc đơn đang được người thật xem là tự chuốc rủi ro, không được
-gì. Việc tiếp theo là **chờ email**, không phải tiếp tục ship.
+🔴 **ĐƠN VÒNG 1 BỊ TỪ CHỐI — 2026-09-25 (thứ Sáu).** Email Google: *"More testing
+required to access Google Play production"*. Lý do họ nêu: (1) tester **không
+tương tác** với app trong closed test; (2) chưa theo best practice — **thu thập
+và xử lý phản hồi bằng bản cập nhật**. Yêu cầu: test thêm **14 ngày** với tester
+thật rồi mới nộp lại. Console cũng cho thấy bộ đếm chỉ còn *"12 người opt-in liên
+tục 3 ngày"* (streak bắt đầu lại ≈ 25/09) → nếu không ai rời nữa, đủ 14 ngày ≈
+**2026-10-09**.
+
+Bài học: docs từng viết "12/12 · 14/14 ngày" là **điều kiện để bấm nút**, không
+phải điều kiện để đậu. Google chấm mức tương tác và vòng phản hồi. 3 bản đã ship
+(`1.2.0+4`, `1.3.0+5`, `1.4.0+6`) đều do phản hồi tester, nhưng Google không thấy
+đủ bằng chứng tester *dùng* app.
+
+**Việc cho vòng 2 (14 ngày):**
+1. Đứng trên 12 tester, **có người dư** (mời thêm 5+) — một người rời là đếm lại.
+2. Xin tester **dùng thật hằng ngày** (thêm khoản nợ, ghi trả) và **gửi phản hồi**
+   qua kênh Console/email; ghi lại từng phản hồi + bản nào xử lý nó.
+3. Ship ≥2 bản cập nhật mới trong cửa sổ này, mỗi bản trả lời một phản hồi cụ thể.
+   Ứng viên: `BF-PAY-03`, `BF-DEBT-04` lát 3–4. Vẫn phải bấm tay trên máy ảo.
+4. Ô 1.4 / 3.1 của đơn mới: nêu số lượt phản hồi, bản cập nhật, và việc bộ đếm bị
+   reset ở vòng 1.
 
 🔴 **Đường găng bây giờ đổi thành hai thứ khác:**
 

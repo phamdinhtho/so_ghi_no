@@ -26,7 +26,8 @@ Cài đặt "Hiện 4 số sau dấu phẩy" (mặc định tắt = đồng nguy
 `backupFormatVersion = 2`; lát 3–4 (phí/giải ngân · lịch trả) chưa làm. Đã build + upload
 **Closed testing (Alpha)** trong `1.4.0+6` 2026-09-22, sau khi rà lại khai báo Play
 (ADR-0004 hàng 4) — giữ nguyên "Không cung cấp tính năng tài chính"; **chưa lên
-Production**.
+Production**: đơn xin nộp 2026-09-23 **bị từ chối 2026-09-25** (tester ít tương
+tác) — vòng 2 cần thêm 14 ngày, ≈ 2026-10-09 (xem `docs/play-production-application.md`).
 Xem [docs/feature-status.md](docs/feature-status.md).
 
 ## Cấu trúc repo — phẳng, một tầng specs

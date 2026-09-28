@@ -12,18 +12,47 @@ Là mục cuối của [release-checklist.md](release-checklist.md) § A1.
 
 | | |
 |---|---|
-| Ngày | 2026-09-23 |
-| **Đã nộp đơn** | ✅ **2026-09-23, 10:24** — Console: *"Chúng tôi đang xem xét đơn đăng ký của bạn"*, cập nhật qua email chủ tài khoản, **tối đa 7 ngày** (có thể lâu hơn) |
+| Ngày | 2026-09-28 |
+| **Kết quả đơn vòng 1** | 🔴 **BỊ TỪ CHỐI 2026-09-25** (nộp 2026-09-23, 10:24) — xem § "Vòng 1 bị từ chối" ngay dưới |
 | Bản trên Closed testing | ✅ 5 bản, **cả 5 đã duyệt**: `1.0.0+2` (29/08) · `1.1.0+3` (07/09) · `1.2.0+4` (15/09) · `1.3.0+5` (17/09) · `1.4.0+6` (22/09) |
 | Số bản đẩy **trong** cửa sổ 14 ngày (≈09/09–23/09) | **3** — `1.2.0+4` · `1.3.0+5` · `1.4.0+6`, cả ba đều trả lời phản hồi tester |
 | Số tester opt-in lúc nộp | ✅ **12 / 12**, đủ liên tục **14/14 ngày** |
 | Nội dung 9 ô | ✅ **Đã chốt và nộp cả 9 ô** — xem bảng "Cả 9 ô đã chốt" cuối file |
 
-**Chờ kết quả — tối đa 7 ngày kể từ 2026-09-23 10:24, tức chậm nhất ≈ 2026-09-30.**
-Khi có email: ghi kết quả vào đây **trước khi** làm gì khác — nếu duyệt thì sang
-bước 12 (`release-checklist.md`, promote `.aab` lên Production, staged rollout);
-nếu từ chối thì lưu **nguyên văn** lý do rồi mới sửa câu trả lời, đừng viết lại
-từ đầu (xem § Sau khi nộp cuối file).
+## 🔴 Vòng 1 bị từ chối — 2026-09-25
+
+Nguyên văn email Google (bản tiếng Anh):
+
+> **More testing required to access Google Play production.** We reviewed your
+> application, and determined that your app requires more testing before you can
+> access production. Possible reasons why your production access could not be
+> granted include: *Testers were not engaged with your app during your closed test* ·
+> *You didn't follow testing best practices, which may include gathering and acting
+> on user feedback through updates to your app*. Before applying again, test your
+> app using closed testing for an additional 14 days with real testers.
+
+Console (đã xem xét thứ Sáu 25/09): *"Chạy thử nghiệm khép kín với ít nhất 12 người
+thử nghiệm trong 14 ngày nữa, bắt đầu từ ngày xem xét. Hiện có 12 người kiểm thử chọn
+tham gia liên tục trong **3 ngày**."* → bộ đếm bắt đầu lại ≈ 25/09; nếu không ai rời,
+đủ 14 ngày ≈ **2026-10-09**.
+
+**Đọc đúng lý do:** cả 3 bản trong cửa sổ đều do phản hồi tester, nhưng Google vẫn
+kết luận tester *không tương tác*. Tức bằng chứng họ thấy là **mức dùng thật của
+tester** (session, thời lượng, số ngày hoạt động), không phải số bản ta đẩy. Số bản
+là điều kiện cần, không đủ.
+
+**Việc cho vòng 2:**
+
+1. Đứng **trên** 12 tester, có người dư (mời thêm 5+) — một người rời là đếm lại từ 0.
+2. Xin tester **mở app dùng thật hằng ngày** (thêm khoản nợ, ghi trả), không chỉ cài rồi để đó.
+3. Thu phản hồi có chủ đích (nhắn từng người), ghi từng phản hồi → bản xử lý nó.
+4. Ship ≥2 bản cập nhật mới trong cửa sổ, mỗi bản trả lời một phản hồi cụ thể.
+   Ứng viên: `BF-PAY-03`, `BF-DEBT-04` lát 3–4. Vẫn phải bấm tay trên máy ảo.
+5. Đơn lần 2 có thêm ô *"Lần này bạn đã làm gì khác đi?"* — viết thẳng: vòng 1 tester
+   ít tương tác, bộ đếm bị reset, và đây là những gì đã đổi (điểm 1–4).
+
+Câu trả lời 9 ô của vòng 1 vẫn ở bảng "Cả 9 ô đã chốt" cuối file — sửa trên nền đó,
+đừng viết lại từ đầu.
 
 **Ba điều kiện mở khoá nút *Đăng ký phát hành công khai*** — chép từ Console 2026-09-15:
 
@@ -493,9 +522,9 @@ file — 4 mẩu, đúng 5 bản, không mẩu nào bịa.
 
 - Console báo "tối đa 7 ngày". App kia được duyệt **ngay trong ngày nộp** ở
   vòng 2 — nhưng vòng 1 mất 3 ngày để nhận lời từ chối.
-- Nếu **bị từ chối**: Google sẽ nêu lý do gần như nguyên văn hai gạch đầu dòng
-  (*testers not engaged* / *didn't act on feedback through updates*). Lưu
-  **nguyên văn** lý do vào file này, sửa trên nền cũ, và ghi rõ đã đổi gì.
+- ✅ **Đã bị từ chối vòng 1 (2026-09-25)** đúng như dự đoán: hai lý do *testers not
+  engaged* / *didn't act on feedback through updates*. Nguyên văn đã lưu ở § "Vòng 1
+  bị từ chối" đầu file; từ đây sửa trên nền cũ và ghi rõ đã đổi gì.
 - Nộp lại cần chạy thêm **14 ngày nữa**, và đơn lần 2 có thêm **ô mới**:
   *"Lần này bạn đã làm gì khác đi?"* — ô quan trọng nhất, hỏi thẳng xem bạn có
   hiểu lý do trượt không.

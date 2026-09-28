@@ -15,9 +15,11 @@ trong repo. Trước khi tin bất kỳ dòng nào ở đây, đối chiếu
 **v1.0 xong về mặt tính năng**: 101/101 task, 7/7 mã `BF-*` — 6 cái `✅` và
 `BF-OVW-01` đã `✅` từ 2026-08-24: phần thiếu của nó là `BF-OVW-03`, và `BF-OVW-03` đã ship.
 
-**Đã phát hành tới Closed testing, chưa tới Production**: `1.0.0+2` (2026-08-29)
-và `1.1.0+3` (2026-09-07). Đường găng còn lại **không phải tính năng** mà là 12
-tester × 14 ngày — xem [release-checklist.md](release-checklist.md). Lịch sử vì
+**Đã phát hành tới Closed testing, chưa tới Production**: 5 bản từ `1.0.0+2`
+(2026-08-29) tới `1.4.0+6` (2026-09-22). Đơn Production vòng 1 **bị từ chối
+2026-09-25** (tester ít tương tác, chưa đủ vòng phản hồi → cập nhật); vòng 2 cần
+thêm 14 ngày, ≈ 2026-10-09. Đường găng còn lại **không phải tính năng** mà là
+tester dùng thật × 14 ngày — xem [release-checklist.md](release-checklist.md). Lịch sử vì
 sao từng "chưa phát hành được": "Known gaps" 3–5.
 
 Đừng tin bảng dưới đây một mình — chạy `node scripts/spec-status.js` để lấy số
